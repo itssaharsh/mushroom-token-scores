@@ -13,3 +13,6 @@ wordfreq[cjk]
 stopwordsiso
 anthropic
 matplotlib
+torch
+transformers
+sentencepiece

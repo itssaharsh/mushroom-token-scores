@@ -13,3 +13,8 @@
 [2026-08-15T22:31:45.945785+00:00] char metrics done for AR
 [2026-08-15T22:33:59.697226+00:00] char metrics done for DE
 [2026-08-15T22:36:37.915416+00:00] char metrics done for EN
+[2026-08-15T22:40:15.671812+00:00] char metrics done for ES
+[2026-08-15T22:43:02.975513+00:00] char metrics done for FI
+[2026-08-15T22:47:29.857561+00:00] char metrics done for FR
+[2026-08-15T22:50:08.749429+00:00] char metrics done for HI
+[2026-08-15T22:53:15.110997+00:00] char metrics done for IT

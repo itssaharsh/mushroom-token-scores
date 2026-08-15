@@ -1,0 +1,10 @@
+{
+  "model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+  "device": "cpu",
+  "n_rows_scored": 8,
+  "n_rows_excluded_no_reference": 0,
+  "n_nli_pairs": 44,
+  "wall_clock_s": 447.9880771629978,
+  "usd": 0.0,
+  "note": "local CPU inference; zero API cost"
+}

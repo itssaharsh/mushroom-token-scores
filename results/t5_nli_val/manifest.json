@@ -1,0 +1,33 @@
+{
+  "run_id": "t5_nli_val",
+  "git_sha": "938d16c2ee06900103b0bca58d7c30a5b3c7a33f",
+  "git_dirty": true,
+  "seed": 0,
+  "args": {
+    "seed": 0,
+    "limit": 8,
+    "n_boot": 100,
+    "run_name": "t5_nli_val"
+  },
+  "argv": [
+    "scripts/03b_nli.py",
+    "--seed",
+    "0",
+    "--limit",
+    "8",
+    "--n-boot",
+    "100"
+  ],
+  "python": "3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0]",
+  "packages": {
+    "numpy": "2.5.2",
+    "scipy": "1.18.0",
+    "pandas": "3.0.5",
+    "pyarrow": "25.0.1"
+  },
+  "input_hashes": {
+    "/home/saharsh/contri/research/data/mu-shroom/all/validation-00000-of-00001.parquet": "049650111c8948ddeac579d00396f117d9b441463b4b964544d5e57e9619572a"
+  },
+  "started_utc": "2026-08-15T22:39:55.439798+00:00",
+  "finished_utc": "2026-08-15T22:48:39.909052+00:00"
+}
