@@ -8,7 +8,7 @@ Before any submission, every row must be `[MEASURED]` or `[CITED]`, or the claim
 
 | # | Claim | Tier | Evidence (run_id / ref key) | Falsifier | Status |
 |---|---|---|---|---|---|
-| 1 | Mu-SHROOM provides per-token logits enabling zero-extra-call detection | `[PENDING]` | `results/v0_data_audit/` | Logits absent, or present for too few `model_id`s to support the claim | **BLOCKING — resolve at T0** |
+| 1 | Mu-SHROOM provides per-token scalar scores (raw chosen-token logits for 35/38 models, logprobs for 2, 100% row coverage) enabling zero-extra-call detection; full distributions are NOT provided, so entropy is not computable from the shipped data | `[MEASURED]` | `results/v0_data_audit_r2/` | Logits absent, or present for too few `model_id`s to support the claim | ✅ resolved at T0 (semantics heterogeneous — see charter §8 amendment 2026-08-15) |
 | 2 | Best free logprob signal reaches char-level AUROC ≥ 0.70 (mean over 14 langs) | `[PENDING]` | — | AUROC < 0.70 | H1 |
 | 3 | Gap between best free signal and a well-prompted LLM judge is ≤ 0.10 AUROC | `[PENDING]` | — | gap > 0.10 | H2 |
 | 4 | Cascade at 25% judge budget retains ≥ 90% of the full-judge gain | `[PENDING]` | — | retains < 90% | H3 |

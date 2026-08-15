@@ -101,3 +101,30 @@ Fine-tuning any LLM · building a retrieval system · new dataset collection · 
 ## 8. Amendments
 
 *(append dated entries: what changed, why, what it invalidates)*
+
+### 2026-08-15 — V0 audit outcome: logits semantics `[MEASURED]` (run `v0_data_audit_r2`)
+
+**What was measured** (full evidence: `results/v0_data_audit_r2/report.md`):
+`model_output_logits` is per-token **scalars (T,)**, never a vocabulary distribution.
+Semantics are heterogeneous per model: **35/38 models ship raw unnormalized chosen-token
+logits** (probabilities NOT recoverable without the per-step normalizer); 2 GGUF-exported
+models ship true logprobs; 1 (falcon) is raw on a negative scale. `logits[i]` ↔ `tokens[i]`
+from the start; some rows carry one trailing extra logit (EOS step). Label offsets are
+**character** indices. Coverage is 100% in all splits. Validation SV has 49 rows (hence 499).
+
+**Decisions:**
+1. **Entropy family is DROPPED** from the signal set (charter §4 conditional resolved
+   negative). Regenerating 38 models (up to 34B) violates the ≤1-GPU-day budget. Recorded as
+   a limitation; a ≤9B-model regeneration subset remains a labeled *stretch* item only.
+2. The Tier-2 family is renamed operationally from "logprob signals" to **"shipped
+   token-score signals"**: identical formulas, computed on the shipped scalars. Because 35/38
+   models' scores are unnormalized with model-specific scale, **every signal gets a
+   rank/z-normalized variant, and cross-model pooled metrics are computed on normalized
+   scores only**; raw-score AUROC is reported within-(model, lang) strata. This is a
+   pre-registration refinement made before any validation metric was computed.
+3. Hypotheses H1–H5 are unchanged in thresholds; "logprob signal" in H1/H2/H5 is read as
+   "best single-pass shipped-token-score signal". Falsifiers unchanged.
+4. Rows with the trailing extra logit: drop the final scalar, keep the row. Lang codes are
+   case-normalized on load (`zh` → `ZH` in train_unlabeled).
+
+**What this invalidates:** nothing downstream existed yet; this amendment gates all of it.
