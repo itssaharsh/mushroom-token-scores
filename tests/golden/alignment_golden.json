@@ -1,0 +1,582 @@
+[
+ {
+  "id": "val-ar-1",
+  "lang": "AR",
+  "model_id": "arcee-ai/Arcee-Spark",
+  "convention": "bytebpe",
+  "ok": true,
+  "round_trip_exact": true,
+  "coverage": 1.0,
+  "anchors": [
+   {
+    "token_idx": 8,
+    "token": "ĠØ¨Ø§Ø³Ùħ",
+    "span": [
+     21,
+     26
+    ],
+    "substring": " باسم"
+   },
+   {
+    "token_idx": 17,
+    "token": "ÙĦÙģ",
+    "span": [
+     46,
+     48
+    ],
+    "substring": "لف"
+   }
+  ]
+ },
+ {
+  "id": "val-ar-32",
+  "lang": "AR",
+  "model_id": "openchat/openchat-3.5-0106-gemma",
+  "convention": "sentencepiece",
+  "ok": true,
+  "round_trip_exact": true,
+  "coverage": 1.0,
+  "anchors": [
+   {
+    "token_idx": 12,
+    "token": "▁تث",
+    "span": [
+     33,
+     36
+    ],
+    "substring": " تث"
+   },
+   {
+    "token_idx": 23,
+    "token": "ياً",
+    "span": [
+     63,
+     66
+    ],
+    "substring": "ياً"
+   }
+  ]
+ },
+ {
+  "id": "val-de-1",
+  "lang": "DE",
+  "model_id": "malteos/bloom-6b4-clp-german-oasst-v0.1",
+  "convention": "bytebpe",
+  "ok": true,
+  "round_trip_exact": true,
+  "coverage": 1.0,
+  "anchors": [
+   {
+    "token_idx": 3,
+    "token": "ĠProvinz",
+    "span": [
+     14,
+     22
+    ],
+    "substring": " Provinz"
+   },
+   {
+    "token_idx": 6,
+    "token": "ģ",
+    "span": [
+     29,
+     30
+    ],
+    "substring": "Á"
+   }
+  ]
+ },
+ {
+  "id": "val-de-32",
+  "lang": "DE",
+  "model_id": "malteos/bloom-6b4-clp-german-oasst-v0.1",
+  "convention": "bytebpe",
+  "ok": true,
+  "round_trip_exact": true,
+  "coverage": 1.0,
+  "anchors": [
+   {
+    "token_idx": 4,
+    "token": "Ġwird",
+    "span": [
+     29,
+     34
+    ],
+    "substring": " wird"
+   },
+   {
+    "token_idx": 8,
+    "token": "N",
+    "span": [
+     46,
+     47
+    ],
+    "substring": "N"
+   }
+  ]
+ },
+ {
+  "id": "val-en-1",
+  "lang": "EN",
+  "model_id": "tiiuae/falcon-7b-instruct",
+  "convention": "bytebpe",
+  "ok": true,
+  "round_trip_exact": true,
+  "coverage": 1.0,
+  "anchors": [
+   {
+    "token_idx": 7,
+    "token": "Ġa",
+    "span": [
+     22,
+     24
+    ],
+    "substring": " a"
+   },
+   {
+    "token_idx": 14,
+    "token": "8",
+    "span": [
+     48,
+     49
+    ],
+    "substring": "8"
+   }
+  ]
+ },
+ {
+  "id": "val-en-32",
+  "lang": "EN",
+  "model_id": "TheBloke/Mistral-7B-Instruct-v0.2-GGUF",
+  "convention": "plain",
+  "ok": true,
+  "round_trip_exact": true,
+  "coverage": 1.0,
+  "anchors": [
+   {
+    "token_idx": 33,
+    "token": " PC",
+    "span": [
+     151,
+     154
+    ],
+    "substring": " PC"
+   },
+   {
+    "token_idx": 66,
+    "token": "une",
+    "span": [
+     330,
+     333
+    ],
+    "substring": "une"
+   }
+  ]
+ },
+ {
+  "id": "val-es-1",
+  "lang": "ES",
+  "model_id": "Qwen/Qwen2-7B-Instruct",
+  "convention": "bytebpe",
+  "ok": true,
+  "round_trip_exact": true,
+  "coverage": 1.0,
+  "anchors": [
+   {
+    "token_idx": 17,
+    "token": ",",
+    "span": [
+     62,
+     63
+    ],
+    "substring": ","
+   },
+   {
+    "token_idx": 34,
+    "token": "Ġun",
+    "span": [
+     119,
+     122
+    ],
+    "substring": " un"
+   }
+  ]
+ },
+ {
+  "id": "val-es-32",
+  "lang": "ES",
+  "model_id": "meta-llama/Meta-Llama-3-8B-Instruct",
+  "convention": "bytebpe",
+  "ok": true,
+  "round_trip_exact": true,
+  "coverage": 1.0,
+  "anchors": [
+   {
+    "token_idx": 170,
+    "token": "ado",
+    "span": [
+     652,
+     655
+    ],
+    "substring": "ado"
+   },
+   {
+    "token_idx": 341,
+    "token": "ĠEst",
+    "span": [
+     1311,
+     1315
+    ],
+    "substring": " Est"
+   }
+  ]
+ },
+ {
+  "id": "val-fi-1",
+  "lang": "FI",
+  "model_id": "Finnish-NLP/llama-7b-finnish-instruct-v0.2",
+  "convention": "sentencepiece",
+  "ok": true,
+  "round_trip_exact": false,
+  "coverage": 1.0,
+  "anchors": [
+   {
+    "token_idx": 10,
+    "token": "siihen▁",
+    "span": [
+     45,
+     52
+    ],
+    "substring": "siihen "
+   },
+   {
+    "token_idx": 21,
+    "token": "ago▁",
+    "span": [
+     87,
+     91
+    ],
+    "substring": "ago "
+   }
+  ]
+ },
+ {
+  "id": "val-fi-32",
+  "lang": "FI",
+  "model_id": "LumiOpen/Poro-34B-chat",
+  "convention": "bytebpe",
+  "ok": true,
+  "round_trip_exact": true,
+  "coverage": 1.0,
+  "anchors": [
+   {
+    "token_idx": 17,
+    "token": "Ġkirjoittanut",
+    "span": [
+     70,
+     83
+    ],
+    "substring": " kirjoittanut"
+   },
+   {
+    "token_idx": 35,
+    "token": "ĠVenÃ¤jÃ¤n",
+    "span": [
+     154,
+     162
+    ],
+    "substring": " Venäjän"
+   }
+  ]
+ },
+ {
+  "id": "val-fr-1",
+  "lang": "FR",
+  "model_id": "bofenghuang/vigogne-2-13b-chat",
+  "convention": "sentencepiece",
+  "ok": true,
+  "round_trip_exact": false,
+  "coverage": 1.0,
+  "anchors": [
+   {
+    "token_idx": 109,
+    "token": "▁la",
+    "span": [
+     397,
+     400
+    ],
+    "substring": " la"
+   },
+   {
+    "token_idx": 218,
+    "token": "▁et",
+    "span": [
+     735,
+     738
+    ],
+    "substring": " et"
+   }
+  ]
+ },
+ {
+  "id": "val-fr-32",
+  "lang": "FR",
+  "model_id": "meta-llama/Meta-Llama-3.1-8B-Instruct",
+  "convention": "bytebpe",
+  "ok": true,
+  "round_trip_exact": true,
+  "coverage": 1.0,
+  "anchors": [
+   {
+    "token_idx": 13,
+    "token": "ĠRÃ©",
+    "span": [
+     44,
+     47
+    ],
+    "substring": " Ré"
+   },
+   {
+    "token_idx": 26,
+    "token": "illet",
+    "span": [
+     87,
+     92
+    ],
+    "substring": "illet"
+   }
+  ]
+ },
+ {
+  "id": "val-hi-1",
+  "lang": "HI",
+  "model_id": "nickmalhotra/ProjectIndus",
+  "convention": "sentencepiece",
+  "ok": true,
+  "round_trip_exact": false,
+  "coverage": 0.998209,
+  "anchors": [
+   {
+    "token_idx": 74,
+    "token": "में▁कै",
+    "span": [
+     340,
+     346
+    ],
+    "substring": "में कै"
+   },
+   {
+    "token_idx": 148,
+    "token": "मिला",
+    "span": [
+     736,
+     740
+    ],
+    "substring": "मिला"
+   }
+  ]
+ },
+ {
+  "id": "val-hi-32",
+  "lang": "HI",
+  "model_id": "nickmalhotra/ProjectIndus",
+  "convention": "sentencepiece",
+  "ok": true,
+  "round_trip_exact": true,
+  "coverage": 1.0,
+  "anchors": [
+   {
+    "token_idx": 6,
+    "token": "लगभग▁",
+    "span": [
+     22,
+     27
+    ],
+    "substring": "लगभग "
+   },
+   {
+    "token_idx": 12,
+    "token": "ऊ",
+    "span": [
+     46,
+     47
+    ],
+    "substring": "ऊ"
+   }
+  ]
+ },
+ {
+  "id": "val-it-1",
+  "lang": "IT",
+  "model_id": "meta-llama/Meta-Llama-3.1-8B-Instruct",
+  "convention": "bytebpe",
+  "ok": true,
+  "round_trip_exact": true,
+  "coverage": 1.0,
+  "anchors": [
+   {
+    "token_idx": 8,
+    "token": "e",
+    "span": [
+     31,
+     32
+    ],
+    "substring": "e"
+   },
+   {
+    "token_idx": 16,
+    "token": "ĠÃ¨",
+    "span": [
+     55,
+     57
+    ],
+    "substring": " è"
+   }
+  ]
+ },
+ {
+  "id": "val-it-32",
+  "lang": "IT",
+  "model_id": "sapienzanlp/modello-italia-9b",
+  "convention": "sentencepiece",
+  "ok": true,
+  "round_trip_exact": true,
+  "coverage": 1.0,
+  "anchors": [
+   {
+    "token_idx": 6,
+    "token": "▁un",
+    "span": [
+     21,
+     24
+    ],
+    "substring": " un"
+   },
+   {
+    "token_idx": 12,
+    "token": "4",
+    "span": [
+     37,
+     38
+    ],
+    "substring": "4"
+   }
+  ]
+ },
+ {
+  "id": "val-sv-1",
+  "lang": "SV",
+  "model_id": "LumiOpen/Poro-34B-chat",
+  "convention": "plain",
+  "ok": true,
+  "round_trip_exact": false,
+  "coverage": 1.0,
+  "anchors": [
+   {
+    "token_idx": 16,
+    "token": " å",
+    "span": [
+     55,
+     57
+    ],
+    "substring": " å"
+   },
+   {
+    "token_idx": 32,
+    "token": " mät",
+    "span": [
+     97,
+     101
+    ],
+    "substring": " mät"
+   }
+  ]
+ },
+ {
+  "id": "val-sv-31",
+  "lang": "SV",
+  "model_id": "AI-Sweden-Models/gpt-sw3-6.7b-v2-instruct-gguf",
+  "convention": "plain",
+  "ok": true,
+  "round_trip_exact": false,
+  "coverage": 1.0,
+  "anchors": [
+   {
+    "token_idx": 42,
+    "token": " vid",
+    "span": [
+     211,
+     215
+    ],
+    "substring": " vid"
+   },
+   {
+    "token_idx": 84,
+    "token": " genom",
+    "span": [
+     455,
+     461
+    ],
+    "substring": " genom"
+   }
+  ]
+ },
+ {
+  "id": "val-zh-1",
+  "lang": "ZH",
+  "model_id": "baichuan-inc/Baichuan2-13B-Chat",
+  "convention": "plain",
+  "ok": true,
+  "round_trip_exact": true,
+  "coverage": 1.0,
+  "anchors": [
+   {
+    "token_idx": 9,
+    "token": "8",
+    "span": [
+     11,
+     12
+    ],
+    "substring": "8"
+   },
+   {
+    "token_idx": 18,
+    "token": "3",
+    "span": [
+     25,
+     26
+    ],
+    "substring": "3"
+   }
+  ]
+ },
+ {
+  "id": "val-zh-32",
+  "lang": "ZH",
+  "model_id": "baichuan-inc/Baichuan2-13B-Chat",
+  "convention": "sentencepiece",
+  "ok": true,
+  "round_trip_exact": true,
+  "coverage": 1.0,
+  "anchors": [
+   {
+    "token_idx": 137,
+    "token": ".",
+    "span": [
+     264,
+     265
+    ],
+    "substring": "."
+   },
+   {
+    "token_idx": 274,
+    "token": "6",
+    "span": [
+     519,
+     520
+    ],
+    "substring": "6"
+   }
+  ]
+ }
+]
