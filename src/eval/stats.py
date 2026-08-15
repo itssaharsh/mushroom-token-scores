@@ -70,6 +70,50 @@ def bootstrap_ci_pooled(
     }
 
 
+def bootstrap_diff_pooled(
+    groups_a: Sequence[tuple[np.ndarray, np.ndarray]],
+    groups_b: Sequence[tuple[np.ndarray, np.ndarray]],
+    metric: Callable[[np.ndarray, np.ndarray], float],
+    n_boot: int = 1000,
+    seed: int = 0,
+    alpha: float = 0.05,
+) -> dict[str, float]:
+    """Paired bootstrap CI for metric(A) - metric(B): groups are aligned by
+    response and resampled with the SAME indices, so the difference CI
+    accounts for the correlation between the two scores."""
+    if len(groups_a) != len(groups_b):
+        raise ValueError("paired bootstrap requires aligned response lists")
+    rng = np.random.default_rng(seed)
+    point = metric(
+        np.concatenate([g[0] for g in groups_a]),
+        np.concatenate([g[1] for g in groups_a]),
+    ) - metric(
+        np.concatenate([g[0] for g in groups_b]),
+        np.concatenate([g[1] for g in groups_b]),
+    )
+    boots = []
+    n_degenerate = 0
+    for _ in range(n_boot):
+        idx = rng.integers(0, len(groups_a), len(groups_a))
+        ya = np.concatenate([groups_a[i][0] for i in idx])
+        sa = np.concatenate([groups_a[i][1] for i in idx])
+        yb = np.concatenate([groups_b[i][0] for i in idx])
+        sb = np.concatenate([groups_b[i][1] for i in idx])
+        try:
+            boots.append(metric(ya, sa) - metric(yb, sb))
+        except ValueError:
+            n_degenerate += 1
+    arr = np.asarray(boots)
+    return {
+        "point": float(point),
+        "lo": float(np.percentile(arr, 100 * alpha / 2)),
+        "hi": float(np.percentile(arr, 100 * (1 - alpha / 2))),
+        "n_responses": len(groups_a),
+        "n_boot": n_boot,
+        "n_degenerate_resamples": n_degenerate,
+    }
+
+
 # ------------------------------------------------------------------ DeLong
 
 

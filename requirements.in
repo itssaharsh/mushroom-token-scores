@@ -9,3 +9,5 @@ pytest
 ruff
 mypy
 scikit-learn
+wordfreq[cjk]
+stopwordsiso
