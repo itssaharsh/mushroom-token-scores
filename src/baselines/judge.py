@@ -137,21 +137,22 @@ def fetch_reference(url: str, timeout: int = 60) -> str | None:
         return None
     lang_sub, title = m.group(1), m.group(2)
     api = f"https://{lang_sub}.wikipedia.org/w/api.php"
+    params: dict[str, str] = {
+        "action": "query",
+        "prop": "extracts",
+        "explaintext": "1",
+        "format": "json",
+        "redirects": "1",
+        "titles": requests.utils.unquote(title),
+    }
     resp = requests.get(
         api,
-        params={
-            "action": "query",
-            "prop": "extracts",
-            "explaintext": 1,
-            "format": "json",
-            "redirects": 1,
-            "titles": requests.utils.unquote(title),
-        },
+        params=params,
         timeout=timeout,
         headers={"User-Agent": "mu-shroom-research/0.1 (academic project)"},
     )
     resp.raise_for_status()
-    pages = resp.json().get("query", {}).get("pages", {})
+    pages: dict = resp.json().get("query", {}).get("pages", {})
     text = next(iter(pages.values()), {}).get("extract")
     if not text:
         return None
@@ -235,6 +236,7 @@ def judge_record(
             messages=[{"role": "user", "content": prompt}],
         )
         latency = time.monotonic() - t0
+        body: dict
         if resp.stop_reason == "refusal":
             body = {"spans": []}
             parse_error = "refusal"

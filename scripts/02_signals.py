@@ -184,7 +184,7 @@ def main() -> int:
             per = all_signals[name]
             sig = [per[r.id] for r in lrecs]
             resid = residualize(sig, feats)
-            groups = [(r.hard_char_labels, s) for r, s in zip(lrecs, resid)]
+            groups = [(r.hard_char_labels, s) for r, s in zip(lrecs, resid, strict=True)]
             roc = bootstrap_ci_pooled(groups, auroc, args.n_boot, args.seed)
             resid_rows.append(
                 {
@@ -238,7 +238,7 @@ def main() -> int:
                 resp_rows.append({"scope": scope, "signal": name, "n": len(sub),
                                   "prevalence": float(y.mean()), "auroc": None})
                 continue
-            groups = [(np.array([yy]), np.array([ss])) for yy, ss in zip(y, s)]
+            groups = [(np.array([yy]), np.array([ss])) for yy, ss in zip(y, s, strict=True)]
             roc = bootstrap_ci_pooled(groups, auroc, args.n_boot, args.seed)
             resp_rows.append(
                 {
@@ -256,7 +256,7 @@ def main() -> int:
     # ---------------- stratification: model_id and length terciles ----------------
     strat_rows = []
     per = all_signals["tok_neg_z"]
-    for mid, g in pd.DataFrame({"model_id": [r.model_id for r in recs]}).groupby("model_id"):
+    for mid, _g in pd.DataFrame({"model_id": [r.model_id for r in recs]}).groupby("model_id"):
         sub = [r for r in recs if r.model_id == mid and r.id in per]
         if len(sub) < 10:
             continue
@@ -274,7 +274,7 @@ def main() -> int:
         ("mid", (lens > terciles[0]) & (lens <= terciles[1])),
         ("long", lens > terciles[1]),
     ]:
-        sub = [r for r, m in zip(recs, mask) if m and r.id in per]
+        sub = [r for r, m in zip(recs, mask, strict=True) if m and r.id in per]
         groups = [(r.hard_char_labels, per[r.id]) for r in sub]
         roc = bootstrap_ci_pooled(groups, auroc, 200, args.seed)
         strat_rows.append({"stratum": "length", "value": label, "n": len(sub),
