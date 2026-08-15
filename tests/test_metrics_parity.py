@@ -8,7 +8,6 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-
 from src.data.load import parquet_path
 from src.eval.metrics import iou_chars, recompute_hard_labels, spearman_soft
 

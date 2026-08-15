@@ -28,11 +28,24 @@ from src.common import RunContext
 from src.data.align import align_record
 from src.data.audit import is_empty, is_missing
 from src.data.load import download, load_df
-from src.eval.metrics import auprc, auroc, char_labels_from_spans, soft_vector, spearman_vs_ref_vector
+from src.eval.metrics import (
+    auprc,
+    auroc,
+    char_labels_from_spans,
+    soft_vector,
+    spearman_vs_ref_vector,
+)
 from src.eval.residualize import residualize
 from src.eval.stats import bootstrap_ci, bootstrap_ci_pooled, bootstrap_diff_pooled
 from src.signals.base import ScoredRecord, drop_trailing_extra
-from src.signals.confounds import CONFOUND_SIGNALS, WORDFREQ_LANGS, token_length_chars, unigram_freq, is_content_word, position
+from src.signals.confounds import (
+    CONFOUND_SIGNALS,
+    WORDFREQ_LANGS,
+    is_content_word,
+    position,
+    token_length_chars,
+    unigram_freq,
+)
 from src.signals.logprob import CHAR_SIGNALS, RESP_SIGNALS
 
 TIER2 = list(CHAR_SIGNALS)

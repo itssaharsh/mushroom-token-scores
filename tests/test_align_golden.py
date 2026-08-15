@@ -12,7 +12,6 @@ import json
 from pathlib import Path
 
 import pytest
-
 from src.data.align import align_record
 from src.data.load import parquet_path
 

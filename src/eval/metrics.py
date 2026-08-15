@@ -8,7 +8,7 @@ scikit-learn. Span types are (start, end) character index pairs, end-exclusive.
 
 from __future__ import annotations
 
-from typing import Sequence
+from collections.abc import Sequence
 
 import numpy as np
 from scipy.stats import spearmanr
@@ -158,7 +158,7 @@ def span_prf(
     pairs = []
     for i, r in enumerate(ref_spans):
         for j, p in enumerate(pred_spans):
-            ov = iou_chars([tuple(r)], [tuple(p)])
+            ov = iou_chars([(r[0], r[1])], [(p[0], p[1])])
             if ov >= iou_threshold:
                 pairs.append((ov, i, j))
     pairs.sort(reverse=True)

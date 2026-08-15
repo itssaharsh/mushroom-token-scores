@@ -2,7 +2,6 @@
 
 import numpy as np
 import pytest
-
 from src.eval.ceiling import (
     annotator_masks,
     effective_masks,

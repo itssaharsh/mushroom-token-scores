@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.common import RunContext
 from src.data import audit as A
-from src.data.load import SPLITS, download, load_df, parquet_path
+from src.data.load import SPLITS, download, load_df
 
 
 def main() -> int:

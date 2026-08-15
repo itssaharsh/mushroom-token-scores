@@ -12,7 +12,7 @@ import hashlib
 import json
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from importlib import metadata
 from pathlib import Path
 from typing import Any
@@ -85,7 +85,7 @@ class RunContext:
             "python": sys.version,
             "packages": {p: metadata.version(p) for p in _MANIFEST_PACKAGES},
             "input_hashes": {},
-            "started_utc": datetime.now(timezone.utc).isoformat(),
+            "started_utc": datetime.now(UTC).isoformat(),
             "finished_utc": None,
         }
         self._log_path = self.run_dir / "log.txt"
@@ -96,13 +96,13 @@ class RunContext:
         self._write()
 
     def log(self, msg: str) -> None:
-        line = f"[{datetime.now(timezone.utc).isoformat()}] {msg}"
+        line = f"[{datetime.now(UTC).isoformat()}] {msg}"
         print(line)
         with open(self._log_path, "a") as f:
             f.write(line + "\n")
 
     def finish(self) -> None:
-        self._manifest["finished_utc"] = datetime.now(timezone.utc).isoformat()
+        self._manifest["finished_utc"] = datetime.now(UTC).isoformat()
         self._write()
 
     def _write(self) -> None:

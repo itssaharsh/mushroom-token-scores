@@ -11,3 +11,5 @@ mypy
 scikit-learn
 wordfreq[cjk]
 stopwordsiso
+anthropic
+matplotlib

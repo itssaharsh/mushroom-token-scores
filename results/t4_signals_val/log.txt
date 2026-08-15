@@ -1,0 +1,14 @@
+[2026-08-15T22:29:35.760601+00:00] records: 497 usable; flagged: 2 alignment, 0 token/score-length or missing (excluded, counted)
+[2026-08-15T22:29:37.247690+00:00] char signal tok_neg_raw: scored 497/497
+[2026-08-15T22:29:38.798212+00:00] char signal tok_neg_z: scored 497/497
+[2026-08-15T22:29:40.536862+00:00] char signal tok_rank: scored 497/497
+[2026-08-15T22:29:42.416110+00:00] char signal tok_winmax3: scored 497/497
+[2026-08-15T22:29:44.239771+00:00] char signal tok_winmax5: scored 497/497
+[2026-08-15T22:29:45.924925+00:00] char signal tok_winmax10: scored 497/497
+[2026-08-15T22:29:52.613901+00:00] char signal unigram_freq: scored 497/497
+[2026-08-15T22:29:53.238238+00:00] char signal is_content_word: scored 497/497
+[2026-08-15T22:29:53.241999+00:00] char signal position_only: scored 497/497
+[2026-08-15T22:29:53.243730+00:00] char signal length_only: scored 497/497
+[2026-08-15T22:29:53.259883+00:00] char signal random: scored 497/497
+[2026-08-15T22:31:45.945785+00:00] char metrics done for AR
+[2026-08-15T22:33:59.697226+00:00] char metrics done for DE

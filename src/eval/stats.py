@@ -7,7 +7,7 @@ response are not independent (03-PROTOCOL.md §7).
 
 from __future__ import annotations
 
-from typing import Callable, Sequence
+from collections.abc import Callable, Sequence
 
 import numpy as np
 from scipy.stats import norm

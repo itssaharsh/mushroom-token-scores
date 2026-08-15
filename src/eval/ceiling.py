@@ -18,9 +18,6 @@ from typing import Any
 
 import numpy as np
 
-from src.data.audit import is_empty, is_missing
-from src.eval.metrics import iou_chars
-
 
 def annotator_masks(annotations: Any, text_len: int) -> list[np.ndarray]:
     """Per-annotator binary char masks. `labels: None` means zero spans."""

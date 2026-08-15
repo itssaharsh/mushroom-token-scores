@@ -6,10 +6,9 @@ Latin-only tests would pass while the pipeline is broken for AR/HI/ZH
 
 import numpy as np
 import pytest
-
 from src.data.align import (
-    Alignment,
     _BYTE_DECODER,
+    Alignment,
     align_record,
     detect_convention,
     project_scores,
@@ -84,7 +83,7 @@ def test_sentencepiece_byte_fallback_chinese():
 
 def test_emoji_with_variation_selector():
     text = "I ❤️ pizza"
-    tokens = ["I", bb(" ❤️".encode()), bb(" pizza".encode())]
+    tokens = ["I", bb(" ❤️".encode()), bb(b" pizza")]
     a = align_record(tokens, text)
     assert a.ok and a.round_trip_exact
     # ❤ and the (invisible) variation selector U+FE0F are chars 2 and 3
