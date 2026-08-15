@@ -1,0 +1,29 @@
+{
+  "run_id": "v0_data_audit",
+  "git_sha": "215930dcc306f13fd5a08c9347e77e4b479834f5",
+  "git_dirty": false,
+  "seed": 0,
+  "args": {
+    "seed": 0,
+    "run_name": "v0_data_audit"
+  },
+  "argv": [
+    "scripts/00_audit.py",
+    "--seed",
+    "0"
+  ],
+  "python": "3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0]",
+  "packages": {
+    "numpy": "2.5.2",
+    "scipy": "1.18.0",
+    "pandas": "3.0.5",
+    "pyarrow": "25.0.1"
+  },
+  "input_hashes": {
+    "/home/saharsh/contri/research/data/mu-shroom/all/train_unlabeled-00000-of-00001.parquet": "8a0ccdbfcc8c1d4236a6445bf9bdf32e6b79051fa1850009e278be05a3289d5f",
+    "/home/saharsh/contri/research/data/mu-shroom/all/validation-00000-of-00001.parquet": "049650111c8948ddeac579d00396f117d9b441463b4b964544d5e57e9619572a",
+    "/home/saharsh/contri/research/data/mu-shroom/all/test-00000-of-00001.parquet": "6d5a2bffc0cdc753ce7f98b48609706f7cb911b846c87a71f75a5cdade7229f7"
+  },
+  "started_utc": "2026-08-15T21:56:28.078626+00:00",
+  "finished_utc": "2026-08-15T21:56:39.204586+00:00"
+}

@@ -46,8 +46,18 @@ def main() -> int:
     report["logits"] = A.audit_logits(dfs)
     ctx.log(f"LOGITS VERDICT: {report['logits']['verdict']}")
 
+    ctx.log("auditing logits semantics per model_id ...")
+    report["logits_per_model"] = A.audit_logits_per_model(dfs)
+
     ctx.log("auditing len(tokens) == len(logits) ...")
     report["len_match"] = A.audit_len_match(dfs)
+
+    ctx.log("auditing off-by-one distribution ...")
+    report["offbyone"] = A.audit_offbyone(dfs)
+
+    ctx.log("auditing logits-to-token alignment via shared prefixes ...")
+    report["prefix_alignment"] = A.audit_prefix_alignment(dfs)
+    ctx.log(f"PREFIX ALIGNMENT: {report['prefix_alignment']['conclusion']}")
 
     ctx.log("auditing token concatenation vs model_output_text ...")
     report["concat"] = A.audit_concat(dfs)
