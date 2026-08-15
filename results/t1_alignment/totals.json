@@ -1,0 +1,12 @@
+{
+  "n_rows": 5752,
+  "frac_ok": 0.9716620305980529,
+  "frac_exact": 0.558066759388039,
+  "mean_coverage": 0.9837622690895624,
+  "n_flagged_not_ok": 163,
+  "flagged_by_split": {
+    "test": 43,
+    "train_unlabeled": 112,
+    "validation": 8
+  }
+}
