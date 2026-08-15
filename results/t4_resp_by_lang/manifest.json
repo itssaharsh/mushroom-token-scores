@@ -1,0 +1,31 @@
+{
+  "run_id": "t4_resp_by_lang",
+  "git_sha": "7154ba30e7073cf444a3b154f771735477e394b0",
+  "git_dirty": true,
+  "seed": 0,
+  "args": {
+    "signals_run": "results/t4_signals_val",
+    "seed": 0,
+    "n_boot": 1000,
+    "run_name": "t4_resp_by_lang"
+  },
+  "argv": [
+    "scripts/02b_resp_by_lang.py",
+    "--signals-run",
+    "results/t4_signals_val",
+    "--seed",
+    "0"
+  ],
+  "python": "3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0]",
+  "packages": {
+    "numpy": "2.5.2",
+    "scipy": "1.18.0",
+    "pandas": "3.0.5",
+    "pyarrow": "25.0.1"
+  },
+  "input_hashes": {
+    "results/t4_signals_val/predictions_resp.parquet": "db5796fc5700d67d3ac59ebbfd9a758d22e3e31ca19515311b5feb10345dcc0d"
+  },
+  "started_utc": "2026-08-15T23:14:08.129262+00:00",
+  "finished_utc": "2026-08-15T23:16:39.988292+00:00"
+}

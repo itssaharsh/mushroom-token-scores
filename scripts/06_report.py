@@ -84,7 +84,8 @@ def main() -> int:
     ax_a.text(len(order) - 0.5, 0.502, "chance", color=MUTED, fontsize=7.5, ha="right")
     ax_a.set_xticks(x, order, rotation=20, ha="right", color=INK)
     ax_a.set_ylabel("char-level AUROC", color=INK, fontsize=9)
-    ax_a.set_ylim(0.35, max(0.75, max(raw_macro) + 0.08))
+    ymin = min(char["auroc"].min(), resid["resid_auroc"].min()) - 0.03
+    ax_a.set_ylim(ymin, max(0.75, max(raw_macro) + 0.08))
     ax_a.legend(frameon=False, fontsize=8, loc="upper right", labelcolor=INK)
     ax_a.set_title("A — signal vs. its confound-residualized self", fontsize=9.5,
                    color=INK, loc="left")
