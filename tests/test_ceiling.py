@@ -5,9 +5,11 @@ import pytest
 
 from src.eval.ceiling import (
     annotator_masks,
+    effective_masks,
     krippendorff_alpha_binary,
     loo_iou,
     pairwise_iou,
+    recover_n_annotators,
 )
 
 
@@ -73,6 +75,42 @@ def test_krippendorff_independent_random_near_0():
 def test_krippendorff_no_variation_returns_none():
     resp = [[_mask(10, [])] * 3]
     assert krippendorff_alpha_binary(resp) is None
+
+
+def test_recover_n_simple():
+    # probs 0.2, 0.3, 0.9 -> smallest consistent n is 10
+    assert recover_n_annotators([0.2, 0.3, 0.9], n_nonempty=5, n_listed=95) == 10
+
+
+def test_recover_n_sixths():
+    assert recover_n_annotators([0.5, 0.1666666667, 1.0], 6, 53) == 6
+
+
+def test_recover_n_thirds_expert_language():
+    assert recover_n_annotators([1.0, 0.3333333333], 3, 3) == 3
+
+
+def test_recover_n_respects_nonempty_floor():
+    # probs alone would allow n=2, but 4 annotators actually marked spans
+    assert recover_n_annotators([0.5, 1.0], n_nonempty=4, n_listed=10) == 4
+
+
+def test_recover_n_unrecoverable_without_probs():
+    assert recover_n_annotators([], 0, 95) is None
+
+
+def test_effective_masks_strips_padding():
+    ann = [
+        {"annotator_id": "a", "labels": [[0, 4]]},
+        {"annotator_id": "b", "labels": [[0, 4]]},
+        {"annotator_id": "c", "labels": None},   # padding
+        {"annotator_id": "d", "labels": None},   # padding
+        {"annotator_id": "e", "labels": None},   # padding
+    ]
+    soft = [{"start": 0, "end": 4, "prob": 2 / 3}]  # -> n = 3
+    masks = effective_masks(ann, soft, 6)
+    assert len(masks) == 3
+    assert sum(m.any() for m in masks) == 2
 
 
 def test_krippendorff_known_small_example():

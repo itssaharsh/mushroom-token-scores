@@ -35,6 +35,44 @@ def annotator_masks(annotations: Any, text_len: int) -> list[np.ndarray]:
     return masks
 
 
+def recover_n_annotators(
+    soft_probs: list[float], n_nonempty: int, n_listed: int
+) -> int | None:
+    """Recover the true per-row annotator count from soft-label denominators.
+
+    MEASURED data trap (2026-08-15): crowd-annotated languages (EN, ZH) pad
+    each row's `annotations` with the language's whole annotator pool (95 / 53
+    entries), most of them empty — so `len(annotations)` is NOT the number of
+    annotators who saw the row. The official soft probs are k/n with n = true
+    count, so the smallest n making every prob an integer multiple of 1/n
+    (and >= the number of non-empty annotation sets) recovers it.
+    """
+    if not soft_probs:
+        return None
+    upper = max(n_listed, 60)
+    for n in range(max(n_nonempty, 2), upper + 1):
+        if all(abs(p * n - round(p * n)) < 1e-4 for p in soft_probs):
+            return n
+    return None
+
+
+def effective_masks(
+    annotations: Any, soft_labels: Any, text_len: int
+) -> list[np.ndarray] | None:
+    """Masks for the annotators who actually saw the row: the non-empty ones
+    plus (n - m) genuinely-empty ones, with n recovered from soft labels.
+    Returns None (caller logs + excludes) when n cannot be recovered."""
+    all_masks = annotator_masks(annotations, text_len)
+    nonempty = [m for m in all_masks if m.any()]
+    probs = [float(d["prob"]) for d in list(soft_labels)] if soft_labels is not None else []
+    n = recover_n_annotators(probs, len(nonempty), len(all_masks))
+    if n is None:
+        return None
+    return nonempty + [
+        np.zeros(text_len, dtype=bool) for _ in range(n - len(nonempty))
+    ]
+
+
 def _mask_iou(a: np.ndarray, b: np.ndarray) -> float:
     union = (a | b).sum()
     if union == 0:

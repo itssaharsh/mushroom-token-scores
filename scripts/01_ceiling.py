@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.common import RunContext
 from src.data.load import download, load_df
-from src.eval.ceiling import annotator_masks, krippendorff_alpha_binary, loo_iou, pairwise_iou
+from src.eval.ceiling import effective_masks, krippendorff_alpha_binary, loo_iou, pairwise_iou
 from src.eval.stats import bootstrap_ci
 
 
@@ -45,9 +45,15 @@ def main() -> int:
             per_resp_masks = []
             pw_vals, loo_vals = [], []
             n_annotators = []
+            n_unrecoverable = 0  # rows where true annotator count can't be recovered
             prev_majority, prev_any = [], []  # char-prevalence context for alpha
             for _, r in g.iterrows():
-                masks = annotator_masks(r["annotations"], len(r["model_output_text"]))
+                masks = effective_masks(
+                    r["annotations"], r["soft_labels"], len(r["model_output_text"])
+                )
+                if masks is None:
+                    n_unrecoverable += 1
+                    continue
                 per_resp_masks.append(masks)
                 n_annotators.append(len(masks))
                 if masks and len(masks[0]) > 0:
@@ -79,6 +85,7 @@ def main() -> int:
                     "split": split,
                     "lang": lang,
                     "n_responses": len(g),
+                    "n_excluded_unrecoverable": n_unrecoverable,
                     "mean_n_annotators": float(np.mean(n_annotators)),
                     "n_with_pairwise": len(pw_vals),
                     "pairwise_iou": pw_ci["point"] if pw_ci else None,
