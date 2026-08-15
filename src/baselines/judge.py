@@ -145,12 +145,18 @@ def fetch_reference(url: str, timeout: int = 60) -> str | None:
         "redirects": "1",
         "titles": requests.utils.unquote(title),
     }
-    resp = requests.get(
-        api,
-        params=params,
-        timeout=timeout,
-        headers={"User-Agent": "mu-shroom-research/0.1 (academic project)"},
-    )
+    resp = None
+    for attempt in range(5):  # Wikipedia 429s anonymous bursts; honor Retry-After
+        resp = requests.get(
+            api,
+            params=params,
+            timeout=timeout,
+            headers={"User-Agent": "mu-shroom-research/0.1 (academic project)"},
+        )
+        if resp.status_code != 429:
+            break
+        time.sleep(float(resp.headers.get("Retry-After", 2 ** (attempt + 1))))
+    assert resp is not None
     resp.raise_for_status()
     pages: dict[str, dict] = resp.json().get("query", {}).get("pages", {})
     first_page: dict = next(iter(pages.values()), {})

@@ -18,3 +18,18 @@
 [2026-08-15T22:47:29.857561+00:00] char metrics done for FR
 [2026-08-15T22:50:08.749429+00:00] char metrics done for HI
 [2026-08-15T22:53:15.110997+00:00] char metrics done for IT
+[2026-08-15T22:55:32.832390+00:00] char metrics done for SV
+[2026-08-15T22:59:25.141961+00:00] char metrics done for ZH
+[2026-08-15T23:00:00.113637+00:00] residualization done for AR
+[2026-08-15T23:00:42.055592+00:00] residualization done for DE
+[2026-08-15T23:01:31.311424+00:00] residualization done for EN
+[2026-08-15T23:02:44.635622+00:00] residualization done for ES
+[2026-08-15T23:03:34.152107+00:00] residualization done for FI
+[2026-08-15T23:04:44.527347+00:00] residualization done for FR
+[2026-08-15T23:05:25.671118+00:00] residualization done for HI
+[2026-08-15T23:06:12.523443+00:00] residualization done for IT
+[2026-08-15T23:06:53.574839+00:00] residualization done for SV
+[2026-08-15T23:08:03.396862+00:00] residualization done for ZH
+[2026-08-15T23:11:04.393945+00:00] response-level metrics done
+[2026-08-15T23:11:38.571216+00:00] H5 preliminary: best Tier-2 = tok_winmax3
+[2026-08-15T23:11:39.467794+00:00] wrote tables + predictions

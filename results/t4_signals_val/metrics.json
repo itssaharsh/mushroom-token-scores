@@ -1,0 +1,72 @@
+{
+  "h5_preliminary": {
+    "note": "VALIDATION ONLY \u2014 preliminary answer to H5",
+    "macro_auroc_mean_over_langs": {
+      "position_only": 0.6541,
+      "length_only": 0.5943,
+      "unigram_freq": 0.5513,
+      "tok_winmax3": 0.5414,
+      "tok_winmax5": 0.5378,
+      "is_content_word": 0.5301,
+      "tok_neg_z": 0.5279,
+      "tok_rank": 0.5256,
+      "tok_winmax10": 0.5229,
+      "random": 0.4999,
+      "tok_neg_raw": 0.4917
+    },
+    "best_tier2_signal": "tok_winmax3",
+    "delta_per_lang_best_vs_unigram": {
+      "AR": {
+        "delta": 0.005,
+        "lo": -0.0482,
+        "hi": 0.0583
+      },
+      "DE": {
+        "delta": -0.0217,
+        "lo": -0.0757,
+        "hi": 0.039
+      },
+      "EN": {
+        "delta": -0.1044,
+        "lo": -0.1486,
+        "hi": -0.0723
+      },
+      "ES": {
+        "delta": 0.0055,
+        "lo": -0.056,
+        "hi": 0.0692
+      },
+      "FI": {
+        "delta": 0.0142,
+        "lo": -0.035,
+        "hi": 0.0569
+      },
+      "FR": {
+        "delta": 0.0364,
+        "lo": -0.0132,
+        "hi": 0.092
+      },
+      "HI": {
+        "delta": -0.0979,
+        "lo": -0.1592,
+        "hi": 0.019
+      },
+      "IT": {
+        "delta": 0.1443,
+        "lo": 0.0867,
+        "hi": 0.2023
+      },
+      "SV": {
+        "delta": -0.017,
+        "lo": -0.0815,
+        "hi": 0.0478
+      },
+      "ZH": {
+        "delta": -0.0635,
+        "lo": -0.1239,
+        "hi": -0.0019
+      }
+    }
+  },
+  "skipped_confound_rows": {}
+}
