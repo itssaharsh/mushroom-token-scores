@@ -1,0 +1,10 @@
+# Top-level dependencies. Pinned freeze lives in requirements.txt (pip freeze after install).
+numpy
+scipy
+pandas
+pyarrow
+requests
+tqdm
+pytest
+ruff
+mypy

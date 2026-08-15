@@ -1,0 +1,23 @@
+# Claim ledger
+
+Every claim destined for the paper abstract, introduction, or patent application gets a row.
+Rules: [../prompts/01-GUARDRAILS.md](../prompts/01-GUARDRAILS.md) §6.
+
+A claim with no **falsifier** is not a scientific claim — rewrite it until it has one.
+Before any submission, every row must be `[MEASURED]` or `[CITED]`, or the claim is cut.
+
+| # | Claim | Tier | Evidence (run_id / ref key) | Falsifier | Status |
+|---|---|---|---|---|---|
+| 1 | Mu-SHROOM provides per-token logits enabling zero-extra-call detection | `[PENDING]` | `results/v0_data_audit/` | Logits absent, or present for too few `model_id`s to support the claim | **BLOCKING — resolve at T0** |
+| 2 | Best free logprob signal reaches char-level AUROC ≥ 0.70 (mean over 14 langs) | `[PENDING]` | — | AUROC < 0.70 | H1 |
+| 3 | Gap between best free signal and a well-prompted LLM judge is ≤ 0.10 AUROC | `[PENDING]` | — | gap > 0.10 | H2 |
+| 4 | Cascade at 25% judge budget retains ≥ 90% of the full-judge gain | `[PENDING]` | — | retains < 90% | H3 |
+| 5 | Per-language AUROC correlates negatively with tokenizer fertility (ρ ≤ −0.4) | `[PENDING]` | — | ρ > −0.4 or not significant | H4 |
+| 6 | Logprob signal beats a token-frequency-only baseline by ≥ 0.05 AUROC | `[PENDING]` | — | gap < 0.05 | **H5 — load-bearing** |
+| 7 | Confidence routing beats random routing at equal judge budget | `[PENDING]` | — | CI on the difference includes 0 | **Patent-critical** |
+| 8 | The Mu-SHROOM winning system used no token probabilities and reached mean IoU ≈ 0.565 | `[CITED]` | `ucsc` | Their paper says otherwise on re-read | ✅ |
+| 9 | Uncertainty-based approaches were a minority at Mu-SHROOM; RAG approaches scored statistically higher | `[CITED]` | `mushroom-overview` | — | ✅ |
+| 10 | PsiloQA already benchmarks UQ vs LLM-tagging vs encoders at span level across 14 languages | `[CITED]` (secondary) | `psiloqa` | Full-paper read shows a narrower scope | ⚠️ upgrade to PRIMARY before publishing |
+
+## Corrections log
+*(any retracted result goes here, dated, with cause and the re-run run_id — see `corrections.md`)*

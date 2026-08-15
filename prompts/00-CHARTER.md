@@ -1,0 +1,103 @@
+# 00 — PROJECT CHARTER
+
+**Status:** pre-registration. Amendments require a dated entry in §8 stating what changed and why.
+
+---
+
+## 1. The honest starting position
+
+The original one-line pitch — *compute mean/min token probability and entropy, evaluate on Mu-SHROOM, compare AUROC against judge-based methods* — is sound engineering but **is not, by itself, a novel research contribution as of this writing.** Verified reasons ([02-PRIOR-ART.md](02-PRIOR-ART.md)):
+
+- **PsiloQA** (Findings of EMNLP 2025) already benchmarks uncertainty-quantification signals (MSP, CCP, Focus) against LLM-based tagging and fine-tuned encoders, at span level, across 14 languages. `[CITED]`
+- **LM-Polygraph** (TACL) is a standardized benchmark of exactly these UQ methods. `[CITED]`
+- Multiple Mu-SHROOM systems already used uncertainty signals — **SmurfCat** (white-box UQ + synthetic finetuning, 3rd place in 4 languages), **MALTO** (UQ + larger-model validation), **keepitsimple** (sampling entropy, 18th). `[CITED]`
+
+This does not kill the project. It relocates the contribution. Reporting "avg logprob gets AUROC X" is a lab exercise; the four things below are not yet done, and they are what makes this a paper and a possible patent.
+
+## 2. Contributions (the actual novelty claims)
+
+**C1 — Cost-matched Pareto frontier, not a leaderboard row.**
+Existing work compares methods on quality. Nobody has published a *quality-per-rupee* frontier for span-level hallucination detection with measured token counts and wall-clock. X-axis: judge calls (or $ / 1k responses). Y-axis: detection quality. Every method is a point; the frontier is the deliverable.
+
+**C2 — A confidence-triggered cascade router (the system contribution, and the patent core).**
+Use the free logprob signal to triage: escalate only the uncertain fraction to an expensive judge. Report quality at 0%, 10%, 25%, 50%, 100% judge budget. *Practitioner-facing claim:* "at K% of the judge cost you retain Q% of full-judge quality." This is a system with a measurable technical effect (reduced inference compute at fixed detection quality) — see [06-PATENT.md](06-PATENT.md).
+
+**C3 — Confound-controlled evaluation of what logprob signals actually detect.**
+Token probability is entangled with token frequency, function-word status, position, and named-entity status. Prior work reports raw AUROC without partialling these out. We ask: *after* controlling for a frequency-only baseline, how much hallucination-specific signal remains? This can be a negative result and is still publishable.
+
+**C4 — Multilingual degradation law tied to tokenizer fertility.**
+14 languages with wildly different subword fertility. Hypothesis: logprob-based detection degrades predictably as fertility rises, which would explain why cheap signals are viable in English and not in low-resource languages. Nobody has published this curve. `[ASSUMED]` — H4 below.
+
+**C5 (supporting) — The annotator ceiling.**
+Mu-SHROOM ships raw per-annotator spans. Compute pairwise inter-annotator IoU per language to establish the ceiling every system is measured against. Rarely reported; makes every other number interpretable.
+
+## 3. Pre-registered hypotheses
+
+Written **before** touching the test set. Each has a falsifier. Fill in outcomes only after the single sanctioned test run.
+
+| ID | Hypothesis | Falsifier | Outcome |
+|---|---|---|---|
+| H1 | The best single-pass logprob signal achieves char-level AUROC ≥ 0.70 on Mu-SHROOM test, averaged over languages | AUROC < 0.70 | `[PENDING]` |
+| H2 | The gap between best free signal and a well-prompted LLM judge is ≤ 0.10 AUROC | gap > 0.10 | `[PENDING]` |
+| H3 | A cascade at 25% judge budget retains ≥ 90% of the full-judge quality gain over the free signal | retains < 90% | `[PENDING]` |
+| H4 | Per-language AUROC correlates negatively with tokenizer fertility (Spearman ρ ≤ −0.4 across 14 languages) | ρ > −0.4 or not significant | `[PENDING]` |
+| H5 | Logprob signal beats a token-frequency-only baseline by ≥ 0.05 AUROC (i.e. it is not merely detecting rare tokens) | gap < 0.05 | `[PENDING]` |
+
+**H5 is the load-bearing one.** If H5 fails, the honest headline is "token-probability hallucination detection is largely a rare-token detector" — which is a genuinely interesting negative result and should be published as such, not buried.
+
+## 4. Scope
+
+**In scope (minimum viable, must all ship):**
+- Dataset: Mu-SHROOM (SemEval-2025 Task 3), 14 languages, CC-BY-4.0 `[CITED]`
+- Free signals: mean logprob, min logprob, geometric-mean prob, k-worst-mean, windowed min, length-normalized variants, rank-normalized variants
+- Entropy signals: **conditional on the V0 data audit** — only if full distributions are available or outputs are regenerated ([01-GUARDRAILS.md](01-GUARDRAILS.md) §3)
+- Baselines we run ourselves: random, mark-all, length-only, token-frequency-only, LLM judge (≥2 prompt variants), NLI entailment
+- Metrics: official IoU + Spearman ρ, **plus** char-level AUROC/AUPRC, AURC, ECE
+- The cascade router (C2) and the cost frontier (C1)
+- Annotator ceiling (C5)
+
+**Stretch (only after the above is complete and written up):**
+- Cross-dataset transfer to PsiloQA and/or RAGTruth for external validity `[CITED: both exist]`
+- Sampling-based comparator (SelfCheckGPT-style) — expensive, is the honest upper-bound comparator
+- A tiny supervised probe over logprob features (logistic regression only; no LLM finetuning)
+
+**Explicitly out of scope:**
+Fine-tuning any LLM · building a retrieval system · new dataset collection · non-English-only claims about a single language · anything requiring more than one GPU-day.
+
+## 5. Definition of done
+
+1. `results/v0_data_audit/` exists and passes every gate in [01-GUARDRAILS.md](01-GUARDRAILS.md) §3
+2. All five hypotheses have `[MEASURED]` outcomes with 95% CIs
+3. The cost-frontier figure and the cascade table exist, from committed scripts
+4. `claims/ledger.md` has zero `[ASSUMED]`/`[PENDING]` rows among paper claims
+5. `claims/redteam-*.md` exists and its findings are either fixed or in Limitations
+6. Paper draft complete per [05-PAPER.md](05-PAPER.md)
+7. Patent decision made per [06-PATENT.md](06-PATENT.md) — **before** any public posting
+
+## 6. Sequence (each stage gates the next)
+
+| # | Stage | Exit criterion |
+|---|---|---|
+| 0 | Data audit | V0 gates pass; logits semantics known and written down |
+| 1 | Alignment layer | token→char projection verified on non-ASCII; round-trip test passes |
+| 2 | Annotator ceiling | per-language ceiling table `[MEASURED]` |
+| 3 | Free signals + confound baselines | val-set AUROC table with CIs |
+| 4 | Judge + NLI baselines | val-set table, **with measured cost per datapoint** |
+| 5 | Cascade router | val-set budget/quality curve |
+| 6 | **Single test run** | all H1–H5 resolved; no further test access |
+| 7 | Red team + paper + patent decision | see §5 |
+
+## 7. Risk register
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| `model_output_logits` is chosen-token only → no entropy | Kills one of three headline signals | Detect at stage 0; either drop entropy honestly or regenerate on open-weight models |
+| Logit coverage is sparse across `model_id` | Shrinks usable N | Audit coverage first; report N per language; consider per-model stratification instead of pooling |
+| Char-offset/byte-offset confusion in non-Latin scripts | Silently corrupts every metric | Round-trip assertion tests on AR/HI/ZH at stage 1 |
+| H5 fails | Headline weakens | Pre-committed: publish as negative result, C1/C2/C4 still stand |
+| Judge baseline API cost | Budget | Judge only the val subset + one test pass; log spend; cache all responses to disk |
+| Scooped further during the work | Novelty | Re-run the prior-art sweep at stage 6; log it dated |
+
+## 8. Amendments
+
+*(append dated entries: what changed, why, what it invalidates)*
