@@ -45,10 +45,15 @@ def main() -> int:
             per_resp_masks = []
             pw_vals, loo_vals = [], []
             n_annotators = []
+            prev_majority, prev_any = [], []  # char-prevalence context for alpha
             for _, r in g.iterrows():
                 masks = annotator_masks(r["annotations"], len(r["model_output_text"]))
                 per_resp_masks.append(masks)
                 n_annotators.append(len(masks))
+                if masks and len(masks[0]) > 0:
+                    stack = np.stack(masks)
+                    prev_majority.append(float((stack.mean(0) > 0.5).mean()))
+                    prev_any.append(float(stack.any(0).mean()))
                 pw = pairwise_iou(masks)
                 if pw is not None:
                     pw_vals.append(pw)
@@ -83,6 +88,8 @@ def main() -> int:
                     "loo_iou": loo_ci["point"] if loo_ci else None,
                     "loo_iou_lo": loo_ci["lo"] if loo_ci else None,
                     "loo_iou_hi": loo_ci["hi"] if loo_ci else None,
+                    "char_prevalence_majority": float(np.mean(prev_majority)) if prev_majority else None,
+                    "char_prevalence_any_annotator": float(np.mean(prev_any)) if prev_any else None,
                     "kripp_alpha": alpha_point,
                     "kripp_alpha_lo": float(np.percentile(alpha_boots, 2.5)) if alpha_boots else None,
                     "kripp_alpha_hi": float(np.percentile(alpha_boots, 97.5)) if alpha_boots else None,

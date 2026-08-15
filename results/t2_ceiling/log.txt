@@ -1,0 +1,26 @@
+[2026-08-15T22:14:45.420717+00:00] split hygiene: test gold annotations only; no predictions/thresholds
+[2026-08-15T22:14:47.267131+00:00] validation/AR: n=50 pairwise=0.657 loo=0.672 alpha=0.553
+[2026-08-15T22:14:49.038488+00:00] validation/DE: n=50 pairwise=0.331 loo=0.462 alpha=0.131
+[2026-08-15T22:14:58.747726+00:00] validation/EN: n=50 pairwise=0.813 loo=0.899 alpha=0.013
+[2026-08-15T22:15:01.160028+00:00] validation/ES: n=50 pairwise=0.477 loo=0.537 alpha=0.293
+[2026-08-15T22:15:03.071018+00:00] validation/FI: n=50 pairwise=0.621 loo=0.596 alpha=0.475
+[2026-08-15T22:15:05.092128+00:00] validation/FR: n=50 pairwise=0.605 loo=0.574 alpha=0.418
+[2026-08-15T22:15:06.818514+00:00] validation/HI: n=50 pairwise=0.707 loo=0.723 alpha=0.322
+[2026-08-15T22:15:08.175218+00:00] validation/IT: n=50 pairwise=0.773 loo=0.752 alpha=0.597
+[2026-08-15T22:15:09.781327+00:00] validation/SV: n=49 pairwise=0.604 loo=0.579 alpha=0.369
+[2026-08-15T22:15:16.374965+00:00] validation/ZH: n=50 pairwise=0.813 loo=0.900 alpha=0.001
+[2026-08-15T22:15:22.069061+00:00] test/AR: n=150 pairwise=0.347 loo=0.501 alpha=0.201
+[2026-08-15T22:15:25.783174+00:00] test/CA: n=100 pairwise=0.403 loo=0.529 alpha=0.347
+[2026-08-15T22:15:29.961609+00:00] test/CS: n=100 pairwise=0.606 loo=0.622 alpha=0.529
+[2026-08-15T22:15:35.889790+00:00] test/DE: n=150 pairwise=0.307 loo=0.424 alpha=0.219
+[2026-08-15T22:16:06.852818+00:00] test/EN: n=154 pairwise=0.805 loo=0.895 alpha=0.015
+[2026-08-15T22:16:14.219217+00:00] test/ES: n=152 pairwise=0.452 loo=0.508 alpha=0.296
+[2026-08-15T22:16:17.584703+00:00] test/EU: n=99 pairwise=0.618 loo=0.602 alpha=0.486
+[2026-08-15T22:16:20.980450+00:00] test/FA: n=100 pairwise=0.638 loo=0.662 alpha=0.475
+[2026-08-15T22:16:27.491449+00:00] test/FI: n=150 pairwise=0.345 loo=0.482 alpha=0.195
+[2026-08-15T22:16:33.548002+00:00] test/FR: n=150 pairwise=0.726 loo=0.714 alpha=0.671
+[2026-08-15T22:16:39.054631+00:00] test/HI: n=150 pairwise=0.682 loo=0.694 alpha=0.678
+[2026-08-15T22:16:43.695189+00:00] test/IT: n=150 pairwise=0.789 loo=0.763 alpha=0.700
+[2026-08-15T22:16:48.453346+00:00] test/SV: n=147 pairwise=0.657 loo=0.622 alpha=0.513
+[2026-08-15T22:17:08.924203+00:00] test/ZH: n=150 pairwise=0.805 loo=0.896 alpha=0.000
+[2026-08-15T22:17:08.945323+00:00] wrote /home/saharsh/contri/research/results/t2_ceiling/ceiling.csv
