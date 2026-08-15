@@ -9,15 +9,17 @@ Before any submission, every row must be `[MEASURED]` or `[CITED]`, or the claim
 | # | Claim | Tier | Evidence (run_id / ref key) | Falsifier | Status |
 |---|---|---|---|---|---|
 | 1 | Mu-SHROOM provides per-token scalar scores (raw chosen-token logits for 35/38 models, logprobs for 2, 100% row coverage) enabling zero-extra-call detection; full distributions are NOT provided, so entropy is not computable from the shipped data | `[MEASURED]` | `results/v0_data_audit_r2/` | Logits absent, or present for too few `model_id`s to support the claim | ✅ resolved at T0 (semantics heterogeneous — see charter §8 amendment 2026-08-15) |
-| 2 | Best free logprob signal reaches char-level AUROC ≥ 0.70 (mean over 14 langs) | `[PENDING]` | — | AUROC < 0.70 | H1 |
+| 2 | Best free logprob signal reaches char-level AUROC ≥ 0.70 (mean over 14 langs) | `[PENDING]` | val preliminary: `results/t4_signals_val/` (best Tier-2 macro 0.541 on val — on track to fail) | AUROC < 0.70 | H1 — outcome at T7 |
 | 3 | Gap between best free signal and a well-prompted LLM judge is ≤ 0.10 AUROC | `[PENDING]` | — | gap > 0.10 | H2 |
 | 4 | Cascade at 25% judge budget retains ≥ 90% of the full-judge gain | `[PENDING]` | — | retains < 90% | H3 |
 | 5 | Per-language AUROC correlates negatively with tokenizer fertility (ρ ≤ −0.4) | `[PENDING]` | — | ρ > −0.4 or not significant | H4 |
-| 6 | Logprob signal beats a token-frequency-only baseline by ≥ 0.05 AUROC | `[PENDING]` | — | gap < 0.05 | **H5 — load-bearing** |
+| 6 | Logprob signal beats a token-frequency-only baseline by ≥ 0.05 AUROC | `[PENDING]` | val preliminary: `results/t4_signals_val/` (macro Δ ≈ −0.01; only IT significantly positive — on track to FAIL; pre-registered negative-result path applies) | gap < 0.05 | **H5 — load-bearing; outcome at T7** |
 | 7 | Confidence routing beats random routing at equal judge budget | `[PENDING]` | — | CI on the difference includes 0 | **Patent-critical** |
 | 8 | The Mu-SHROOM winning system used no token probabilities and reached mean IoU ≈ 0.565 | `[CITED]` | `ucsc` | Their paper says otherwise on re-read | ✅ |
 | 9 | Uncertainty-based approaches were a minority at Mu-SHROOM; RAG approaches scored statistically higher | `[CITED]` | `mushroom-overview` | — | ✅ |
 | 10 | PsiloQA already benchmarks UQ vs LLM-tagging vs encoders at span level across 14 languages | `[CITED]` (secondary) | `psiloqa` | Full-paper read shows a narrower scope | ⚠️ upgrade to PRIMARY before publishing |
+
+| 11 | The signal Mu-SHROOM distributes as its white-box byproduct (raw chosen-token logits) detects hallucination spans at near-chance levels on validation; relative char position alone is a stronger zero-cost prior | `[MEASURED]` (validation) | `results/t4_signals_val/` | Test-set numbers contradict the validation pattern | new candidate headline claim; confirm at T7 |
 
 ## Corrections log
 *(any retracted result goes here, dated, with cause and the re-run run_id — see `corrections.md`)*
