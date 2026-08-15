@@ -152,8 +152,9 @@ def fetch_reference(url: str, timeout: int = 60) -> str | None:
         headers={"User-Agent": "mu-shroom-research/0.1 (academic project)"},
     )
     resp.raise_for_status()
-    pages: dict = resp.json().get("query", {}).get("pages", {})
-    text = next(iter(pages.values()), {}).get("extract")
+    pages: dict[str, dict] = resp.json().get("query", {}).get("pages", {})
+    first_page: dict = next(iter(pages.values()), {})
+    text = first_page.get("extract")
     if not text:
         return None
     path.write_text(text)
