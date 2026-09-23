@@ -167,10 +167,27 @@ def test_reconstruct_padded_listed_case():
     assert mode == "listed" and len(masks) == 4 and mismatch == pytest.approx(0.0)
 
 
-def test_annotator_masks_trim_whitespace():
-    text = "ab cd"
-    (m,) = annotator_masks([{"annotator_id": "a", "labels": [[2, 5]]}], len(text), text)
-    assert m.tolist() == [False, False, False, True, True]
+def test_annotator_masks_trim_whitespace_and_punctuation():
+    text = "ab cd."
+    (m,) = annotator_masks([{"annotator_id": "a", "labels": [[2, 6]]}], len(text), text)
+    assert m.tolist() == [False, False, False, True, True, False]
+
+
+def test_reconstruct_keeps_listed_annotators_on_boundary_mismatch():
+    # third annotator differs by one trailing char: a boundary artefact, not a subset
+    text = "x" * 20
+    ann = _ann([("a", [[0, 10]]), ("b", [[0, 10]]), ("c", [[0, 11]])])
+    soft = [{"start": 0, "end": 10, "prob": 1.0}]
+    masks, mismatch, mode = reconstruct_masks(ann, soft, len(text), text)
+    assert mode == "listed" and len(masks) == 3 and mismatch == pytest.approx(0.05)
+
+
+def test_reconstruct_trims_punctuation_before_deciding():
+    text = "abc def."
+    ann = _ann([("a", [[4, 7]]), ("b", [[4, 7]]), ("c", [[4, 8]])])
+    soft = [{"start": 4, "end": 7, "prob": 1.0}]
+    masks, mismatch, mode = reconstruct_masks(ann, soft, len(text), text)
+    assert mode == "listed" and len(masks) == 3 and mismatch == pytest.approx(0.0)
 
 
 # ---------------------------------------------------------------- cascade

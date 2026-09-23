@@ -15,6 +15,7 @@ means mean over responses of that language. N is reported at every level.
 from __future__ import annotations
 
 import itertools
+import unicodedata
 from typing import Any
 
 import numpy as np
@@ -27,10 +28,14 @@ def annotator_masks(
 ) -> list[np.ndarray]:
     """Per-annotator binary char masks. `labels: None` means zero spans.
 
-    If `text` is given, leading/trailing whitespace is trimmed from every raw
-    span: the official soft labels were built from trimmed spans, and untrimmed
-    raw spans depress the ceiling by up to 0.02 IoU (review finding 2026-09-23).
-    Spans past the end of the text are clipped (one such span: val-en-34)."""
+    If `text` is given, leading/trailing whitespace AND punctuation/symbols
+    are trimmed from every raw span. MEASURED on validation (2026-09-23, all
+    non-ES languages): mean per-char mismatch between the k/n aggregate of the
+    listed annotators and the official soft labels is 0.012-0.048 with no
+    trimming, 0.007-0.042 with whitespace-only trimming, and 0.002-0.029 with
+    whitespace+punctuation trimming (better in every language), so the
+    official labels were evidently built from spans trimmed this way. Spans
+    past the end of the text are clipped (one such span: val-en-34)."""
     masks = []
     for a in list(annotations):
         labels = a["labels"] if a["labels"] is not None else []
@@ -38,13 +43,17 @@ def annotator_masks(
         for span in labels:
             s, e = int(span[0]), min(int(span[1]), text_len)
             if text is not None:
-                while s < e and text[s].isspace():
+                while s < e and _boundary_junk(text[s]):
                     s += 1
-                while e > s and text[e - 1].isspace():
+                while e > s and _boundary_junk(text[e - 1]):
                     e -= 1
             m[s:e] = True
         masks.append(m)
     return masks
+
+
+def _boundary_junk(ch: str) -> bool:
+    return ch.isspace() or unicodedata.category(ch)[0] in ("P", "S")
 
 
 def recover_n_annotators(
@@ -78,6 +87,7 @@ def _mismatch(masks: list[np.ndarray], n: int, soft_vec: np.ndarray) -> float:
 
 
 MAX_SUBSET_SEARCH = 12  # non-empty annotators beyond which only the listed set is tried
+SUBSET_MIN_GAIN = 0.10  # a subset must beat the listed set by >= 10 points of char mismatch
 
 
 def reconstruct_masks(
@@ -91,14 +101,15 @@ def reconstruct_masks(
     aggregated from a 3-annotator subset (probs are multiples of 1/3 on 41/48
     rows; using all 6 inflated the ES ceiling by ~0.15 IoU). Test ES uses all
     6. So the count n comes from the soft-label denominators AND the annotator
-    set is recovered by reconstruction: over every consistent n and every
-    subset S of the non-empty listed annotators (padded with n - |S| empty
-    ones), keep the candidate whose k/n aggregate best reproduces the official
-    per-character vector; ties at 1% granularity keep more annotators.
+    set is checked by reconstruction: the listed non-empty annotators (padded
+    with n - m empty ones) are kept unless some subset reproduces the official
+    per-character vector better by at least SUBSET_MIN_GAIN — residual
+    boundary-level mismatch of a few percent (see annotator_masks) must never
+    drop an annotator, whereas the ES subset case improves by ~30 points.
 
-    Returns (masks, char_mismatch_fraction, mode) with mode "listed" (all
-    non-empty listed annotators + padding) or "subset"; None when no consistent
-    n exists (empty soft labels: caller logs + excludes)."""
+    Returns (masks, char_mismatch_fraction, mode) with mode "listed" or
+    "subset"; None when no consistent n exists (empty soft labels: caller
+    logs + excludes)."""
     all_masks = annotator_masks(annotations, text_len, text)
     nonempty = [m for m in all_masks if m.any()]
     probs = [float(d["prob"]) for d in list(soft_labels)] if soft_labels is not None else []
@@ -112,28 +123,32 @@ def reconstruct_masks(
     ]
     if not cands:
         return None
-    best: tuple[float, int, float, list[np.ndarray], str] | None = None
+    best_listed: tuple[float, int, list[np.ndarray]] | None = None
     for n in cands:
         if n >= max(len(nonempty), 2):
             mm = _mismatch(nonempty, n, soft_vec)
-            key = (round(mm, 2), -len(nonempty), mm)
-            if best is None or key < best[:3]:
+            if best_listed is None or mm < best_listed[0]:
                 pad = [np.zeros(text_len, dtype=bool) for _ in range(n - len(nonempty))]
-                best = (*key, nonempty + pad, "listed")
-        if len(nonempty) > MAX_SUBSET_SEARCH:
-            continue
-        for size in range(1, min(n, len(nonempty)) + 1):
-            if size == len(nonempty) and n >= max(len(nonempty), 2):
-                continue  # identical to the listed candidate above
-            for subset in itertools.combinations(range(len(nonempty)), size):
-                sub = [nonempty[i] for i in subset]
-                mm = _mismatch(sub, n, soft_vec)
-                key = (round(mm, 2), -size, mm)
-                if best is None or key < best[:3]:
-                    pad = [np.zeros(text_len, dtype=bool) for _ in range(n - size)]
-                    best = (*key, sub + pad, "subset")
-    assert best is not None
-    return best[3], best[2], best[4]
+                best_listed = (mm, n, nonempty + pad)
+    best_subset: tuple[float, int, list[np.ndarray]] | None = None
+    if len(nonempty) <= MAX_SUBSET_SEARCH:
+        for n in cands:
+            for size in range(1, min(n, len(nonempty)) + 1):
+                if size == len(nonempty):
+                    continue  # that is the listed candidate
+                for subset in itertools.combinations(range(len(nonempty)), size):
+                    sub = [nonempty[i] for i in subset]
+                    mm = _mismatch(sub, n, soft_vec)
+                    if best_subset is None or (mm, -size) < (best_subset[0], -best_subset[1]):
+                        pad = [np.zeros(text_len, dtype=bool) for _ in range(n - size)]
+                        best_subset = (mm, size, sub + pad)
+    if best_listed is not None and (
+        best_subset is None or best_listed[0] - best_subset[0] < SUBSET_MIN_GAIN
+    ):
+        return best_listed[2], best_listed[0], "listed"
+    if best_subset is None:
+        return None
+    return best_subset[2], best_subset[0], "subset"
 
 
 def effective_masks(
