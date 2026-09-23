@@ -1,0 +1,2240 @@
+{
+  "fields": {
+    "train_unlabeled": {
+      "id": {
+        "pandas_dtype": "str",
+        "python_type_first_non_null": "NoneType",
+        "example_repr": "None"
+      },
+      "lang": {
+        "pandas_dtype": "str",
+        "python_type_first_non_null": "str",
+        "example_repr": "'EN'"
+      },
+      "model_input": {
+        "pandas_dtype": "str",
+        "python_type_first_non_null": "str",
+        "example_repr": "'Do all arthropods have antennae?'"
+      },
+      "model_output_text": {
+        "pandas_dtype": "str",
+        "python_type_first_non_null": "str",
+        "example_repr": "' Yes, all insects and arachnids (including spiders, scorpions, and ticks) have at least one antenna. '"
+      },
+      "model_id": {
+        "pandas_dtype": "str",
+        "python_type_first_non_null": "str",
+        "example_repr": "'togethercomputer/Pythia-Chat-Base-7B'"
+      },
+      "wikipedia_url": {
+        "pandas_dtype": "str",
+        "python_type_first_non_null": "NoneType",
+        "example_repr": "None"
+      },
+      "soft_labels": {
+        "pandas_dtype": "object",
+        "python_type_first_non_null": "NoneType",
+        "example_repr": "None"
+      },
+      "hard_labels": {
+        "pandas_dtype": "object",
+        "python_type_first_non_null": "NoneType",
+        "example_repr": "None"
+      },
+      "model_output_logits": {
+        "pandas_dtype": "object",
+        "python_type_first_non_null": "ndarray",
+        "example_repr": "array([-2.57427001,  5.18653584,  5.41734982,  2.32983899,  6.6413722 ,\n        3.58589196, 10.0333786 ,  4.03473091,  2.53246784,  0.59535456,\n        2.01204038,  1.89639163,  6.80191088,  6.2508711"
+      },
+      "model_output_tokens": {
+        "pandas_dtype": "object",
+        "python_type_first_non_null": "ndarray",
+        "example_repr": "array(['ĠYes', ',', 'Ġall', 'Ġinsects', 'Ġand', 'Ġar', 'ach', 'n', 'ids',\n       'Ġ(', 'including', 'Ġspiders', ',', 'Ġsc', 'orp', 'ions', ',',\n       'Ġand', 'Ġticks', ')', 'Ġhave', 'Ġat', 'Ġleast', "
+      },
+      "annotations": {
+        "pandas_dtype": "object",
+        "python_type_first_non_null": "ndarray",
+        "example_repr": "array([{'annotator_id': '', 'labels': array([], dtype=object)}],\n      dtype=object)"
+      }
+    },
+    "validation": {
+      "id": {
+        "pandas_dtype": "str",
+        "python_type_first_non_null": "str",
+        "example_repr": "'val-ar-1'"
+      },
+      "lang": {
+        "pandas_dtype": "str",
+        "python_type_first_non_null": "str",
+        "example_repr": "'AR'"
+      },
+      "model_input": {
+        "pandas_dtype": "str",
+        "python_type_first_non_null": "str",
+        "example_repr": "'كم عدد المقاطعات في جليقية؟'"
+      },
+      "model_output_text": {
+        "pandas_dtype": "str",
+        "python_type_first_non_null": "str",
+        "example_repr": "'جليقة، التي تعرف الآن باسم كوريا الجنوبية، تتألف من 16 مقاطعة.'"
+      },
+      "model_id": {
+        "pandas_dtype": "str",
+        "python_type_first_non_null": "str",
+        "example_repr": "'arcee-ai/Arcee-Spark'"
+      },
+      "soft_labels": {
+        "pandas_dtype": "object",
+        "python_type_first_non_null": "ndarray",
+        "example_repr": "array([{'start': 27, 'prob': 1.0, 'end': 41},\n       {'start': 52, 'prob': 1.0, 'end': 54},\n       {'start': 54, 'prob': 0.3333333333, 'end': 61}], dtype=object)"
+      },
+      "hard_labels": {
+        "pandas_dtype": "object",
+        "python_type_first_non_null": "ndarray",
+        "example_repr": "array([array([27, 41]), array([52, 54])], dtype=object)"
+      },
+      "model_output_tokens": {
+        "pandas_dtype": "object",
+        "python_type_first_non_null": "ndarray",
+        "example_repr": "array(['Ø¬', 'ÙĦÙĬ', 'ÙĤØ©', 'ØĮ', 'ĠØ§ÙĦØªÙĬ', 'ĠØª', 'Ø¹Ø±Ùģ',\n       'ĠØ§ÙĦØ¢ÙĨ', 'ĠØ¨Ø§Ø³Ùħ', 'ĠÙĥ', 'ÙĪØ±', 'ÙĬØ§', 'ĠØ§ÙĦØ¬ÙĨÙĪØ¨',\n       'ÙĬØ©', 'ØĮ', 'ĠØª', 'ØªØ£', 'ÙĦÙģ', 'ĠÙħÙĨ', 'Ġ', '1',"
+      },
+      "model_output_logits": {
+        "pandas_dtype": "object",
+        "python_type_first_non_null": "ndarray",
+        "example_repr": "array([11.34336948,  9.00115585, -0.16276924,  7.65728331, 10.10274792,\n        8.34472179,  9.02946568,  8.92243862,  4.90824318,  7.28064537,\n       11.75125122,  7.17939377, 10.75426674,  5.6824522"
+      },
+      "wikipedia_url": {
+        "pandas_dtype": "str",
+        "python_type_first_non_null": "str",
+        "example_repr": "'https://ar.wikipedia.org/wiki/جليقية_(منطقة)'"
+      },
+      "annotations": {
+        "pandas_dtype": "object",
+        "python_type_first_non_null": "ndarray",
+        "example_repr": "array([{'annotator_id': 'annotator_beff5f045e50ef55', 'labels': array([array([26, 41]), array([51, 55])], dtype=object)},\n       {'annotator_id': 'annotator_ab370c058d36e761', 'labels': array([array(["
+      }
+    },
+    "test": {
+      "id": {
+        "pandas_dtype": "str",
+        "python_type_first_non_null": "str",
+        "example_repr": "'tst-ar-1'"
+      },
+      "lang": {
+        "pandas_dtype": "str",
+        "python_type_first_non_null": "str",
+        "example_repr": "'AR'"
+      },
+      "model_input": {
+        "pandas_dtype": "str",
+        "python_type_first_non_null": "str",
+        "example_repr": "'ماذا تعني كلمة \"Pentastomida\"؟'"
+      },
+      "model_output_text": {
+        "pandas_dtype": "str",
+        "python_type_first_non_null": "str",
+        "example_repr": "'كلمة \"pentastomid\" تعبر عن مجموعة من الديدان الطفيلية التي تعيش في الجهاز الهضمي للحيوانات، وتتكون من خمسة أجزاء رئيسية تشبه الشكل المربع.'"
+      },
+      "model_id": {
+        "pandas_dtype": "str",
+        "python_type_first_non_null": "str",
+        "example_repr": "'SeaLLMs/SeaLLM-7B-v2.5'"
+      },
+      "soft_labels": {
+        "pandas_dtype": "object",
+        "python_type_first_non_null": "ndarray",
+        "example_repr": "array([{'start': 0, 'prob': 0.3333333333, 'end': 17},\n       {'start': 34, 'prob': 0.3333333333, 'end': 67},\n       {'start': 67, 'prob': 0.6666666667, 'end': 74},\n       {'start': 74, 'prob': 1.0, 'e"
+      },
+      "hard_labels": {
+        "pandas_dtype": "object",
+        "python_type_first_non_null": "ndarray",
+        "example_repr": "array([array([67, 90]), array([ 93, 137])], dtype=object)"
+      },
+      "model_output_tokens": {
+        "pandas_dtype": "object",
+        "python_type_first_non_null": "ndarray",
+        "example_repr": "array(['<bos>', 'ك', 'لمة', '▁\"', 'penta', 'stom', 'id', '\"', '▁تع', 'بر',\n       '▁عن', '▁مجموعة', '▁من', '▁الد', 'يد', 'ان', '▁الط', 'ف', 'يل',\n       'ية', '▁التي', '▁تع', 'يش', '▁في', '▁الجهاز', '"
+      },
+      "model_output_logits": {
+        "pandas_dtype": "object",
+        "python_type_first_non_null": "ndarray",
+        "example_repr": "array([1426.09777832,  240.01106262,  300.11859131,  263.7545166 ,\n        250.6713562 ,  237.19400024,  289.67468262,  174.30834961,\n        225.78956604,  220.78483582,  143.82701111,  160.3347168 ,"
+      },
+      "wikipedia_url": {
+        "pandas_dtype": "str",
+        "python_type_first_non_null": "str",
+        "example_repr": "'https://ar.wikipedia.org/wiki/خمساوات'"
+      },
+      "annotations": {
+        "pandas_dtype": "object",
+        "python_type_first_non_null": "ndarray",
+        "example_repr": "array([{'annotator_id': 'annotator_beff5f045e50ef55', 'labels': array([array([73, 80]), array([ 93, 137])], dtype=object)},\n       {'annotator_id': 'annotator_ab370c058d36e761', 'labels': array([array"
+      }
+    }
+  },
+  "logits": {
+    "row_classes": {
+      "flat unbounded": 5195,
+      "flat <=0": 548,
+      "flat [0,1]": 9
+    },
+    "n_rows_with_values": 5752,
+    "global_min": -533.4069213867,
+    "global_max": 1449.5635986328,
+    "frac_rows_all_leq0": 0.09683588317107093,
+    "samples": [
+      {
+        "split": "train_unlabeled",
+        "row": 0,
+        "lang": "EN",
+        "model_id": "togethercomputer/Pythia-Chat-Base-7B",
+        "class": "flat unbounded",
+        "first_10_values": [
+          -2.57427001,
+          5.1865358353,
+          5.4173498154,
+          2.3298389912,
+          6.6413722038,
+          3.5858919621,
+          10.0333786011,
+          4.0347309113,
+          2.5324678421,
+          0.595354557
+        ],
+        "T": 28,
+        "min": -3.9706561565,
+        "max": 14.8357839584,
+        "mean": 4.128379887775,
+        "n_nan": 0
+      },
+      {
+        "split": "train_unlabeled",
+        "row": 1,
+        "lang": "EN",
+        "model_id": "togethercomputer/Pythia-Chat-Base-7B",
+        "class": "flat unbounded",
+        "first_10_values": [
+          -2.57427001,
+          5.1865358353,
+          5.4173498154,
+          2.3298389912,
+          6.6413722038,
+          3.5858919621,
+          10.0333786011,
+          4.0347309113,
+          2.5324678421,
+          0.595354557
+        ],
+        "T": 17,
+        "min": -2.57427001,
+        "max": 15.5193033218,
+        "mean": 4.8358815557882355,
+        "n_nan": 0
+      },
+      {
+        "split": "train_unlabeled",
+        "row": 2,
+        "lang": "EN",
+        "model_id": "togethercomputer/Pythia-Chat-Base-7B",
+        "class": "flat unbounded",
+        "first_10_values": [
+          -2.57427001,
+          5.1865358353,
+          5.4173498154,
+          2.3298389912,
+          6.6413722038,
+          3.5858919621,
+          10.0333786011,
+          4.0347309113,
+          2.5324678421,
+          0.595354557
+        ],
+        "T": 30,
+        "min": -3.9706561565,
+        "max": 14.8331203461,
+        "mean": 4.206860969473333,
+        "n_nan": 0
+      },
+      {
+        "split": "train_unlabeled",
+        "row": 3,
+        "lang": "EN",
+        "model_id": "togethercomputer/Pythia-Chat-Base-7B",
+        "class": "flat unbounded",
+        "first_10_values": [
+          -2.57427001,
+          5.1865358353,
+          5.4173498154,
+          2.3298389912,
+          6.6413722038,
+          3.5858919621,
+          10.0333786011,
+          4.0347309113,
+          2.5324678421,
+          0.595354557
+        ],
+        "T": 26,
+        "min": -3.9706561565,
+        "max": 14.5987415314,
+        "mean": 4.304354243565385,
+        "n_nan": 0
+      },
+      {
+        "split": "train_unlabeled",
+        "row": 4,
+        "lang": "EN",
+        "model_id": "togethercomputer/Pythia-Chat-Base-7B",
+        "class": "flat unbounded",
+        "first_10_values": [
+          -2.57427001,
+          5.1865358353,
+          5.4173498154,
+          2.3298389912,
+          6.6413722038,
+          3.5858919621,
+          10.0333786011,
+          4.0347309113,
+          2.5324678421,
+          0.595354557
+        ],
+        "T": 29,
+        "min": -3.9706561565,
+        "max": 14.8376197815,
+        "mean": 4.154141778586206,
+        "n_nan": 0
+      },
+      {
+        "split": "train_unlabeled",
+        "row": 5,
+        "lang": "EN",
+        "model_id": "togethercomputer/Pythia-Chat-Base-7B",
+        "class": "flat unbounded",
+        "first_10_values": [
+          -4.839445591,
+          5.6012897491,
+          1.9876413345,
+          8.1745538712,
+          1.7814667225,
+          2.1670479774,
+          -8.1867170334,
+          -0.3978065848,
+          10.1604156494,
+          2.8606972694
+        ],
+        "T": 19,
+        "min": -8.1867170334,
+        "max": 14.1341543198,
+        "mean": 3.349883082663158,
+        "n_nan": 0
+      }
+    ],
+    "verdict": "RAW CHOSEN-TOKEN LOGITS (unbounded) — probs NOT recoverable"
+  },
+  "logits_per_model": {
+    "01-ai/Yi-1.5-9B-Chat": {
+      "row_classes": {
+        "flat unbounded": 74
+      },
+      "n_values": 33499,
+      "percentiles_0_1_25_50_75_99_100": [
+        8.522,
+        11.005,
+        15.836,
+        18.576,
+        21.761,
+        31.996,
+        52.144
+      ],
+      "frac_values_gt_0": 1.0,
+      "mean": 19.103,
+      "verdict": "RAW chosen-token logits (unbounded, unnormalized)",
+      "per_lang": {
+        "ZH": {
+          "n_rows": 74,
+          "median": 18.576,
+          "min": 8.522,
+          "max": 52.144,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        }
+      }
+    },
+    "AI-Sweden-Models/gpt-sw3-6.7b-v2-instruct-gguf": {
+      "row_classes": {
+        "flat <=0": 136,
+        "flat [0,1]": 5
+      },
+      "n_values": 5037,
+      "percentiles_0_1_25_50_75_99_100": [
+        -5.227,
+        -3.179,
+        -0.158,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "frac_values_gt_0": 0.0,
+      "mean": -0.279,
+      "verdict": "chosen-token LOG-PROBABILITIES (all <= 0, median >= -3)",
+      "per_lang": {
+        "SV": {
+          "n_rows": 141,
+          "median": 0.0,
+          "min": -5.227,
+          "max": 0.0,
+          "verdict": "chosen-token LOG-PROBABILITIES (all <= 0, median >= -3)"
+        }
+      }
+    },
+    "CohereForAI/aya-23-35B": {
+      "row_classes": {
+        "flat unbounded": 10
+      },
+      "n_values": 466,
+      "percentiles_0_1_25_50_75_99_100": [
+        9.156,
+        11.348,
+        17.691,
+        21.242,
+        24.0,
+        30.531,
+        31.234
+      ],
+      "frac_values_gt_0": 1.0,
+      "mean": 21.056,
+      "verdict": "RAW chosen-token logits (unbounded, unnormalized)",
+      "per_lang": {
+        "FA": {
+          "n_rows": 10,
+          "median": 21.242,
+          "min": 9.156,
+          "max": 31.234,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        }
+      }
+    },
+    "CohereForAI/aya-23-8B": {
+      "row_classes": {
+        "flat unbounded": 7
+      },
+      "n_values": 186,
+      "percentiles_0_1_25_50_75_99_100": [
+        10.384,
+        11.308,
+        17.785,
+        21.491,
+        24.49,
+        30.487,
+        33.859
+      ],
+      "frac_values_gt_0": 1.0,
+      "mean": 21.217,
+      "verdict": "RAW chosen-token logits (unbounded, unnormalized)",
+      "per_lang": {
+        "FA": {
+          "n_rows": 7,
+          "median": 21.491,
+          "min": 10.384,
+          "max": 33.859,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        }
+      }
+    },
+    "Finnish-NLP/llama-7b-finnish-instruct-v0.2": {
+      "row_classes": {
+        "flat unbounded": 109
+      },
+      "n_values": 3850,
+      "percentiles_0_1_25_50_75_99_100": [
+        2.326,
+        9.886,
+        16.383,
+        20.702,
+        24.866,
+        32.82,
+        41.495
+      ],
+      "frac_values_gt_0": 1.0,
+      "mean": 20.766,
+      "verdict": "RAW chosen-token logits (unbounded, unnormalized)",
+      "per_lang": {
+        "FI": {
+          "n_rows": 109,
+          "median": 20.702,
+          "min": 2.326,
+          "max": 41.495,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        }
+      }
+    },
+    "Iker/Llama-3-Instruct-Neurona-8b-v2": {
+      "row_classes": {
+        "flat unbounded": 209
+      },
+      "n_values": 19205,
+      "percentiles_0_1_25_50_75_99_100": [
+        13.316,
+        16.079,
+        21.725,
+        24.894,
+        29.325,
+        38.346,
+        44.077
+      ],
+      "frac_values_gt_0": 1.0,
+      "mean": 25.737,
+      "verdict": "RAW chosen-token logits (unbounded, unnormalized)",
+      "per_lang": {
+        "ES": {
+          "n_rows": 209,
+          "median": 24.894,
+          "min": 13.316,
+          "max": 44.077,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        }
+      }
+    },
+    "LumiOpen/Poro-34B-chat": {
+      "row_classes": {
+        "flat unbounded": 91,
+        "flat <=0": 40,
+        "flat [0,1]": 4
+      },
+      "n_values": 7938,
+      "percentiles_0_1_25_50_75_99_100": [
+        -3.871,
+        -0.474,
+        90.0,
+        143.0,
+        244.0,
+        516.0,
+        640.0
+      ],
+      "frac_values_gt_0": 0.8007,
+      "mean": 167.477,
+      "verdict": "MIXED across languages — see per_lang; never pool this model's raw scores",
+      "per_lang": {
+        "FI": {
+          "n_rows": 91,
+          "median": 169.0,
+          "min": 47.25,
+          "max": 640.0,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        },
+        "SV": {
+          "n_rows": 44,
+          "median": 0.0,
+          "min": -3.871,
+          "max": 0.0,
+          "verdict": "chosen-token LOG-PROBABILITIES (all <= 0, median >= -3)"
+        }
+      }
+    },
+    "LumiOpen/Viking-33B": {
+      "row_classes": {
+        "flat <=0": 11
+      },
+      "n_values": 356,
+      "percentiles_0_1_25_50_75_99_100": [
+        -4.363,
+        -2.925,
+        -0.431,
+        -0.038,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "frac_values_gt_0": 0.0,
+      "mean": -0.395,
+      "verdict": "chosen-token LOG-PROBABILITIES (all <= 0, median >= -3)",
+      "per_lang": {
+        "SV": {
+          "n_rows": 11,
+          "median": -0.038,
+          "min": -4.363,
+          "max": 0.0,
+          "verdict": "chosen-token LOG-PROBABILITIES (all <= 0, median >= -3)"
+        }
+      }
+    },
+    "Qwen/Qwen1.5-14B-Chat": {
+      "row_classes": {
+        "flat unbounded": 77
+      },
+      "n_values": 10946,
+      "percentiles_0_1_25_50_75_99_100": [
+        10.719,
+        14.248,
+        19.301,
+        21.795,
+        25.087,
+        36.967,
+        56.565
+      ],
+      "frac_values_gt_0": 1.0,
+      "mean": 22.579,
+      "verdict": "RAW chosen-token logits (unbounded, unnormalized)",
+      "per_lang": {
+        "ZH": {
+          "n_rows": 77,
+          "median": 21.795,
+          "min": 10.719,
+          "max": 56.565,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        }
+      }
+    },
+    "Qwen/Qwen2-7B-Instruct": {
+      "row_classes": {
+        "flat unbounded": 309
+      },
+      "n_values": 31337,
+      "percentiles_0_1_25_50_75_99_100": [
+        8.562,
+        13.932,
+        18.244,
+        22.25,
+        27.373,
+        36.751,
+        46.904
+      ],
+      "frac_values_gt_0": 1.0,
+      "mean": 23.06,
+      "verdict": "RAW chosen-token logits (unbounded, unnormalized)",
+      "per_lang": {
+        "ES": {
+          "n_rows": 260,
+          "median": 22.059,
+          "min": 10.01,
+          "max": 46.904,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        },
+        "IT": {
+          "n_rows": 49,
+          "median": 24.0,
+          "min": 8.562,
+          "max": 45.0,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        }
+      }
+    },
+    "Qwen/Qwen2.5-7B-Instruct": {
+      "row_classes": {
+        "flat unbounded": 1
+      },
+      "n_values": 30,
+      "percentiles_0_1_25_50_75_99_100": [
+        17.0,
+        17.399,
+        23.562,
+        25.812,
+        28.094,
+        30.851,
+        31.25
+      ],
+      "frac_values_gt_0": 1.0,
+      "mean": 24.975,
+      "verdict": "RAW chosen-token logits (unbounded, unnormalized)",
+      "per_lang": {
+        "FA": {
+          "n_rows": 1,
+          "median": 25.812,
+          "min": 17.0,
+          "max": 31.25,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        }
+      }
+    },
+    "SeaLLMs/SeaLLM-7B-v2.5": {
+      "row_classes": {
+        "flat unbounded": 103
+      },
+      "n_values": 3990,
+      "percentiles_0_1_25_50_75_99_100": [
+        -176.752,
+        75.052,
+        155.487,
+        194.509,
+        228.511,
+        1425.665,
+        1449.564
+      ],
+      "frac_values_gt_0": 0.999,
+      "mean": 221.097,
+      "verdict": "RAW chosen-token logits (unbounded, unnormalized)",
+      "per_lang": {
+        "AR": {
+          "n_rows": 103,
+          "median": 194.509,
+          "min": -176.752,
+          "max": 1449.564,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        }
+      }
+    },
+    "THUDM/chatglm3-6b": {
+      "row_classes": {
+        "flat unbounded": 51
+      },
+      "n_values": 5327,
+      "percentiles_0_1_25_50_75_99_100": [
+        -6.09,
+        8.928,
+        14.555,
+        17.141,
+        20.344,
+        29.046,
+        36.406
+      ],
+      "frac_values_gt_0": 0.9912,
+      "mean": 17.516,
+      "verdict": "RAW chosen-token logits (unbounded, unnormalized)",
+      "per_lang": {
+        "ZH": {
+          "n_rows": 51,
+          "median": 17.141,
+          "min": -6.09,
+          "max": 36.406,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        }
+      }
+    },
+    "TheBloke/Mistral-7B-Instruct-v0.2-GGUF": {
+      "row_classes": {
+        "flat unbounded": 245
+      },
+      "n_values": 32410,
+      "percentiles_0_1_25_50_75_99_100": [
+        -9.648,
+        -3.522,
+        0.994,
+        3.119,
+        5.007,
+        21.873,
+        33.699
+      ],
+      "frac_values_gt_0": 0.8455,
+      "mean": 3.428,
+      "verdict": "RAW chosen-token logits (unbounded, unnormalized)",
+      "per_lang": {
+        "EN": {
+          "n_rows": 245,
+          "median": 3.119,
+          "min": -9.648,
+          "max": 33.699,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        }
+      }
+    },
+    "TheBloke/SauerkrautLM-7B-v1-GGUF": {
+      "row_classes": {
+        "flat unbounded": 35
+      },
+      "n_values": 1372,
+      "percentiles_0_1_25_50_75_99_100": [
+        -5.512,
+        -3.394,
+        2.111,
+        4.366,
+        7.255,
+        20.529,
+        25.105
+      ],
+      "frac_values_gt_0": 0.9009,
+      "mean": 5.081,
+      "verdict": "RAW chosen-token logits (unbounded, unnormalized)",
+      "per_lang": {
+        "DE": {
+          "n_rows": 35,
+          "median": 4.366,
+          "min": -5.512,
+          "max": 25.105,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        }
+      }
+    },
+    "arcee-ai/Arcee-Spark": {
+      "row_classes": {
+        "flat unbounded": 25
+      },
+      "n_values": 845,
+      "percentiles_0_1_25_50_75_99_100": [
+        -12.98,
+        -9.31,
+        4.999,
+        7.951,
+        10.522,
+        18.253,
+        31.56
+      ],
+      "frac_values_gt_0": 0.9148,
+      "mean": 7.34,
+      "verdict": "RAW chosen-token logits (unbounded, unnormalized)",
+      "per_lang": {
+        "AR": {
+          "n_rows": 25,
+          "median": 7.951,
+          "min": -12.98,
+          "max": 31.56,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        }
+      }
+    },
+    "baichuan-inc/Baichuan2-13B-Chat": {
+      "row_classes": {
+        "flat unbounded": 118
+      },
+      "n_values": 13128,
+      "percentiles_0_1_25_50_75_99_100": [
+        -7.375,
+        5.55,
+        22.428,
+        30.508,
+        42.159,
+        70.47,
+        78.676
+      ],
+      "frac_values_gt_0": 0.9967,
+      "mean": 33.14,
+      "verdict": "RAW chosen-token logits (unbounded, unnormalized)",
+      "per_lang": {
+        "ZH": {
+          "n_rows": 118,
+          "median": 30.508,
+          "min": -7.375,
+          "max": 78.676,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        }
+      }
+    },
+    "bofenghuang/vigogne-2-13b-chat": {
+      "row_classes": {
+        "flat unbounded": 290
+      },
+      "n_values": 37774,
+      "percentiles_0_1_25_50_75_99_100": [
+        7.051,
+        12.091,
+        17.497,
+        20.356,
+        23.902,
+        29.981,
+        35.874
+      ],
+      "frac_values_gt_0": 1.0,
+      "mean": 20.693,
+      "verdict": "RAW chosen-token logits (unbounded, unnormalized)",
+      "per_lang": {
+        "FR": {
+          "n_rows": 290,
+          "median": 20.356,
+          "min": 7.051,
+          "max": 35.874,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        }
+      }
+    },
+    "croissantllm/CroissantLLMChat-v0.1": {
+      "row_classes": {
+        "flat unbounded": 598
+      },
+      "n_values": 71075,
+      "percentiles_0_1_25_50_75_99_100": [
+        1.491,
+        14.162,
+        60.629,
+        72.627,
+        81.895,
+        100.071,
+        106.538
+      ],
+      "frac_values_gt_0": 1.0,
+      "mean": 69.36,
+      "verdict": "RAW chosen-token logits (unbounded, unnormalized)",
+      "per_lang": {
+        "FR": {
+          "n_rows": 598,
+          "median": 72.627,
+          "min": 1.491,
+          "max": 106.538,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        }
+      }
+    },
+    "google/gemma-7b-it": {
+      "row_classes": {
+        "flat unbounded": 23
+      },
+      "n_values": 909,
+      "percentiles_0_1_25_50_75_99_100": [
+        16.38,
+        53.44,
+        135.37,
+        174.307,
+        208.961,
+        272.207,
+        279.947
+      ],
+      "frac_values_gt_0": 1.0,
+      "mean": 170.602,
+      "verdict": "RAW chosen-token logits (unbounded, unnormalized)",
+      "per_lang": {
+        "EU": {
+          "n_rows": 23,
+          "median": 174.307,
+          "min": 16.38,
+          "max": 279.947,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        }
+      }
+    },
+    "internlm/internlm2-chat-7b": {
+      "row_classes": {
+        "flat unbounded": 80
+      },
+      "n_values": 20364,
+      "percentiles_0_1_25_50_75_99_100": [
+        -388.957,
+        126.71,
+        282.712,
+        400.03,
+        453.873,
+        474.164,
+        530.28
+      ],
+      "frac_values_gt_0": 0.9985,
+      "mean": 363.506,
+      "verdict": "RAW chosen-token logits (unbounded, unnormalized)",
+      "per_lang": {
+        "ZH": {
+          "n_rows": 80,
+          "median": 400.03,
+          "min": -388.957,
+          "max": 530.28,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        }
+      }
+    },
+    "malteos/bloom-6b4-clp-german-oasst-v0.1": {
+      "row_classes": {
+        "flat unbounded": 102
+      },
+      "n_values": 3886,
+      "percentiles_0_1_25_50_75_99_100": [
+        -1.974,
+        52.823,
+        99.929,
+        111.872,
+        118.413,
+        129.305,
+        137.35
+      ],
+      "frac_values_gt_0": 0.9997,
+      "mean": 106.748,
+      "verdict": "RAW chosen-token logits (unbounded, unnormalized)",
+      "per_lang": {
+        "DE": {
+          "n_rows": 102,
+          "median": 111.872,
+          "min": -1.974,
+          "max": 137.35,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        }
+      }
+    },
+    "meta-llama/Llama-3.2-3B-Instruct": {
+      "row_classes": {
+        "flat unbounded": 20
+      },
+      "n_values": 570,
+      "percentiles_0_1_25_50_75_99_100": [
+        9.625,
+        10.25,
+        13.188,
+        15.906,
+        18.25,
+        24.202,
+        26.75
+      ],
+      "frac_values_gt_0": 1.0,
+      "mean": 16.057,
+      "verdict": "RAW chosen-token logits (unbounded, unnormalized)",
+      "per_lang": {
+        "FA": {
+          "n_rows": 20,
+          "median": 15.906,
+          "min": 9.625,
+          "max": 26.75,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        }
+      }
+    },
+    "meta-llama/Meta-Llama-3-8B-Instruct": {
+      "row_classes": {
+        "flat unbounded": 395
+      },
+      "n_values": 59451,
+      "percentiles_0_1_25_50_75_99_100": [
+        -5.973,
+        14.224,
+        20.631,
+        24.733,
+        29.305,
+        37.976,
+        44.834
+      ],
+      "frac_values_gt_0": 0.9998,
+      "mean": 25.098,
+      "verdict": "RAW chosen-token logits (unbounded, unnormalized)",
+      "per_lang": {
+        "CA": {
+          "n_rows": 27,
+          "median": 24.962,
+          "min": 11.829,
+          "max": 40.01,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        },
+        "CS": {
+          "n_rows": 56,
+          "median": 23.171,
+          "min": 10.996,
+          "max": 39.289,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        },
+        "ES": {
+          "n_rows": 225,
+          "median": 25.31,
+          "min": 10.353,
+          "max": 44.834,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        },
+        "EU": {
+          "n_rows": 76,
+          "median": 21.863,
+          "min": 11.496,
+          "max": 38.402,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        },
+        "HI": {
+          "n_rows": 11,
+          "median": 17.716,
+          "min": -5.973,
+          "max": 37.13,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        }
+      }
+    },
+    "meta-llama/Meta-Llama-3.1-8B-Instruct": {
+      "row_classes": {
+        "flat unbounded": 333
+      },
+      "n_values": 57698,
+      "percentiles_0_1_25_50_75_99_100": [
+        8.963,
+        13.623,
+        19.42,
+        22.704,
+        26.926,
+        35.017,
+        40.973
+      ],
+      "frac_values_gt_0": 1.0,
+      "mean": 23.266,
+      "verdict": "RAW chosen-token logits (unbounded, unnormalized)",
+      "per_lang": {
+        "FA": {
+          "n_rows": 24,
+          "median": 19.25,
+          "min": 11.625,
+          "max": 32.5,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        },
+        "FR": {
+          "n_rows": 292,
+          "median": 22.761,
+          "min": 8.963,
+          "max": 40.973,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        },
+        "IT": {
+          "n_rows": 17,
+          "median": 22.25,
+          "min": 10.5,
+          "max": 39.0,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        }
+      }
+    },
+    "mistralai/Mistral-7B-Instruct-v0.3": {
+      "row_classes": {
+        "flat unbounded": 78
+      },
+      "n_values": 7251,
+      "percentiles_0_1_25_50_75_99_100": [
+        8.163,
+        11.317,
+        15.825,
+        19.953,
+        23.275,
+        28.861,
+        37.69
+      ],
+      "frac_values_gt_0": 1.0,
+      "mean": 19.721,
+      "verdict": "RAW chosen-token logits (unbounded, unnormalized)",
+      "per_lang": {
+        "CA": {
+          "n_rows": 34,
+          "median": 19.29,
+          "min": 8.163,
+          "max": 37.69,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        },
+        "CS": {
+          "n_rows": 44,
+          "median": 20.195,
+          "min": 9.291,
+          "max": 35.278,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        }
+      }
+    },
+    "mistralai/Mistral-Nemo-Instruct-2407": {
+      "row_classes": {
+        "flat unbounded": 291
+      },
+      "n_values": 38254,
+      "percentiles_0_1_25_50_75_99_100": [
+        6.99,
+        12.596,
+        19.745,
+        23.019,
+        26.469,
+        34.102,
+        52.522
+      ],
+      "frac_values_gt_0": 1.0,
+      "mean": 23.151,
+      "verdict": "RAW chosen-token logits (unbounded, unnormalized)",
+      "per_lang": {
+        "FR": {
+          "n_rows": 291,
+          "median": 23.019,
+          "min": 6.99,
+          "max": 52.522,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        }
+      }
+    },
+    "nickmalhotra/ProjectIndus": {
+      "row_classes": {
+        "flat unbounded": 172
+      },
+      "n_values": 5452,
+      "percentiles_0_1_25_50_75_99_100": [
+        -5.071,
+        -0.616,
+        13.364,
+        17.741,
+        21.677,
+        36.915,
+        49.714
+      ],
+      "frac_values_gt_0": 0.9848,
+      "mean": 17.529,
+      "verdict": "RAW chosen-token logits (unbounded, unnormalized)",
+      "per_lang": {
+        "HI": {
+          "n_rows": 172,
+          "median": 17.741,
+          "min": -5.071,
+          "max": 49.714,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        }
+      }
+    },
+    "occiglot/occiglot-7b-de-en-instruct": {
+      "row_classes": {
+        "flat unbounded": 63
+      },
+      "n_values": 3734,
+      "percentiles_0_1_25_50_75_99_100": [
+        -7.078,
+        -2.116,
+        3.115,
+        5.198,
+        7.682,
+        17.543,
+        24.964
+      ],
+      "frac_values_gt_0": 0.9411,
+      "mean": 5.706,
+      "verdict": "RAW chosen-token logits (unbounded, unnormalized)",
+      "per_lang": {
+        "DE": {
+          "n_rows": 63,
+          "median": 5.198,
+          "min": -7.078,
+          "max": 24.964,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        }
+      }
+    },
+    "occiglot/occiglot-7b-es-en-instruct": {
+      "row_classes": {
+        "flat unbounded": 39
+      },
+      "n_values": 2014,
+      "percentiles_0_1_25_50_75_99_100": [
+        7.661,
+        11.391,
+        16.346,
+        18.766,
+        21.804,
+        28.362,
+        30.427
+      ],
+      "frac_values_gt_0": 1.0,
+      "mean": 19.101,
+      "verdict": "RAW chosen-token logits (unbounded, unnormalized)",
+      "per_lang": {
+        "CA": {
+          "n_rows": 39,
+          "median": 18.766,
+          "min": 7.661,
+          "max": 30.427,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        }
+      }
+    },
+    "occiglot/occiglot-7b-eu5-instruct": {
+      "row_classes": {
+        "flat unbounded": 579
+      },
+      "n_values": 83002,
+      "percentiles_0_1_25_50_75_99_100": [
+        5.574,
+        13.959,
+        21.741,
+        25.117,
+        28.709,
+        35.478,
+        42.504
+      ],
+      "frac_values_gt_0": 1.0,
+      "mean": 25.121,
+      "verdict": "RAW chosen-token logits (unbounded, unnormalized)",
+      "per_lang": {
+        "FR": {
+          "n_rows": 579,
+          "median": 25.117,
+          "min": 5.574,
+          "max": 42.504,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        }
+      }
+    },
+    "openchat/openchat-3.5-0106-gemma": {
+      "row_classes": {
+        "flat unbounded": 72
+      },
+      "n_values": 3086,
+      "percentiles_0_1_25_50_75_99_100": [
+        -533.407,
+        -223.993,
+        81.22,
+        128.806,
+        174.23,
+        1322.373,
+        1358.533
+      ],
+      "frac_values_gt_0": 0.9426,
+      "mean": 144.121,
+      "verdict": "RAW chosen-token logits (unbounded, unnormalized)",
+      "per_lang": {
+        "AR": {
+          "n_rows": 72,
+          "median": 128.806,
+          "min": -533.407,
+          "max": 1358.533,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        }
+      }
+    },
+    "rstless-research/DanteLLM-7B-Instruct-Italian-v0.1": {
+      "row_classes": {
+        "flat unbounded": 16
+      },
+      "n_values": 484,
+      "percentiles_0_1_25_50_75_99_100": [
+        9.969,
+        11.172,
+        15.613,
+        17.625,
+        21.27,
+        26.73,
+        27.703
+      ],
+      "frac_values_gt_0": 1.0,
+      "mean": 18.303,
+      "verdict": "RAW chosen-token logits (unbounded, unnormalized)",
+      "per_lang": {
+        "IT": {
+          "n_rows": 16,
+          "median": 17.625,
+          "min": 9.969,
+          "max": 27.703,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        }
+      }
+    },
+    "sapienzanlp/modello-italia-9b": {
+      "row_classes": {
+        "flat unbounded": 118
+      },
+      "n_values": 5440,
+      "percentiles_0_1_25_50_75_99_100": [
+        -215.0,
+        69.5,
+        166.0,
+        201.0,
+        286.0,
+        388.0,
+        400.0
+      ],
+      "frac_values_gt_0": 0.9972,
+      "mean": 221.664,
+      "verdict": "RAW chosen-token logits (unbounded, unnormalized)",
+      "per_lang": {
+        "IT": {
+          "n_rows": 118,
+          "median": 201.0,
+          "min": -215.0,
+          "max": 400.0,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        }
+      }
+    },
+    "sarvamai/OpenHathi-7B-Hi-v0.1-Base": {
+      "row_classes": {
+        "flat unbounded": 17
+      },
+      "n_values": 607,
+      "percentiles_0_1_25_50_75_99_100": [
+        -4.882,
+        -0.729,
+        7.096,
+        13.123,
+        17.606,
+        29.061,
+        41.414
+      ],
+      "frac_values_gt_0": 0.9835,
+      "mean": 12.775,
+      "verdict": "RAW chosen-token logits (unbounded, unnormalized)",
+      "per_lang": {
+        "HI": {
+          "n_rows": 17,
+          "median": 13.123,
+          "min": -4.882,
+          "max": 41.414,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        }
+      }
+    },
+    "tiiuae/falcon-7b-instruct": {
+      "row_classes": {
+        "flat <=0": 361,
+        "flat unbounded": 51
+      },
+      "n_values": 13320,
+      "percentiles_0_1_25_50_75_99_100": [
+        -22.365,
+        -16.458,
+        -10.443,
+        -8.449,
+        -6.733,
+        -0.3,
+        5.468
+      ],
+      "frac_values_gt_0": 0.0085,
+      "mean": -8.629,
+      "verdict": "raw logits, mostly negative scale (NOT logprobs: has values > 0)",
+      "per_lang": {
+        "EN": {
+          "n_rows": 412,
+          "median": -8.449,
+          "min": -22.365,
+          "max": 5.468,
+          "verdict": "raw logits, mostly negative scale (NOT logprobs: has values > 0)"
+        }
+      }
+    },
+    "togethercomputer/Pythia-Chat-Base-7B": {
+      "row_classes": {
+        "flat unbounded": 356
+      },
+      "n_values": 10585,
+      "percentiles_0_1_25_50_75_99_100": [
+        -13.445,
+        -5.295,
+        2.076,
+        4.837,
+        7.108,
+        14.64,
+        17.302
+      ],
+      "frac_values_gt_0": 0.8758,
+      "mean": 4.545,
+      "verdict": "RAW chosen-token logits (unbounded, unnormalized)",
+      "per_lang": {
+        "EN": {
+          "n_rows": 356,
+          "median": 4.837,
+          "min": -13.445,
+          "max": 17.302,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        }
+      }
+    },
+    "universitytehran/PersianMind-v1.0": {
+      "row_classes": {
+        "flat unbounded": 38
+      },
+      "n_values": 937,
+      "percentiles_0_1_25_50_75_99_100": [
+        6.312,
+        8.96,
+        12.5,
+        14.688,
+        16.375,
+        23.205,
+        26.75
+      ],
+      "frac_values_gt_0": 1.0,
+      "mean": 14.686,
+      "verdict": "RAW chosen-token logits (unbounded, unnormalized)",
+      "per_lang": {
+        "FA": {
+          "n_rows": 38,
+          "median": 14.688,
+          "min": 6.312,
+          "max": 26.75,
+          "verdict": "RAW chosen-token logits (unbounded, unnormalized)"
+        }
+      }
+    }
+  },
+  "len_match": {
+    "train_unlabeled": {
+      "n_rows_with_both": 3351,
+      "frac_len_match": 0.8630259623992838,
+      "example_mismatches": [
+        {
+          "id": "nan",
+          "n_tokens": 27,
+          "n_logits": 28
+        },
+        {
+          "id": "nan",
+          "n_tokens": 16,
+          "n_logits": 17
+        },
+        {
+          "id": "nan",
+          "n_tokens": 29,
+          "n_logits": 30
+        },
+        {
+          "id": "nan",
+          "n_tokens": 25,
+          "n_logits": 26
+        },
+        {
+          "id": "nan",
+          "n_tokens": 28,
+          "n_logits": 29
+        }
+      ]
+    },
+    "validation": {
+      "n_rows_with_both": 499,
+      "frac_len_match": 1.0,
+      "example_mismatches": []
+    },
+    "test": {
+      "n_rows_with_both": 1902,
+      "frac_len_match": 0.9290220820189274,
+      "example_mismatches": [
+        {
+          "id": "tst-de-104",
+          "n_tokens": 41,
+          "n_logits": 42
+        },
+        {
+          "id": "tst-de-113",
+          "n_tokens": 29,
+          "n_logits": 30
+        },
+        {
+          "id": "tst-de-119",
+          "n_tokens": 31,
+          "n_logits": 32
+        },
+        {
+          "id": "tst-de-120",
+          "n_tokens": 60,
+          "n_logits": 61
+        },
+        {
+          "id": "tst-de-124",
+          "n_tokens": 46,
+          "n_logits": 47
+        }
+      ]
+    }
+  },
+  "offbyone": {
+    "train_unlabeled": {
+      "01-ai/Yi-1.5-9B-Chat": {
+        "0": 42
+      },
+      "Iker/Llama-3-Instruct-Neurona-8b-v2": {
+        "0": 152
+      },
+      "Qwen/Qwen1.5-14B-Chat": {
+        "0": 40
+      },
+      "Qwen/Qwen2-7B-Instruct": {
+        "0": 180
+      },
+      "THUDM/chatglm3-6b": {
+        "0": 50
+      },
+      "TheBloke/Mistral-7B-Instruct-v0.2-GGUF": {
+        "1": 173
+      },
+      "baichuan-inc/Baichuan2-13B-Chat": {
+        "0": 25
+      },
+      "bofenghuang/vigogne-2-13b-chat": {
+        "0": 240
+      },
+      "croissantllm/CroissantLLMChat-v0.1": {
+        "0": 541
+      },
+      "internlm/internlm2-chat-7b": {
+        "0": 43
+      },
+      "meta-llama/Meta-Llama-3-8B-Instruct": {
+        "0": 160
+      },
+      "meta-llama/Meta-Llama-3.1-8B-Instruct": {
+        "0": 274
+      },
+      "mistralai/Mistral-Nemo-Instruct-2407": {
+        "0": 255
+      },
+      "occiglot/occiglot-7b-eu5-instruct": {
+        "0": 540
+      },
+      "tiiuae/falcon-7b-instruct": {
+        "0": 350
+      },
+      "togethercomputer/Pythia-Chat-Base-7B": {
+        "1": 286
+      }
+    },
+    "validation": {
+      "01-ai/Yi-1.5-9B-Chat": {
+        "0": 8
+      },
+      "AI-Sweden-Models/gpt-sw3-6.7b-v2-instruct-gguf": {
+        "0": 29
+      },
+      "Finnish-NLP/llama-7b-finnish-instruct-v0.2": {
+        "0": 25
+      },
+      "Iker/Llama-3-Instruct-Neurona-8b-v2": {
+        "0": 12
+      },
+      "LumiOpen/Poro-34B-chat": {
+        "0": 41
+      },
+      "LumiOpen/Viking-33B": {
+        "0": 4
+      },
+      "Qwen/Qwen1.5-14B-Chat": {
+        "0": 10
+      },
+      "Qwen/Qwen2-7B-Instruct": {
+        "0": 32
+      },
+      "SeaLLMs/SeaLLM-7B-v2.5": {
+        "0": 17
+      },
+      "TheBloke/Mistral-7B-Instruct-v0.2-GGUF": {
+        "0": 19
+      },
+      "TheBloke/SauerkrautLM-7B-v1-GGUF": {
+        "0": 7
+      },
+      "arcee-ai/Arcee-Spark": {
+        "0": 12
+      },
+      "baichuan-inc/Baichuan2-13B-Chat": {
+        "0": 25
+      },
+      "bofenghuang/vigogne-2-13b-chat": {
+        "0": 15
+      },
+      "croissantllm/CroissantLLMChat-v0.1": {
+        "0": 8
+      },
+      "internlm/internlm2-chat-7b": {
+        "0": 7
+      },
+      "malteos/bloom-6b4-clp-german-oasst-v0.1": {
+        "0": 27
+      },
+      "meta-llama/Meta-Llama-3-8B-Instruct": {
+        "0": 24
+      },
+      "meta-llama/Meta-Llama-3.1-8B-Instruct": {
+        "0": 14
+      },
+      "mistralai/Mistral-Nemo-Instruct-2407": {
+        "0": 10
+      },
+      "nickmalhotra/ProjectIndus": {
+        "0": 44
+      },
+      "occiglot/occiglot-7b-de-en-instruct": {
+        "0": 16
+      },
+      "occiglot/occiglot-7b-eu5-instruct": {
+        "0": 9
+      },
+      "openchat/openchat-3.5-0106-gemma": {
+        "0": 21
+      },
+      "rstless-research/DanteLLM-7B-Instruct-Italian-v0.1": {
+        "0": 2
+      },
+      "sapienzanlp/modello-italia-9b": {
+        "0": 28
+      },
+      "sarvamai/OpenHathi-7B-Hi-v0.1-Base": {
+        "0": 2
+      },
+      "tiiuae/falcon-7b-instruct": {
+        "0": 15
+      },
+      "togethercomputer/Pythia-Chat-Base-7B": {
+        "0": 16
+      }
+    },
+    "test": {
+      "01-ai/Yi-1.5-9B-Chat": {
+        "0": 24
+      },
+      "AI-Sweden-Models/gpt-sw3-6.7b-v2-instruct-gguf": {
+        "0": 112
+      },
+      "CohereForAI/aya-23-35B": {
+        "0": 10
+      },
+      "CohereForAI/aya-23-8B": {
+        "0": 7
+      },
+      "Finnish-NLP/llama-7b-finnish-instruct-v0.2": {
+        "0": 84
+      },
+      "Iker/Llama-3-Instruct-Neurona-8b-v2": {
+        "0": 45
+      },
+      "LumiOpen/Poro-34B-chat": {
+        "0": 94
+      },
+      "LumiOpen/Viking-33B": {
+        "0": 7
+      },
+      "Qwen/Qwen1.5-14B-Chat": {
+        "0": 27
+      },
+      "Qwen/Qwen2-7B-Instruct": {
+        "0": 97
+      },
+      "Qwen/Qwen2.5-7B-Instruct": {
+        "0": 1
+      },
+      "SeaLLMs/SeaLLM-7B-v2.5": {
+        "0": 86
+      },
+      "THUDM/chatglm3-6b": {
+        "0": 1
+      },
+      "TheBloke/Mistral-7B-Instruct-v0.2-GGUF": {
+        "1": 53
+      },
+      "TheBloke/SauerkrautLM-7B-v1-GGUF": {
+        "1": 28
+      },
+      "arcee-ai/Arcee-Spark": {
+        "0": 13
+      },
+      "baichuan-inc/Baichuan2-13B-Chat": {
+        "0": 68
+      },
+      "bofenghuang/vigogne-2-13b-chat": {
+        "0": 35
+      },
+      "croissantllm/CroissantLLMChat-v0.1": {
+        "0": 49
+      },
+      "google/gemma-7b-it": {
+        "0": 23
+      },
+      "internlm/internlm2-chat-7b": {
+        "0": 30
+      },
+      "malteos/bloom-6b4-clp-german-oasst-v0.1": {
+        "0": 75
+      },
+      "meta-llama/Llama-3.2-3B-Instruct": {
+        "0": 20
+      },
+      "meta-llama/Meta-Llama-3-8B-Instruct": {
+        "0": 211
+      },
+      "meta-llama/Meta-Llama-3.1-8B-Instruct": {
+        "0": 45
+      },
+      "mistralai/Mistral-7B-Instruct-v0.3": {
+        "0": 78
+      },
+      "mistralai/Mistral-Nemo-Instruct-2407": {
+        "0": 26
+      },
+      "nickmalhotra/ProjectIndus": {
+        "0": 128
+      },
+      "occiglot/occiglot-7b-de-en-instruct": {
+        "0": 47
+      },
+      "occiglot/occiglot-7b-es-en-instruct": {
+        "0": 39
+      },
+      "occiglot/occiglot-7b-eu5-instruct": {
+        "0": 30
+      },
+      "openchat/openchat-3.5-0106-gemma": {
+        "0": 51
+      },
+      "rstless-research/DanteLLM-7B-Instruct-Italian-v0.1": {
+        "0": 14
+      },
+      "sapienzanlp/modello-italia-9b": {
+        "0": 90
+      },
+      "sarvamai/OpenHathi-7B-Hi-v0.1-Base": {
+        "0": 15
+      },
+      "tiiuae/falcon-7b-instruct": {
+        "0": 47
+      },
+      "togethercomputer/Pythia-Chat-Base-7B": {
+        "1": 54
+      },
+      "universitytehran/PersianMind-v1.0": {
+        "0": 38
+      }
+    }
+  },
+  "prefix_alignment": {
+    "k": 5,
+    "n_shared_prefix_pairs": 2153,
+    "n_logits_identical_from_start": 2107,
+    "n_logits_identical_only_if_shifted": 0,
+    "conclusion": "logits[i] corresponds to tokens[i]; the extra element in off-by-one rows is TRAILING (final/EOS scoring step)"
+  },
+  "concat": {
+    "01-ai/Yi-1.5-9B-Chat": {
+      "n": 74,
+      "has_sentencepiece_underscore": 69,
+      "sp_decode_match": 25
+    },
+    "AI-Sweden-Models/gpt-sw3-6.7b-v2-instruct-gguf": {
+      "n": 141,
+      "concat_after_strip": 127
+    },
+    "CohereForAI/aya-23-35B": {
+      "n": 10,
+      "has_bytebpe_marker": 10
+    },
+    "CohereForAI/aya-23-8B": {
+      "n": 7,
+      "has_bytebpe_marker": 7
+    },
+    "Finnish-NLP/llama-7b-finnish-instruct-v0.2": {
+      "n": 109,
+      "has_sentencepiece_underscore": 109
+    },
+    "Iker/Llama-3-Instruct-Neurona-8b-v2": {
+      "n": 209,
+      "has_bytebpe_marker": 209
+    },
+    "LumiOpen/Poro-34B-chat": {
+      "n": 135,
+      "has_bytebpe_marker": 91,
+      "concat_after_strip": 24
+    },
+    "LumiOpen/Viking-33B": {
+      "n": 11,
+      "concat_after_strip": 7
+    },
+    "Qwen/Qwen1.5-14B-Chat": {
+      "n": 77,
+      "has_bytebpe_marker": 54,
+      "bytebpe_decode_match": 2
+    },
+    "Qwen/Qwen2-7B-Instruct": {
+      "n": 309,
+      "has_bytebpe_marker": 309,
+      "bytebpe_decode_match": 2
+    },
+    "Qwen/Qwen2.5-7B-Instruct": {
+      "n": 1,
+      "has_bytebpe_marker": 1
+    },
+    "SeaLLMs/SeaLLM-7B-v2.5": {
+      "n": 103,
+      "has_sentencepiece_underscore": 103
+    },
+    "THUDM/chatglm3-6b": {
+      "n": 51,
+      "has_sentencepiece_underscore": 47
+    },
+    "TheBloke/Mistral-7B-Instruct-v0.2-GGUF": {
+      "n": 245,
+      "concat_after_strip": 184,
+      "exact_concat": 80
+    },
+    "TheBloke/SauerkrautLM-7B-v1-GGUF": {
+      "n": 35,
+      "exact_concat": 28,
+      "concat_after_strip": 28
+    },
+    "arcee-ai/Arcee-Spark": {
+      "n": 25,
+      "has_bytebpe_marker": 25,
+      "bytebpe_decode_match": 25
+    },
+    "baichuan-inc/Baichuan2-13B-Chat": {
+      "n": 118,
+      "has_sentencepiece_underscore": 75
+    },
+    "bofenghuang/vigogne-2-13b-chat": {
+      "n": 290,
+      "has_sentencepiece_underscore": 290
+    },
+    "croissantllm/CroissantLLMChat-v0.1": {
+      "n": 598,
+      "has_sentencepiece_underscore": 598,
+      "sp_decode_match": 12
+    },
+    "google/gemma-7b-it": {
+      "n": 23,
+      "has_sentencepiece_underscore": 23
+    },
+    "internlm/internlm2-chat-7b": {
+      "n": 80,
+      "has_sentencepiece_underscore": 69,
+      "sp_decode_match": 17
+    },
+    "malteos/bloom-6b4-clp-german-oasst-v0.1": {
+      "n": 102,
+      "has_bytebpe_marker": 102
+    },
+    "meta-llama/Llama-3.2-3B-Instruct": {
+      "n": 20,
+      "has_bytebpe_marker": 20
+    },
+    "meta-llama/Meta-Llama-3-8B-Instruct": {
+      "n": 395,
+      "has_bytebpe_marker": 393,
+      "bytebpe_decode_match": 34
+    },
+    "meta-llama/Meta-Llama-3.1-8B-Instruct": {
+      "n": 333,
+      "has_bytebpe_marker": 333,
+      "bytebpe_decode_match": 35
+    },
+    "mistralai/Mistral-7B-Instruct-v0.3": {
+      "n": 78,
+      "has_sentencepiece_underscore": 78
+    },
+    "mistralai/Mistral-Nemo-Instruct-2407": {
+      "n": 291,
+      "has_bytebpe_marker": 291
+    },
+    "nickmalhotra/ProjectIndus": {
+      "n": 172,
+      "has_sentencepiece_underscore": 172
+    },
+    "occiglot/occiglot-7b-de-en-instruct": {
+      "n": 63,
+      "has_sentencepiece_underscore": 62
+    },
+    "occiglot/occiglot-7b-es-en-instruct": {
+      "n": 39,
+      "has_sentencepiece_underscore": 39
+    },
+    "occiglot/occiglot-7b-eu5-instruct": {
+      "n": 579,
+      "has_sentencepiece_underscore": 579,
+      "sp_decode_match": 1
+    },
+    "openchat/openchat-3.5-0106-gemma": {
+      "n": 72,
+      "has_sentencepiece_underscore": 72
+    },
+    "rstless-research/DanteLLM-7B-Instruct-Italian-v0.1": {
+      "n": 16,
+      "has_sentencepiece_underscore": 16
+    },
+    "sapienzanlp/modello-italia-9b": {
+      "n": 118,
+      "has_sentencepiece_underscore": 118
+    },
+    "sarvamai/OpenHathi-7B-Hi-v0.1-Base": {
+      "n": 17,
+      "has_sentencepiece_underscore": 17
+    },
+    "tiiuae/falcon-7b-instruct": {
+      "n": 412,
+      "has_bytebpe_marker": 411
+    },
+    "togethercomputer/Pythia-Chat-Base-7B": {
+      "n": 356,
+      "has_bytebpe_marker": 356,
+      "bytebpe_decode_match": 69
+    },
+    "universitytehran/PersianMind-v1.0": {
+      "n": 38,
+      "has_sentencepiece_underscore": 38
+    }
+  },
+  "coverage_summary": {
+    "by_split": {
+      "test": {
+        "frac_logits_present_overall": 1.0
+      },
+      "train_unlabeled": {
+        "frac_logits_present_overall": 1.0
+      },
+      "validation": {
+        "frac_logits_present_overall": 1.0
+      }
+    }
+  },
+  "labels_schema": {
+    "train_unlabeled": {
+      "soft_labels": {
+        "n_rows": 3351,
+        "n_missing": 3351,
+        "n_empty_list": 0,
+        "n_non_empty": 0,
+        "example_repr": "None"
+      },
+      "hard_labels": {
+        "n_rows": 3351,
+        "n_missing": 3351,
+        "n_empty_list": 0,
+        "n_non_empty": 0,
+        "example_repr": "None"
+      },
+      "annotations": {
+        "n_rows": 3351,
+        "n_missing": 0,
+        "n_empty_list": 0,
+        "n_non_empty": 3351,
+        "example_repr": "array([{'annotator_id': '', 'labels': array([], dtype=object)}],\n      dtype=object)"
+      }
+    },
+    "validation": {
+      "soft_labels": {
+        "n_rows": 499,
+        "n_missing": 0,
+        "n_empty_list": 3,
+        "n_non_empty": 496,
+        "example_repr": "array([{'start': 27, 'prob': 1.0, 'end': 41},\n       {'start': 52, 'prob': 1.0, 'end': 54},\n       {'start': 54, 'prob': 0.3333333333, 'end': 61}], dtype=object)"
+      },
+      "hard_labels": {
+        "n_rows": 499,
+        "n_missing": 0,
+        "n_empty_list": 21,
+        "n_non_empty": 478,
+        "example_repr": "array([array([27, 41]), array([52, 54])], dtype=object)"
+      },
+      "annotations": {
+        "n_rows": 499,
+        "n_missing": 0,
+        "n_empty_list": 0,
+        "n_non_empty": 499,
+        "example_repr": "array([{'annotator_id': 'annotator_beff5f045e50ef55', 'labels': array([array([26, 41]), array([51, 55])], dtype=object)},\n       {'annotator_id': 'annotator_ab370c058d36e761', 'labels': array([array([26, 42]), array([52, 61])], dtype=object)},\n       {'annotator_id': 'annotator_e29fc2adba805dc5', 'labels': array([array([27, 41]), array([52, 55])], dtype=object)}],\n      dtype=object)"
+      }
+    },
+    "test": {
+      "soft_labels": {
+        "n_rows": 1902,
+        "n_missing": 0,
+        "n_empty_list": 23,
+        "n_non_empty": 1879,
+        "example_repr": "array([{'start': 0, 'prob': 0.3333333333, 'end': 17},\n       {'start': 34, 'prob': 0.3333333333, 'end': 67},\n       {'start': 67, 'prob': 0.6666666667, 'end': 74},\n       {'start': 74, 'prob': 1.0, 'end': 80},\n       {'start': 80, 'prob': 0.6666666667, 'end': 90},\n       {'start': 90, 'prob': 0.3333333333, 'end': 93},\n       {'start': 93, 'prob': 0.6666666667, 'end': 131},\n       {'start': 131, 'p"
+      },
+      "hard_labels": {
+        "n_rows": 1902,
+        "n_missing": 0,
+        "n_empty_list": 57,
+        "n_non_empty": 1845,
+        "example_repr": "array([array([67, 90]), array([ 93, 137])], dtype=object)"
+      },
+      "annotations": {
+        "n_rows": 1902,
+        "n_missing": 0,
+        "n_empty_list": 0,
+        "n_non_empty": 1902,
+        "example_repr": "array([{'annotator_id': 'annotator_beff5f045e50ef55', 'labels': array([array([73, 80]), array([ 93, 137])], dtype=object)},\n       {'annotator_id': 'annotator_ab370c058d36e761', 'labels': array([array([67, 91]), array([131, 137])], dtype=object)},\n       {'annotator_id': 'annotator_e29fc2adba805dc5', 'labels': array([array([ 0, 18]), array([ 34, 137])], dtype=object)},\n       {'annotator_id': 'ann"
+      }
+    }
+  },
+  "offsets": {
+    "per_lang": {
+      "AR": {
+        "n_rows": 199,
+        "n_spans": 374,
+        "spans_end_gt_charlen": 0,
+        "spans_byte_midcodepoint": 257,
+        "rows_bytelen_gt_charlen": 199
+      },
+      "DE": {
+        "n_rows": 197,
+        "n_spans": 378,
+        "spans_end_gt_charlen": 0,
+        "spans_byte_midcodepoint": 4,
+        "rows_bytelen_gt_charlen": 132
+      },
+      "EN": {
+        "n_rows": 204,
+        "n_spans": 669,
+        "spans_end_gt_charlen": 0,
+        "spans_byte_midcodepoint": 6,
+        "rows_bytelen_gt_charlen": 36
+      },
+      "ES": {
+        "n_rows": 198,
+        "n_spans": 704,
+        "spans_end_gt_charlen": 0,
+        "spans_byte_midcodepoint": 27,
+        "rows_bytelen_gt_charlen": 188
+      },
+      "FI": {
+        "n_rows": 200,
+        "n_spans": 662,
+        "spans_end_gt_charlen": 0,
+        "spans_byte_midcodepoint": 37,
+        "rows_bytelen_gt_charlen": 179
+      },
+      "FR": {
+        "n_rows": 200,
+        "n_spans": 620,
+        "spans_end_gt_charlen": 0,
+        "spans_byte_midcodepoint": 29,
+        "rows_bytelen_gt_charlen": 189
+      },
+      "HI": {
+        "n_rows": 200,
+        "n_spans": 295,
+        "spans_end_gt_charlen": 0,
+        "spans_byte_midcodepoint": 242,
+        "rows_bytelen_gt_charlen": 200
+      },
+      "IT": {
+        "n_rows": 200,
+        "n_spans": 382,
+        "spans_end_gt_charlen": 0,
+        "spans_byte_midcodepoint": 5,
+        "rows_bytelen_gt_charlen": 124
+      },
+      "SV": {
+        "n_rows": 194,
+        "n_spans": 425,
+        "spans_end_gt_charlen": 0,
+        "spans_byte_midcodepoint": 16,
+        "rows_bytelen_gt_charlen": 168
+      },
+      "ZH": {
+        "n_rows": 200,
+        "n_spans": 2171,
+        "spans_end_gt_charlen": 0,
+        "spans_byte_midcodepoint": 1785,
+        "rows_bytelen_gt_charlen": 200
+      },
+      "CA": {
+        "n_rows": 94,
+        "n_spans": 199,
+        "spans_end_gt_charlen": 0,
+        "spans_byte_midcodepoint": 5,
+        "rows_bytelen_gt_charlen": 86
+      },
+      "CS": {
+        "n_rows": 90,
+        "n_spans": 372,
+        "spans_end_gt_charlen": 0,
+        "spans_byte_midcodepoint": 70,
+        "rows_bytelen_gt_charlen": 90
+      },
+      "EU": {
+        "n_rows": 99,
+        "n_spans": 281,
+        "spans_end_gt_charlen": 0,
+        "spans_byte_midcodepoint": 2,
+        "rows_bytelen_gt_charlen": 11
+      },
+      "FA": {
+        "n_rows": 100,
+        "n_spans": 146,
+        "spans_end_gt_charlen": 0,
+        "spans_byte_midcodepoint": 88,
+        "rows_bytelen_gt_charlen": 100
+      }
+    },
+    "examples": [
+      {
+        "split": "validation",
+        "lang": "AR",
+        "id": "val-ar-1",
+        "span": [
+          27,
+          41
+        ],
+        "char_slice": "كوريا الجنوبية",
+        "byte_slice": "�ف الآن �",
+        "len_text_chars": 62,
+        "len_text_bytes": 111
+      },
+      {
+        "split": "validation",
+        "lang": "AR",
+        "id": "val-ar-10",
+        "span": [
+          39,
+          60
+        ],
+        "char_slice": "ستيف جوبز وباري سينجر",
+        "byte_slice": "intosh) من قبل �",
+        "len_text_chars": 81,
+        "len_text_bytes": 136
+      },
+      {
+        "split": "validation",
+        "lang": "HI",
+        "id": "val-hi-1",
+        "span": [
+          0,
+          17
+        ],
+        "char_slice": "सजायाफ्ता कैदियों",
+        "byte_slice": "सजाया�",
+        "len_text_chars": 1117,
+        "len_text_bytes": 2859
+      },
+      {
+        "split": "validation",
+        "lang": "HI",
+        "id": "val-hi-10",
+        "span": [
+          29,
+          45
+        ],
+        "char_slice": "पर्यावरणीय क्षरण",
+        "byte_slice": " ११ का �",
+        "len_text_chars": 49,
+        "len_text_bytes": 129
+      },
+      {
+        "split": "validation",
+        "lang": "ZH",
+        "id": "val-zh-1",
+        "span": [
+          10,
+          14
+        ],
+        "char_slice": "1880",
+        "byte_slice": "��·",
+        "len_text_chars": 42,
+        "len_text_bytes": 106
+      },
+      {
+        "split": "validation",
+        "lang": "ZH",
+        "id": "val-zh-10",
+        "span": [
+          0,
+          12
+        ],
+        "char_slice": "摩云蛛属（Araneus",
+        "byte_slice": "摩云蛛属",
+        "len_text_chars": 533,
+        "len_text_bytes": 1384
+      }
+    ]
+  },
+  "row_counts": {
+    "measured": {
+      "train_unlabeled": {
+        "EN": 809,
+        "ES": 492,
+        "FR": 1850,
+        "zh": 200,
+        "TOTAL": 3351
+      },
+      "validation": {
+        "AR": 50,
+        "DE": 50,
+        "EN": 50,
+        "ES": 50,
+        "FI": 50,
+        "FR": 50,
+        "HI": 50,
+        "IT": 50,
+        "SV": 49,
+        "ZH": 50,
+        "TOTAL": 499
+      },
+      "test": {
+        "AR": 150,
+        "CA": 100,
+        "CS": 100,
+        "DE": 150,
+        "EN": 154,
+        "ES": 152,
+        "EU": 99,
+        "FA": 100,
+        "FI": 150,
+        "FR": 150,
+        "HI": 150,
+        "IT": 150,
+        "SV": 147,
+        "ZH": 150,
+        "TOTAL": 1902
+      }
+    },
+    "claimed": {
+      "validation": "50/lang for 10 langs (paper); 499 total (HF card)",
+      "test": "150/lang for 10 langs + ~100 each for surprise CA/CS/EU/FA (paper); 1.9k total (HF card)",
+      "train_unlabeled": "EN/ES/FR/ZH only (paper); 3.35k total (HF card)"
+    }
+  }
+}

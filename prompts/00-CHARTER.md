@@ -128,3 +128,31 @@ from the start; some rows carry one trailing extra logit (EOS step). Label offse
    case-normalized on load (`zh` → `ZH` in train_unlabeled).
 
 **What this invalidates:** nothing downstream existed yet; this amendment gates all of it.
+
+### 2026-09-23 — pre-draft review amendments (five fresh-context code reviews; see `claims/corrections.md`)
+
+**Measured facts that change wording, not thresholds:**
+1. Logits semantics are a property of the **(model, language) run**, not the model: 44/47 runs
+   ship raw logits, 3 runs ship log-probabilities — **all three Swedish** (`v0_data_audit_r3`).
+   Swedish is therefore reported as a separate "true log-probability" stratum.
+2. ES **validation** gold was aggregated from a 3-annotator subset of the 6 listed annotators;
+   the ceiling now reconstructs the annotator set per row (`t2_ceiling_r5`).
+
+**Pre-registration refinements (made before the corrected T4 numbers were read):**
+3. Every per-response statistic is computed over **generated tokens only** (tokens that own
+   ≥1 character); special tokens (BOS/EOS/`<|im_end|>`) are excluded. Rationale: they are not
+   part of the labeled text and distorted z-scores, ranks and windows.
+4. `tok_neg_raw` is reported **only within (language, model)** strata; it never enters pooled
+   per-language tables or the macro average (raw scales are model-specific).
+5. Macro averages use one stated denominator: the languages present for every pooled signal.
+6. NLI comparator design fixed before its first full run: top-k = 4 lexically retrieved
+   600-char reference chunks per sentence, hypothesis never truncated (`src/baselines/nli.py`).
+7. The LLM-judge comparator judges only rows with a fetched reference (identical data to NLI);
+   rows without a reference are excluded and counted.
+8. The cascade band and the per-source rank-normalization are **selected on validation and
+   frozen** (`rank_fit.npz`, `metrics.json["band"]`); the T7 test run must apply them with
+   `--band-from` and report realized escalation rates.
+
+**What this invalidates:** the first T4 validation tables (`t4_signals_val`) and the T2 ceiling
+(`t2_ceiling_r3`) are superseded by `t4_signals_val_r2` and `t2_ceiling_r5`; hypotheses and
+falsifiers are unchanged.

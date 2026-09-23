@@ -1,0 +1,217 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+% ---------------------------------------------------------------------------
+% Every number in this document is a macro from generated/numbers.tex, which
+% scripts/08_paper_tables.py writes from results/<run_id>/ files (provenance in
+% generated/provenance.json). Tables are generated fragments. A value the runs
+% do not contain renders as the visible string [PENDING].
+% ---------------------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage{balance}
+\usepackage[hidelinks]{hyperref}
+\input{generated/numbers.tex}
+
+\newcommand{\pending}{\textbf{[PENDING]}}
+\newcommand{\sig}[1]{\texttt{#1}}
+
+\begin{document}
+
+\title{Is the Judge Call Worth It?\\
+A Cost-Calibrated, Confound-Controlled Evaluation of Zero-Extra-Call\\
+Hallucination Span Detection on Mu-SHROOM}
+
+\author{\IEEEauthorblockN{Saharsh}
+\IEEEauthorblockA{Vishwakarma Institute of Technology, Pune, India\\
+saharsh7002@gmail.com}}
+
+\maketitle
+
+\begin{abstract}
+Production systems that detect hallucinations in large language model (LLM) output are usually told to add a second ``judge'' call, which doubles inference cost. We ask whether the token scores already produced during generation are enough, and we price the alternatives with measured, not asserted, costs. On the Mu-SHROOM span-labeling benchmark (SemEval-2025 Task 3) we audit what the benchmark actually ships, measure the inter-annotator ceiling on the task metric, and evaluate six zero-extra-call token-score signals against confound baselines on the \nLangsVal{} validation languages (\nUsableVal{} usable responses), with response-level bootstrap confidence intervals. Three audit findings shape every result: the shipped per-token scores are raw, unnormalized chosen-token logits for \nRawRuns{} of \nRuns{} (model, language) runs, so vocabulary entropy is not computable and only Swedish carries true log-probabilities; the Spanish validation gold was aggregated from a 3-annotator subset of the 6 listed annotators; and \hiCombiningPct\% of Hindi characters are combining marks that a naive word regex silently destroys. The main result is negative and, we argue, useful: the best token-score signal reaches a macro character-level AUROC of \macroBest, relative character position alone reaches \macroPosition{} and beats it in \nLangsPositionBeatsBest{} of \nLangsVal{} languages, the pre-registered test that the signal beats a unigram-frequency baseline by 0.05 fails ($\Delta = \deltaMacroBest$; positive with a confidence interval excluding zero in \nLangsDeltaPos{} languages), and residualizing the confounds leaves \residMacroBest. A multilingual NLI comparator run on the same rows reaches a macro AUROC of \nliMacro{} at \nliSPerResponse{} s per response on CPU. The pre-registered LLM-judge comparator and the confidence-triggered cascade could not be run (no API credential in the run environment) and are reported as pending, not estimated. Every number in this paper is generated from a committed run manifest; the code was subjected to five independent fresh-context reviews before drafting, and the corrections they forced are logged.
+\end{abstract}
+
+\begin{IEEEkeywords}
+hallucination detection, span labeling, uncertainty quantification, token log-probabilities, multilingual evaluation, inference cost, Mu-SHROOM
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+A large language model that answers a question can be wrong while sounding fluent. Span-level hallucination detection asks which characters of the answer are unsupported by a reference document. The standard production answer is to call a second model, a ``judge'', with the reference and the answer, and to act on its verdict. That call costs as much as the generation it checks, and it adds latency. The cheaper alternative is to reuse what the generating model already produced: the per-token scores of the chosen tokens. The intuition is old and appealing---a model that is guessing should be less confident---and uncertainty-quantification (UQ) methods built on it are well studied~\cite{vashurin2025lmpolygraph,fadeeva2024ccp,zhang2023focus,kang2025uqsurvey}.
+
+What is missing is an honest exchange rate. Benchmarks report quality; they rarely report what each step up in quality costs, and they rarely ask whether a ``confidence'' signal is detecting hallucination or merely detecting rare tokens, late positions, or long answers. Shared-task evidence points away from cheap signals: at Mu-SHROOM, submissions that used retrieval scored statistically higher, and the winning system retrieved context with frontier-model calls and used no token probabilities at all~\cite{vazquez2025mushroom,huang2025ucsc}.
+
+This paper is the measured part of that exchange rate. Its scope was fixed in a pre-registered charter before any validation metric was computed, with five hypotheses and their falsifiers. We report what we measured, including a negative headline, and we mark what we could not run as pending rather than estimating it.
+
+\textbf{Contributions.}
+\begin{enumerate}
+\item \textbf{A data audit of what Mu-SHROOM actually ships} (Sec.~\ref{sec:data}): per-token scalars that are raw unnormalized logits for \nRawRuns/\nRuns{} (model, language) runs, character-indexed labels, a within-model mix for one checkpoint, and true log-probabilities only in Swedish. This determines what ``logprob'' methods can and cannot be computed on this benchmark.
+\item \textbf{The annotator ceiling on the task metric} (Sec.~\ref{sec:ceiling}), per language and split, with the discovery that the Spanish validation gold was aggregated from a subset of the listed annotators.
+\item \textbf{A confound-controlled evaluation of zero-extra-call token-score signals} (Sec.~\ref{sec:signals}): raw AUROC, paired difference against a unigram-frequency baseline, and residualized AUROC after regressing out frequency, function-word status, position and token length, with response-level bootstrap intervals throughout.
+\item \textbf{A measured cost axis} (Sec.~\ref{sec:cost}) for the free signals and for a multilingual NLI comparator run on identical rows, and a pre-registered, frozen cascade protocol whose judge leg is pending.
+\item \textbf{A verification trail}: committed scripts with run manifests, \nFlaggedVal{} flagged validation rows counted rather than dropped, 114 tests, and a public corrections log produced by independent fresh-context code reviews (Sec.~\ref{sec:repro}).
+\end{enumerate}
+
+\section{Related Work}
+
+\textbf{Uncertainty signals for hallucination.} LM-Polygraph~\cite{vashurin2025lmpolygraph} ``implements a collection of state-of-the-art UQ baselines and offers an environment for controllable and consistent evaluation'' of such methods. Claim-Conditioned Probability~\cite{fadeeva2024ccp} ``measures only the uncertainty of a particular claim value expressed by the model'', and Focus~\cite{zhang2023focus} is a ``reference-free, uncertainty-based method'' that explicitly models ``token properties such as token type and token frequency''---the same confound we subtract out. Semantic entropy~\cite{farquhar2024semantic} computes ``uncertainty at the level of meaning rather than specific sequences of words'' and needs several generations, which places it in a different cost class. Zhang et al.~\cite{zhang2025lexcov} find that pretraining n-gram coverage features ``are weak predictors when used alone'' but ``yield modest gains when combined with log-probabilities''; we ask the complementary question of what remains of a log-probability signal once frequency is removed. Valentin et al.~\cite{valentin2024costeffective} study calibrated multi-scoring for response-level detection and note that combining scores ``can match or even outperform more expensive detection methods, while significantly reducing computational overhead''; their setting is response-level and English.
+
+\textbf{Span-level detection and Mu-SHROOM.} The shared task~\cite{vazquez2025mushroom} ``frames the hallucination detection problem as a span-labeling task'' in 14 languages and ``received 2,618 submissions from 43 participating teams''; its overview stresses ``the high annotator disagreement when labeling hallucination spans''. The winning UCSC system~\cite{huang2025ucsc} ``first retrieves relevant context, next identifies false content from the answer, and finally maps them back to spans''; its report states that ``No token logits or probabilities were used''. Among uncertainty-based entries, SmurfCat~\cite{rykov2025smurfcat} combined a fine-tuned LLM with ``a white-box method based on uncertainty quantification techniques'', MALTO~\cite{savelli2025malto} ``combines probability-based analysis with Natural Language Inference'', keepitsimple~\cite{vemula2025keepitsimple} ``capitalizes on the variability of stochastically-sampled responses'', and AI4PC~\cite{aryal2025ai4pc} ``extracts features from token-level logits'' and trains a supervised XGBOD classifier. HausaNLP~\cite{bala2025hausanlp} reported an IoU of 0.032 next to a correlation of 0.422, a reminder that the two official metrics can diverge sharply. PsiloQA~\cite{rykov2025psiloqa} is the closest prior work: a 14-language span-level dataset on which ``encoder-based models achieve the strongest performance'', with ``Focus consistently outperforming MSP and CCP''. PsiloQA reports quality; it does not report cost, does not control for token-frequency confounds, and its labels are produced automatically. RAGTruth~\cite{niu2024ragtruth} provides word-level annotations of ``nearly 18,000 naturally generated responses'' in English.
+
+\textbf{Cost-aware LLM systems.} FrugalGPT~\cite{chen2023frugalgpt} popularized the LLM cascade, reporting up to ``98\% cost reduction'' while matching the best single model. Our pre-registered cascade (Sec.~\ref{sec:cascade}) applies the same idea to verification rather than generation, with a random-router ablation as its falsifier.
+
+\section{Data, Audit, Alignment and Metrics}
+\label{sec:data}
+
+\textbf{Dataset.} Mu-SHROOM~\cite{vazquez2025mushroom,mushroomdataset} ships LLM answers to Wikipedia-grounded questions with per-annotator character spans. Hallucination is defined as ``content that contains or describes facts that are not supported by a provided reference'', and annotators ``were instructed to highlight the minimum number of characters that would need to be edited or deleted''. We loaded the released parquet files and established every fact below from them, not from documentation. The validation split has \nValRows{} rows (50 per language, 49 for Swedish) over \nLangsVal{} languages; the test split has \nTestRows{} rows over \nLangsTest{} languages, four of which (CA, CS, EU, FA) are test-only. All development in this paper used validation only; the test split was read once, for gold annotations only, to compute the ceiling of Sec.~\ref{sec:ceiling}.
+
+\textbf{What the ``logits'' are.} The field \sig{model\_output\_logits} holds one scalar per token, never a vocabulary distribution. Across all \nModels{} generating models and \nRuns{} (model, language) runs in the release, \nRawRuns{} runs carry values that are overwhelmingly positive and large (per-run medians from \rawMedianMin{} to \rawMedianMax), i.e.\ \emph{raw, unnormalized chosen-token logits}, from which probabilities cannot be recovered without the per-step normalizer. \nLogprobRuns{} runs carry values that are all $\le 0$ with a median near 0, i.e.\ true log-probabilities---all three are Swedish. One checkpoint (\sig{LumiOpen/Poro-34B-chat}) ships log-probabilities for Swedish and raw logits for Finnish, so the unit of semantics is the run, not the model. Two consequences follow. Entropy-family signals (predictive entropy, top-$k$ entropy, margins) are not computable from the release and are excluded rather than substituted; regenerating outputs for \nModels{} models exceeds this project's compute budget. And because raw scales are model-specific, every cross-model pooled metric below is computed on within-response or within-(language, model) normalized scores; raw scores are reported only within one (language, model) stratum.
+
+\textbf{Alignment.} Gold offsets are Python character indices (verified on Arabic, Hindi and Chinese: no span exceeds the character length, whereas a byte interpretation would split codepoints in most CJK and Arabic spans). Tokens carry three surface conventions (SentencePiece \sig{\_}-prefixed pieces (U+2581), byte-level BPE \sig{\.{G}}/\sig{\.{C}} with a byte map, and plain GGUF pieces). We decode each token to bytes, decode the concatenated stream with byte-owner tracking (invalid UTF-8 sequences are handled with the same maximal-subpart replacement as Python's decoder, verified by a fuzz test), and map characters back to the tokens that contributed bytes; a character owned by several tokens takes their mean score, an uncovered character takes its nearest covered neighbour. Decoded streams that differ from the text (stripped leading spaces, special tokens, a stringified token list on every Catalan test row) are reconciled by longest-block matching. A row is usable if at least 90\% of its characters are covered; \alignOkPct\% of the \nRowsAll{} released rows are, and \nFlaggedVal{} validation rows (both from \sig{sarvamai/OpenHathi-7B-Hi-v0.1-Base}, whose text embeds an echo of the question that has no tokens) are excluded and counted. Special tokens (BOS, EOS, \sig{<|im\_end|>}) own no character and are excluded from every per-response statistic.
+
+\textbf{Metrics.} The official character-level IoU (against gold binarized by a strict annotator majority) and Spearman $\rho$ (against the empirical per-character annotator probability) are reimplemented and match the participant-kit scorer to $10^{-6}$ on 120 real rows. Because both depend on a threshold or on tie handling, our headline metric is threshold-free: character-level AUROC and AUPRC, pooled within a language, with 95\% confidence intervals from a 1,000-resample bootstrap at the \emph{response} level (characters within a response are not independent). Differences between two signals use a paired response-level bootstrap. Response-level AUROC (does the answer contain any hallucinated span?) is reported separately. Macro averages are equal-weight means over languages, with the denominator stated.
+
+\textbf{Signals.} Let $s_t$ be the shipped score of token $t$ and $u_t = -s_t$ its suspicion (higher = less confident). The zero-extra-call family, computed on generated tokens only, is: $u_t$ on its raw scale (valid within one model); $u_t$ $z$-scored within the response; the fractional rank of $u_t$ within the response; and windowed maxima of the $z$-scored suspicion over 3, 5 and 10 tokens (the ``windowed minimum probability'' analogue). Response-level aggregates are the mean, maximum, 3- and 5-worst means and sum of $u_t$, $z$-scored within (language, model). The confound baselines never consult the model: \sig{unigram\_freq} scores each character by the negative Zipf frequency of its word~\cite{speer2022wordfreq} (Chinese words from jieba~\cite{jieba}); \sig{is\_content\_word} scores 1 for non-stopwords~\cite{stopwordsiso}; \sig{position} is the relative character index; \sig{length} is the response length; \sig{random} is a seeded uniform draw. Word boundaries use Unicode categories L, M and N, because Python's \verb|\w| excludes combining marks and splits every Hindi word into consonant fragments (\hiCombiningPct\% of Hindi characters are category M).
+
+\section{The Annotator Ceiling}
+\label{sec:ceiling}
+
+Every score in this paper should be read against how well humans agree on the same task. From the raw per-annotator spans we compute, per language and split, the mean pairwise IoU between annotators, the leave-one-annotator-out (LOO) IoU of each annotator against the strict majority of the others---the human score on the exact task metric---and Krippendorff's $\alpha$ on character-level binary labels, each with a response-level bootstrap interval (Table~\ref{tab:ceiling}).
+
+Two data traps had to be resolved first. Crowd-annotated languages (EN, ES, ZH) pad every row's annotation list with the language's whole annotator pool, most entries empty; the true annotator count $n$ per row is recovered from the soft-label denominators (probabilities are $k/n$). And on the Spanish \emph{validation} split the official soft labels were aggregated from a 3-annotator subset of the 6 listed annotators: the listed set reproduces the official per-character probabilities on only a minority of rows, while a 3-subset reproduces them almost exactly on \nSubsetES{} of 50 rows. We therefore reconstruct the annotator set per row by choosing the subset (padded with empty annotators to $n$) that best reproduces the official probability vector, and we accept a subset only when it improves the reconstruction by at least 10 percentage points of characters, so that residual boundary-level mismatch never drops an annotator. The official labels were also built from spans trimmed of boundary whitespace and punctuation; we trim the same way (measured: the trimming rule that minimizes mismatch in every language).
+
+The LOO IoU on validation ranges from \looMinVal{} to \looMaxVal{} (macro \looMacroVal{} over \nLangsVal{} languages; \looMacroTest{} over the \nLangsTest{} test languages), and $\alpha$ from \alphaMinVal{} to \alphaMaxVal. Crowd-annotated English (\looENVal), Spanish (\looESVal) and Chinese (\looZHVal) sit far below expert-annotated Italian (\looITVal) and Hindi (\looHIVal). A system IoU of 0.5 therefore means very different things in Italian and in Chinese, and no system should be expected to exceed these rows by much.
+
+\begin{table*}[t]
+\centering
+\caption{Inter-annotator ceiling per language and split: mean pairwise IoU, leave-one-annotator-out IoU against the strict majority of the rest (with 95\% response-bootstrap CI), Krippendorff's $\alpha$ on binary character labels, majority-vote character prevalence, and the number of rows whose annotator set was reconstructed from a subset of the listed annotators (non-zero only for Spanish validation). $\bar{n}_{\mathrm{ann}}$ is the recovered mean annotator count.}
+\label{tab:ceiling}
+\footnotesize
+\input{generated/tab_ceiling.tex}
+\end{table*}
+
+\section{What Do Token-Score Signals Detect?}
+\label{sec:signals}
+
+\begin{table}[t]
+\centering
+\caption{Validation headline (macro = equal-weight mean over the \nMacroLangs{} languages present for every pooled signal). ``Langs $>$/$<$ 0.5'': languages whose 95\% CI lies entirely above / below chance. $\Delta$: paired difference against \sig{unigram\_freq}, with the count of languages whose CI excludes zero on either side. Residualized: AUROC of the signal's OLS residual after regressing on unigram frequency, content-word status, position and token length within each language.}
+\label{tab:headline}
+\footnotesize
+\input{generated/tab_headline.tex}
+\end{table}
+
+\begin{table*}[t]
+\centering
+\caption{Per-language character-level AUROC on validation (point estimates; the released CSV carries every 95\% CI). $n$ = usable responses; Prev.\ = hallucinated-character prevalence. The NLI column is the multilingual cross-encoder comparator of Sec.~\ref{sec:cost} on the rows with a fetched reference (count in parentheses).}
+\label{tab:perlang}
+\footnotesize
+\input{generated/tab_per_language.tex}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{figs/fig_confound_decomposition.pdf}
+\caption{Confound decomposition on validation. Left: raw AUROC of each token-score signal (macro over languages; dots are languages) against the AUROC of its confound-residualized self. Right: paired $\Delta$ AUROC over the unigram-frequency baseline; the dashed line is the pre-registered H5 threshold of $+0.05$.}
+\label{fig:confound}
+\end{figure*}
+
+Table~\ref{tab:headline} gives the three numbers the protocol asks for per signal---raw AUROC, difference over the frequency baseline, and residualized AUROC---and Table~\ref{tab:perlang} the per-language values; Fig.~\ref{fig:confound} draws the decomposition.
+
+\textbf{The signals are near chance.} The best token-score signal on validation is \bestTierTwoPretty{} at a macro AUROC of \macroBest; its per-language values run from \bestMinLang{} to \bestMaxLang, and its confidence interval lies wholly above 0.5 in \nLangsBestAboveChance{} languages and wholly below 0.5 in \nLangsBestBelowChance. The within-response $z$-score reaches \macroNegZ, the rank \macroRank, and the widest window \macroWinTen. The seeded random baseline scores \macroRandom.
+
+\textbf{Two trivial priors beat every signal.} Relative character position alone reaches \macroPosition{} and beats the best token-score signal in \nLangsPositionBeatsBest{} of \nLangsVal{} languages: hallucinated spans in these answers tend to come late. Response length alone reaches \macroLength{} (a pooled artefact: longer answers contain proportionally more hallucinated characters). Neither costs a single arithmetic operation on the model's scores.
+
+\textbf{H5 fails on validation.} The pre-registered hypothesis was that the best free signal beats \sig{unigram\_freq} by at least 0.05 AUROC. The frequency baseline scores \macroUnigram; the paired macro difference is \deltaMacroBest, positive with a CI excluding zero in \nLangsDeltaPos{} language(s) (\langsDeltaPos) and negative in \nLangsDeltaNeg{} (\langsDeltaNeg). The token score is not a better hallucination detector than a corpus word-frequency table that never sees the model.
+
+\textbf{Residualization does not rescue it.} Regressing each signal on unigram frequency, content-word status, position and token length within a language and re-scoring the residual leaves the best signal at \residMacroBest{} (all signals: \residMinAll{}--\residMaxAll). The weak signal is not hiding behind the measured confounds; there is simply little hallucination-specific information in the shipped scalars. A named-entity feature, pre-registered as a fifth confound, could not be included (no multilingual NER model in the run environment) and is listed as pending.
+
+\textbf{Model and length strata.} Within single models the $z$-scored signal ranges from \modelStrataMin{} to \modelStrataMax{} across \nModelStrata{} models with at least 10 validation responses. Within (language, model) strata the raw score---valid only there---lies between \rawStrataMin{} and \rawStrataMax{} over \nLangModelStrata{} strata, above chance with a CI excluding 0.5 in \nLangModelRawAboveChance{} and below in \nLangModelRawBelowChance{} (Table~\ref{tab:strata}). Length terciles are flat (\lengthStrataMin{}--\lengthStrataMax). \textbf{Swedish, the only language with true log-probabilities}, is no exception: \bestTierTwoPretty{} scores \svBest{} \svBestCI{} there, the $z$-score \svNegZ, and position \svPosition. The near-chance result is therefore not an artefact of the missing normalizer alone.
+
+\textbf{Response level.} Only \respNClean{} of \respN{} validation responses contain no hallucinated span (prevalence \respPrevalence). Pooled over all languages on (language, model)-normalized aggregates, the best response signal (\respBestName) reaches \respBest{} \respBestCI; every response-level interval spans 0.5 (\respAllCIsSpanHalf). Response-level discrimination is unmeasurable on this validation split, and the test split has a similar imbalance; the cascade of Sec.~\ref{sec:cascade} would route on this signal.
+
+\begin{table*}[t]
+\centering
+\caption{Within-(language, model) strata with at least 10 validation responses: AUROC of the raw negated score (only meaningful within one stratum, where the model-specific scale is constant) and of its within-response $z$-score, with 95\% response-bootstrap CIs.}
+\label{tab:strata}
+\scriptsize
+\input{generated/tab_strata.tex}
+\end{table*}
+
+\section{Comparators, Cost, and the Pending Cascade}
+\label{sec:cost}
+
+\begin{table*}[t]
+\centering
+\caption{Measured cost per response. Wall-clock is measured on the run machine (\nliCpu, CPU only); free-signal time includes token-to-character projection. The judge row is reported as not run, never estimated.}
+\label{tab:cost}
+\footnotesize
+\input{generated/tab_cost.tex}
+\end{table*}
+
+\textbf{NLI comparator.} The entailment comparator uses a multilingual XNLI cross-encoder~\cite{laurer2022mdeberta} on CPU. Each answer is split into sentences (terminators include the Devanagari danda; a decimal point is not a terminator); the Wikipedia reference named by the row is fetched once and cached, cut into overlapping 600-character chunks, and for each sentence the four chunks with the highest character 4-gram overlap are scored as premises with the sentence as hypothesis; the character score is $1 - \max_{\text{chunk}} P(\text{entailment})$. Rows without a fetchable reference are excluded and counted, and the same rows would be excluded for the judge (identical data for comparators). On validation it scores \nliNScored{} responses (\nliNExcluded{} excluded) with \nliNPairs{} cross-encoder pairs, \nliPairsPerResponse{} per response, at \nliSPerPair{} s per pair and \nliSPerResponse{} s per response with \nliThreads{} threads; \nliHypTrunc{} hypotheses and \nliRefTrunc{} references were truncated. Its macro AUROC over \nliNLangs{} languages is \nliMacro{} (per language in Table~\ref{tab:perlang}). The design (chunk size, top-$k$ retrieval, splitter) was fixed before the first full run; the only earlier run was an 8-row smoke test.
+
+\textbf{Free-signal cost.} Computing all six token-score signals for a response, including alignment, takes \freeMsPerResponse{} ms on the same CPU (\freeMsPerSignal{} ms per signal), with zero extra model calls (Table~\ref{tab:cost}).
+
+\textbf{LLM judge: not run.} The judge baseline is implemented as a strong comparator---reference document supplied, two prompt variants (direct span extraction; claim-decompose-then-verify), schema-constrained JSON output with spans returned as verbatim quotes and located in the answer, parse and location failures counted, every response cached, and prompt/completion tokens, latency and price recorded per call. It spends API budget and requires a credential, which the run environment did not have. Its numbers, and hypotheses H2 and H3, are therefore pending. We do not estimate them.
+
+\subsection{The pre-registered cascade}
+\label{sec:cascade}
+
+The system contribution of the charter is a confidence-triggered cascade: score every response with the free signal, escalate only the responses inside an uncertainty band around the decision threshold to the judge, and report quality as a function of the \emph{realized} judge-call rate at budgets $b \in \{0, 0.05, 0.1, 0.25, 0.5, 1\}$. The falsifier is a random router at equal budget: if confidence routing does not beat random routing, the cascade contributes nothing. Two design details were fixed by review before any run. Judge scores live on a four-point scale and signal scores on a $z$ scale, so both are mapped to percentile ranks against references fitted on validation and frozen with the run; and the band per budget (threshold, half-width) is selected on validation and written out, so that the single test run must apply it rather than re-select it. Given Sec.~\ref{sec:signals}, the cascade will route on a near-chance signal; the random-router ablation is the decisive experiment, and it awaits the judge.
+
+\section{Multilinguality}
+\label{sec:multi}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{figs/fig_fertility.pdf}
+\caption{Per-language validation AUROC of the best token-score signal and of the $z$-scored signal against measured tokenizer fertility (tokens per character; tokens per word), with Spearman $\rho$, its bootstrap interval over languages, and a permutation $p$-value.}
+\label{fig:fertility}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{Measured fertility per validation language (mean over responses) and the per-language AUROC of two signals; H4 correlations below.}
+\label{tab:fertility}
+\footnotesize
+\input{generated/tab_fertility.tex}
+\end{table}
+
+Hypothesis H4 predicted that per-language AUROC falls as subword fertility rises ($\rho \le -0.4$). Fertility is measured from the shipped tokens of the scored rows: tokens per character range from \fertMinLang{} to \fertMaxLang. Across the \nLangsVal{} validation languages the Spearman correlation between the best signal's AUROC and tokens per character is \hFourRhoBestChar{} \hFourCIBestChar{} (permutation $p=\hFourPBestChar$), and with tokens per word \hFourRhoBestWord{} \hFourCIBestWord{} ($p=\hFourPBestWord$); for the $z$-scored signal it is \hFourRhoNegZChar{} \hFourCINegZChar{} (Fig.~\ref{fig:fertility}, Table~\ref{tab:fertility}). With ten languages the intervals are wide by construction, and no negative relationship of the pre-registered size is visible: the signal is weak everywhere, not weak in proportion to fertility. The four surprise languages (CA, CS, EU, FA) exist only in the test split and remain untouched; the Basque unigram-frequency baseline is unavailable (no corpus in the frequency resource) and will be reported as such, never default-filled.
+
+\section{Hypotheses and Limitations}
+\label{sec:limits}
+
+\begin{table*}[t]
+\centering
+\caption{Pre-registered hypotheses (charter, written before any validation metric), their validation status, and the outcome of the single test run, which has not been executed.}
+\label{tab:hyp}
+\footnotesize
+\input{generated/tab_hypotheses.tex}
+\end{table*}
+
+Table~\ref{tab:hyp} states each hypothesis next to what validation shows. Nothing in this paper is a test-set result: the test split will be run once, for all methods together, after the judge leg exists, and any later run will be labeled post-hoc.
+
+\textbf{Limitations, itemized.}
+(1) \emph{Score semantics.} For \nRawRuns{} of \nRuns{} runs the ``confidence'' is a raw logit; within-response normalization cannot recover the missing normalizer. Our result is a statement about what this benchmark distributes as its free signal, and about the Swedish log-probability stratum; it is not a refutation of methods that need full distributions (entropy, CCP, Focus), which we could not compute and did not substitute. (2) \emph{Confound set.} The named-entity confound is pending; the four included confounds are the measured ones. (3) \emph{Annotation quality differs by language.} Crowd-annotated EN/ES/ZH have ceilings near 0.4--0.5 LOO IoU; any per-language comparison must be read against Table~\ref{tab:ceiling}. Reconstruction of the annotator set is exact on Spanish and leaves a residual boundary-level mismatch of a few percent of characters in EN and ZH, which is reported per language. (4) \emph{Response-level claims are unmeasurable here}: \respNClean{} clean responses in \respN. (5) \emph{The NLI comparator is one model with a naive splitter}; its cost is measured on one CPU and depends on thread count. (6) \emph{The judge and cascade are pending}, so no cost-quality frontier and no practitioner decision rule is offered yet; the abstract says so. (7) \emph{Reference-grounded hallucination} is what Mu-SHROOM labels; this is not general factuality. (8) \emph{Alignment} excludes \nFlaggedVal{} validation rows from one Hindi model, so that model is absent from the Hindi results.
+
+\section{Reproducibility and Corrections}
+\label{sec:repro}
+
+Every experiment writes an immutable \texttt{results/<run\_id>/} directory with a manifest (git commit, seed, arguments, input file hashes, package versions, timestamps); directories are never overwritten, and re-runs get a new identifier. Every table in this paper is a fragment generated by a committed script from those directories, and every number in the prose is a macro generated by the same script with its source run recorded. Before drafting, the code was subjected to five independent fresh-context reviews following the plan--test--implement--review--verify protocol of ECC~\cite{ecc2026}, each restricted to one module and asked to reproduce every suspected defect by execution. They found, and we fixed and re-ran, among others: the Hindi word-boundary bug; special tokens leaking into per-response statistics; raw scores pooled across models; an irreproducible random baseline; a UTF-8 replacement-character desynchronization in alignment; the Spanish annotator-subset trap; a Wikipedia URL pattern that silently dropped 39 of 50 Chinese references; and cascade metrics that mixed incommensurable scales. Each fix carries a regression test (114 tests in total) and each retracted number is logged with its cause and replacement run in a corrections file that is part of the repository. The corrected Hindi confound rows, the Spanish ceiling, and the special-token masking all moved reported numbers; none changed a conclusion.
+
+\section{Conclusion}
+
+On the free signal that Mu-SHROOM actually ships, the answer to the title question is not the one practitioners hope for. The best zero-extra-call token-score signal detects hallucinated characters at a macro AUROC of \macroBest{} on validation; relative position, which costs nothing and consults no model, does better at \macroPosition; the signal does not beat a word-frequency table ($\Delta = \deltaMacroBest$), and it stays near chance in Swedish, where the scores are genuine log-probabilities. The multilingual NLI comparator reaches \nliMacro{} at \nliSPerResponse{} s per response on a CPU. Whether the judge call is worth it therefore remains, on the evidence measured here, an open question with a clear next step: run the pre-registered judge and cascade with the frozen validation bands, then the single test run, and report the exchange rate whatever it turns out to be.
+
+\balance
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

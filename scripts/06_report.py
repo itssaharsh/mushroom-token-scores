@@ -51,7 +51,7 @@ def main() -> int:
     resid = resid[resid.signal.isin(TIER2)]
 
     order = (
-        char.groupby("signal")["auroc"].mean().reindex(TIER2).sort_values(ascending=False).index
+        char.groupby("signal")["auroc"].mean().reindex(TIER2).dropna().sort_values(ascending=False).index
     )
     x = np.arange(len(order))
 

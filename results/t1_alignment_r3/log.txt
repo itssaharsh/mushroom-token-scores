@@ -1,0 +1,19 @@
+[2026-09-23T17:05:16.071652+00:00] train_unlabeled: aligned 3351/3351 rows (skipped 0 without tokens)
+[2026-09-23T17:05:18.348156+00:00] validation: aligned 499/499 rows (skipped 0 without tokens)
+[2026-09-23T17:05:24.343565+00:00] test: aligned 1902/1902 rows (skipped 0 without tokens)
+[2026-09-23T17:05:24.431551+00:00] TOTALS: {'n_rows': 5752, 'frac_ok': 0.9855702364394993, 'frac_exact': 0.5622392211404729, 'mean_coverage': 0.9898215814485878, 'n_flagged_not_ok': 83, 'flagged_by_split': {'test': 16, 'train_unlabeled': 65, 'validation': 2}}
+[2026-09-23T17:05:24.448093+00:00] worst models by frac_ok:
+                                              n  ...  min_coverage
+model_id                                         ...              
+sarvamai/OpenHathi-7B-Hi-v0.1-Base           17  ...      0.416667
+Qwen/Qwen1.5-14B-Chat                        77  ...      0.000000
+THUDM/chatglm3-6b                            51  ...      0.720930
+baichuan-inc/Baichuan2-13B-Chat             118  ...      0.000000
+internlm/internlm2-chat-7b                   80  ...      0.000000
+togethercomputer/Pythia-Chat-Base-7B        356  ...      0.750000
+Finnish-NLP/llama-7b-finnish-instruct-v0.2  109  ...      1.000000
+Iker/Llama-3-Instruct-Neurona-8b-v2         209  ...      1.000000
+LumiOpen/Viking-33B                          11  ...      1.000000
+LumiOpen/Poro-34B-chat                      135  ...      1.000000
+
+[10 rows x 5 columns]

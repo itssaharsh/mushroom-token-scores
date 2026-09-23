@@ -1,0 +1,31 @@
+{
+  "run_id": "t4_fertility_val",
+  "git_sha": "32ef092ea0aa7322a8e0eee020b43e8a50ac0242",
+  "git_dirty": false,
+  "seed": 0,
+  "args": {
+    "signals_run": "results/t4_signals_val",
+    "seed": 0,
+    "n_boot": 2000,
+    "n_perm": 20000,
+    "run_name": "t4_fertility_val"
+  },
+  "argv": [
+    "scripts/02c_fertility_val.py",
+    "--seed",
+    "0"
+  ],
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "packages": {
+    "numpy": "2.5.2",
+    "scipy": "1.18.0",
+    "pandas": "3.0.5",
+    "pyarrow": "25.0.1"
+  },
+  "input_hashes": {
+    "/home/saharsh/contri/research/data/mu-shroom/all/validation-00000-of-00001.parquet": "049650111c8948ddeac579d00396f117d9b441463b4b964544d5e57e9619572a",
+    "results/t4_signals_val/val_char_table.csv": "cbf80d4f01710dd12118b0cbf760929522c61a1a0f262ec745d4c5ca693a9f46"
+  },
+  "started_utc": "2026-09-23T16:40:50.251297+00:00",
+  "finished_utc": "2026-09-23T16:46:50.642470+00:00"
+}

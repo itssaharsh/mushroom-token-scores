@@ -110,6 +110,12 @@ def main() -> int:
     )
     per_resp["tok_per_char"] = per_resp.n_tokens / per_resp.n_chars.clip(lower=1)
     per_resp["tok_per_word"] = per_resp.n_tokens / per_resp.n_words.clip(lower=1)
+    # unicode-category profile of the scored text (paper: combining marks in Hindi)
+    import unicodedata
+
+    per_resp["frac_combining"] = [
+        sum(unicodedata.category(c)[0] == "M" for c in r.text) / max(1, len(r.text)) for r in recs
+    ]
     by_lang = (
         per_resp.groupby("lang")
         .agg(
@@ -117,6 +123,7 @@ def main() -> int:
             n_models=("model_id", "nunique"),
             tok_per_char=("tok_per_char", "mean"),
             tok_per_word=("tok_per_word", "mean"),
+            frac_combining=("frac_combining", "mean"),
         )
         .reset_index()
     )

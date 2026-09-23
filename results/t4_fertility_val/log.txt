@@ -1,0 +1,34 @@
+[2026-09-23T16:40:53.213657+00:00] records: 497 usable; flagged: 2 alignment, 0 token/score-length or missing (excluded, counted)
+[2026-09-23T16:46:50.632555+00:00] AR: n=50 tok/char=0.422 tok/word=2.336
+[2026-09-23T16:46:50.633032+00:00] DE: n=50 tok/char=0.298 tok/word=1.973
+[2026-09-23T16:46:50.633354+00:00] EN: n=50 tok/char=0.275 tok/word=1.636
+[2026-09-23T16:46:50.633666+00:00] ES: n=50 tok/char=0.292 tok/word=1.696
+[2026-09-23T16:46:50.633860+00:00] FI: n=50 tok/char=0.219 tok/word=1.781
+[2026-09-23T16:46:50.634097+00:00] FR: n=50 tok/char=0.292 tok/word=1.679
+[2026-09-23T16:46:50.634319+00:00] HI: n=48 tok/char=0.274 tok/word=0.737
+[2026-09-23T16:46:50.634632+00:00] IT: n=50 tok/char=0.279 tok/word=1.693
+[2026-09-23T16:46:50.634874+00:00] SV: n=49 tok/char=0.282 tok/word=1.687
+[2026-09-23T16:46:50.635043+00:00] ZH: n=50 tok/char=0.638 tok/word=1.557
+[2026-09-23T16:46:50.635902+00:00] H4 prelim is_content_word vs tok_per_char: rho=+0.345 [-0.312, +0.819] p_perm=0.331
+[2026-09-23T16:46:50.636241+00:00] H4 prelim is_content_word vs tok_per_word: rho=+0.273 [-0.462, +0.857] p_perm=0.443
+[2026-09-23T16:46:50.636523+00:00] H4 prelim length_only vs tok_per_char: rho=-0.479 [-0.914, +0.269] p_perm=0.164
+[2026-09-23T16:46:50.636786+00:00] H4 prelim length_only vs tok_per_word: rho=+0.006 [-0.650, +0.766] p_perm=1.000
+[2026-09-23T16:46:50.637040+00:00] H4 prelim position_only vs tok_per_char: rho=+0.079 [-0.673, +0.813] p_perm=0.837
+[2026-09-23T16:46:50.637297+00:00] H4 prelim position_only vs tok_per_word: rho=+0.709 [+0.013, +0.987] p_perm=0.027
+[2026-09-23T16:46:50.637597+00:00] H4 prelim random vs tok_per_char: rho=+0.188 [-0.547, +0.766] p_perm=0.604
+[2026-09-23T16:46:50.637851+00:00] H4 prelim random vs tok_per_word: rho=+0.152 [-0.675, +0.847] p_perm=0.682
+[2026-09-23T16:46:50.638115+00:00] H4 prelim tok_neg_raw vs tok_per_char: rho=+0.467 [-0.250, +0.925] p_perm=0.179
+[2026-09-23T16:46:50.638407+00:00] H4 prelim tok_neg_raw vs tok_per_word: rho=+0.067 [-0.700, +0.792] p_perm=0.867
+[2026-09-23T16:46:50.638686+00:00] H4 prelim tok_neg_z vs tok_per_char: rho=-0.030 [-0.714, +0.648] p_perm=0.942
+[2026-09-23T16:46:50.638975+00:00] H4 prelim tok_neg_z vs tok_per_word: rho=+0.236 [-0.547, +0.852] p_perm=0.520
+[2026-09-23T16:46:50.639227+00:00] H4 prelim tok_rank vs tok_per_char: rho=+0.091 [-0.577, +0.727] p_perm=0.808
+[2026-09-23T16:46:50.639859+00:00] H4 prelim tok_rank vs tok_per_word: rho=+0.345 [-0.421, +0.723] p_perm=0.335
+[2026-09-23T16:46:50.640239+00:00] H4 prelim tok_winmax10 vs tok_per_char: rho=+0.285 [-0.519, +0.862] p_perm=0.427
+[2026-09-23T16:46:50.640519+00:00] H4 prelim tok_winmax10 vs tok_per_word: rho=-0.006 [-0.800, +0.772] p_perm=1.000
+[2026-09-23T16:46:50.640781+00:00] H4 prelim tok_winmax3 vs tok_per_char: rho=-0.042 [-0.778, +0.726] p_perm=0.918
+[2026-09-23T16:46:50.641040+00:00] H4 prelim tok_winmax3 vs tok_per_word: rho=+0.321 [-0.550, +0.899] p_perm=0.371
+[2026-09-23T16:46:50.641291+00:00] H4 prelim tok_winmax5 vs tok_per_char: rho=+0.018 [-0.675, +0.698] p_perm=0.972
+[2026-09-23T16:46:50.641586+00:00] H4 prelim tok_winmax5 vs tok_per_word: rho=+0.188 [-0.623, +0.917] p_perm=0.610
+[2026-09-23T16:46:50.641845+00:00] H4 prelim unigram_freq vs tok_per_char: rho=-0.006 [-0.652, +0.650] p_perm=1.000
+[2026-09-23T16:46:50.642095+00:00] H4 prelim unigram_freq vs tok_per_word: rho=-0.273 [-0.814, +0.360] p_perm=0.441
+[2026-09-23T16:46:50.642203+00:00] free-signal cost: 21.97 ms/response (6 signals)

@@ -135,3 +135,240 @@ A vendor blog (patsnap.com) alleges hallucination-detection filings by JPMorgan 
 4. `ccp` — required baseline
 5. `lm-polygraph` — baseline implementations
 6. Focus (find and add the primary reference — currently known only via `psiloqa`)
+
+---
+
+## Sweep 2026-09-23 — paper-writing pass (every URL below was fetched on this date)
+
+Purpose: upgrade the SECONDARY entries the paper relies on to PRIMARY, and add the tools
+and cascade/cost references the paper cites. Quotes are verbatim from the fetched page.
+
+### `psiloqa` — upgraded to PRIMARY (arXiv abstract page + HTML body)
+- https://arxiv.org/abs/2510.04849 · https://arxiv.org/html/2510.04849
+- Title: "When Models Lie, We Learn: Multilingual Span-Level Hallucination Detection with PsiloQA".
+  Authors: Elisei Rykov, Kseniia Petrushina, Maksim Savkin, Valerii Olisov, Artem Vazhentsev,
+  Kseniia Titova, Alexander Panchenko, Vasily Konovalov, Julia Belikova. arXiv:2510.04849 [cs.CL],
+  submitted 6 Oct 2025.
+- Abstract: "we introduce PsiloQA, a large-scale, multilingual dataset annotated with span-level
+  hallucinations across 14 languages" · "We evaluate a wide range of hallucination detection
+  methods -- including uncertainty quantification, LLM-based tagging, and fine-tuned encoder
+  models -- and show that encoder-based models achieve the strongest performance across languages."
+- Body §5.1: "Uncertainty Quantification methods show moderate performance, with Focus consistently
+  outperforming MSP and CCP across both metrics" · "mmBERT obtains the best overall performance,
+  achieving the highest scores in 12 of 14 languages for both metrics."
+- Body §3.3 (dataset PRODUCTION cost, not detection cost): "The estimated cost of GPT-4o labeling
+  is $535".
+- Venue: the Findings-of-EMNLP-2025 attribution comes from the 2026-08-15 secondary sweep
+  (Anthology URL 2025.findings-emnlp.626). See the `psiloqa-anthology` entry below for the check.
+
+### `ccp` — upgraded to PRIMARY (arXiv abstract page)
+- https://arxiv.org/abs/2403.04696
+- Title: "Fact-Checking the Output of Large Language Models via Token-Level Uncertainty
+  Quantification". Authors: Ekaterina Fadeeva, Aleksandr Rubashevskii, Artem Shelmanov, Sergey
+  Petrakov, Haonan Li, Hamdy Mubarak, Evgenii Tsymbalov, Gleb Kuzmin, Alexander Panchenko,
+  Timothy Baldwin, Preslav Nakov, Maxim Panov. Comments: "Accepted to ACL-2024 (Findings)".
+- "Our method Claim Conditioned Probability (CCP) measures only the uncertainty of a particular
+  claim value expressed by the model." · "Experiments on the task of biography generation
+  demonstrate strong improvements for CCP compared to the baselines for seven LLMs and four
+  languages."
+
+### `lm-polygraph` — upgraded to PRIMARY (arXiv abstract page; the MIT Press TACL page returned 403)
+- https://arxiv.org/abs/2406.15627
+- Title: "Benchmarking Uncertainty Quantification Methods for Large Language Models with
+  LM-Polygraph". Authors: Roman Vashurin, Ekaterina Fadeeva, Artem Vazhentsev, Lyudmila Rvanova,
+  Akim Tsvigun, Daniil Vasilev, Rui Xing, Abdelrahman Boda Sadallah, Kirill Grishchenkov, Sergey
+  Petrakov, Alexander Panchenko, Timothy Baldwin, Preslav Nakov, Maxim Panov, Artem Shelmanov.
+  Comments: "Published at TACL 2025, presented at ACL 2025".
+- "introducing a novel benchmark that implements a collection of state-of-the-art UQ baselines and
+  offers an environment for controllable and consistent evaluation of novel UQ techniques over
+  various text generation tasks."
+
+### `semantic-entropy` — upgraded to PRIMARY (Oxford ORA record; nature.com redirected to a login page)
+- https://ora.ox.ac.uk/objects/uuid:0653d09e-9368-4eb1-98bb-50d9dda7d3e5
+- Farquhar, S.; Kossen, J.; Kuhn, L.; Gal, Y. "Detecting hallucinations in large language models
+  using semantic entropy". Nature 630(8017):625–630, 2024. DOI 10.1038/s41586-024-07421-0.
+- "proposing entropy-based uncertainty estimators for LLMs to detect a subset of
+  hallucinations—confabulations—which are arbitrary and incorrect generations" · "computing
+  uncertainty at the level of meaning rather than specific sequences of words".
+
+### `smurfcat` — upgraded to PRIMARY (ACL Anthology page)
+- https://aclanthology.org/2025.semeval-1.137/
+- "SmurfCat at SemEval-2025 Task 3: Bridging External Knowledge and Model Uncertainty for Enhanced
+  Hallucination Detection". Elisei Rykov, Valerii Olisov, Maksim Savkin, Artem Vazhentsev, Kseniia
+  Titova, Alexander Panchenko, Vasily Konovalov, Julia Belikova. Proceedings of the 19th
+  International Workshop on Semantic Evaluation (SemEval-2025), pages 1034–1045.
+- "we synthesized a PsiloQA dataset and fine-tuned LLM to detect hallucination spans" · "we
+  combined this approach with a white-box method based on uncertainty quantification techniques"
+  · "achieved 3rd place in detecting span hallucinations in Arabic, Catalan, Finnish, Italian, and
+  ranked within the top ten for the rest of the languages".
+
+### `malto` — upgraded to PRIMARY (ACL Anthology page)
+- https://aclanthology.org/2025.semeval-1.175/
+- "MALTO at SemEval-2025 Task 3: Detecting Hallucinations in LLMs via Uncertainty Quantification
+  and Larger Model Validation". Claudio Savelli, Alkis Koudounas, Flavio Giobergia. SemEval-2025,
+  pages 1318–1324.
+- "We introduce a new method that combines probability-based analysis with Natural Language
+  Inference to evaluate hallucinations at the word level."
+
+### `mushroom-overview` — re-verified PRIMARY (ACL Anthology page + arXiv HTML)
+- https://aclanthology.org/2025.semeval-1.322/ · https://arxiv.org/html/2504.11975v1
+- Full author list (Anthology): Raul Vazquez, Timothee Mickus, Elaine Zosa, Teemu Vahtola, Jörg
+  Tiedemann, Aman Sinha, Vincent Segonne, Fernando Sanchez-Vega, Alessandro Raganato, Jindřich
+  Libovický, Jussi Karlgren, Shaoxiong Ji, Jindřich Helcl, Liane Guillou, Ona De Gibert, Jaione
+  Bengoetxea, Joseph Attieh, Marianna Apidianaki. SemEval-2025, pages 2472–2497.
+- Abstract: "Mu-SHROOM addresses general-purpose LLMs in 14 languages, and frames the hallucination
+  detection problem as a span-labeling task. We received 2,618 submissions from 43 participating
+  teams" · "the high annotator disagreement when labeling hallucination spans".
+- Body §3: "The Mu-SHROOM dataset consists of a collection of prompts, model outputs, logits, and
+  identifiers for openly available LLMs." · "the annotators were instructed to highlight the minimum
+  number of characters that would need to be edited or deleted in order to provide a correct
+  answer." · hallucination = "content that contains or describes facts that are not supported by a
+  provided reference" · "All selected outputs from the datapoint creation phase were annotated by
+  at least three annotators."
+- Body §4: IoU = |Ĉ_bin ∩ C_bin| / |Ĉ_bin ∪ C_bin| with a ">50%" majority binarization;
+  ρ = Spearman(c, ĉ) between the empirical per-character probability and the system's.
+- Body §7: the RAG share sentence was garbled by the fetch tool ("52.603938730853.39%"); the
+  2026-08-15 fetch of the same page recorded 52.6% — keep that figure, cite the section.
+
+### `focus` — NEW, PRIMARY (ACL Anthology page)
+- https://aclanthology.org/2023.emnlp-main.58/ (arXiv 2311.13230 per search result — not fetched)
+- "Enhancing Uncertainty-Based Hallucination Detection with Stronger Focus". Tianhang Zhang, Lin
+  Qiu, Qipeng Guo, Cheng Deng, Yue Zhang, Zheng Zhang, Chenghu Zhou, Xinbing Wang, Luoyi Fu.
+  EMNLP 2023, pages 915–932. DOI 10.18653/v1/2023.emnlp-main.58.
+- "we propose a novel reference-free, uncertainty-based method for detecting hallucinations in
+  LLMs" · "3) focus on the token properties such as token type and token frequency" — i.e. the
+  strongest logprob-family detector explicitly models token frequency, which is the confound
+  this project controls for.
+
+### `frugalgpt` — NEW, PRIMARY (arXiv abstract page)
+- https://arxiv.org/abs/2305.05176
+- "FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance".
+  Lingjiao Chen, Matei Zaharia, James Zou. arXiv:2305.05176, submitted 9 May 2023.
+- "three types of strategies that users can exploit to reduce the inference cost associated with
+  using LLMs: 1) prompt adaptation, 2) LLM approximation, and 3) LLM cascade" · "FrugalGPT can
+  match the performance of the best individual LLM (e.g. GPT-4) with up to 98% cost reduction".
+
+### `mdeberta-xnli` — NEW (Hugging Face model card)
+- https://huggingface.co/MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7
+- Base: mDeBERTa-v3-base, "pre-trained by Microsoft on the CC100 multilingual dataset with 100
+  languages"; fine-tuned on "the XNLI dataset and on the multilingual-NLI-26lang-2mil7 dataset.
+  Both datasets contain more than 2.7 million hypothesis-premise pairs in 27 languages." License MIT.
+  Requested citation: Laurer, van Atteveldt, Casas, Welbers, "Less Annotating, More Classifying –
+  Addressing the Data Scarcity Issue...", preprint, 2022.
+
+### `wordfreq` — NEW (GitHub README)
+- https://github.com/rspeer/wordfreq
+- "a Python library for looking up the frequencies of words in many languages, based on many sources
+  of data"; Zipf scale = "the base-10 logarithm of the number of times it appears per billion words".
+  Requested citation: Robyn Speer (2022), rspeer/wordfreq: v3.0 (v3.0.2), Zenodo,
+  https://doi.org/10.5281/zenodo.7199437. Basque coverage: MEASURED absent at install
+  (`src/signals/confounds.py`), not stated on the README.
+
+### `jieba` — NEW (GitHub README)
+- https://github.com/fxsjy/jieba — "Chinese text segmentation: built to be the best Python Chinese
+  word segmentation module". License MIT.
+
+### `stopwords-iso` — NEW (GitHub README)
+- https://github.com/stopwords-iso/stopwords-iso — "The most comprehensive collection of stopwords
+  for multiple languages" (ISO 639-1 codes). License MIT.
+
+### `scikit-learn` — NEW, PRIMARY (JMLR page)
+- https://jmlr.org/papers/v12/pedregosa11a.html — Pedregosa et al., "Scikit-learn: Machine Learning
+  in Python", JMLR 12(85):2825–2830, 2011.
+
+### `psiloqa-anthology` — PRIMARY (ACL Anthology page, fetched 2026-09-23)
+- https://aclanthology.org/2025.findings-emnlp.626/
+- Confirms title "When Models Lie, We Learn: Multilingual Span-Level Hallucination Detection with
+  PsiloQA"; same nine authors; venue "Findings of the Association for Computational Linguistics:
+  EMNLP 2025"; pages 11663–11682; DOI 10.18653/v1/2025.findings-emnlp.626.
+
+### `ai4pc` — NEW, PRIMARY (ACL Anthology page, fetched 2026-09-23) — a LOGIT-BASED Mu-SHROOM system
+- https://aclanthology.org/2025.semeval-1.236/
+- "Howard University - AI4PC at SemEval-2025 Task 3: Logit-based Supervised Token Classification for
+  Multilingual Hallucination Span Identification Using XGBOD". Saurav K. Aryal, Mildness Akomoize.
+  SemEval-2025, pages 1790–1794.
+- "We reframe hallucination detection as a point-wise anomaly detection problem by treating logits
+  as time-series data. Our approach extracts features from token-level logits, addresses class
+  imbalance with SMOTE, and trains an XGBOD model for probabilistic character-level predictions.
+  Our system, which relies solely on information derived from the logits and token offsets (using
+  pretrained tokenizers), achieves competitive intersection-over-union (IoU) and correlation scores
+  on the validation and test set." — i.e. a SUPERVISED detector over the same shipped logits;
+  the page gives no numeric scores (do not quote any).
+
+### `cost-effective-hd` — NEW, PRIMARY (arXiv abstract page, fetched 2026-09-23)
+- https://arxiv.org/abs/2407.21424
+- "Cost-Effective Hallucination Detection for LLMs". Simon Valentin, Jinmiao Fu, Gianluca Detommaso,
+  Shaoyuan Xu, Giovanni Zappella, Bryan Wang. arXiv:2407.21424 (31 Jul 2024, rev. 9 Aug 2024);
+  "Accepted to GenAI Evaluation Workshop at KDD 2024".
+- "We show that calibrating individual scoring methods is critical for ensuring risk-aware
+  downstream decision making." · "we propose a multi-scoring framework, which combines different
+  scores and achieves top performance across all datasets. We further introduce cost-effective
+  multi-scoring, which can match or even outperform more expensive detection methods, while
+  significantly reducing computational overhead." — response-level (QA, fact checking,
+  summarization); not span-level, not multilingual.
+
+### `uq-survey-2025` — NEW, PRIMARY (arXiv abstract page, fetched 2026-09-23)
+- https://arxiv.org/abs/2510.12040
+- "Uncertainty Quantification for Hallucination Detection in Large Language Models: Foundations,
+  Methodology, and Future Directions". Sungmin Kang, Yavuz Faruk Bakman, Duygu Nur Yaldiz,
+  Baturalp Buyukates, Salman Avestimehr. arXiv:2510.12040, 14 Oct 2025.
+- "We systematically categorize a wide spectrum of existing methods along multiple dimensions and
+  present empirical results for several representative approaches." (survey; cite for landscape only)
+
+### `lexical-coverage` — NEW, PRIMARY (arXiv abstract page, fetched 2026-09-23)
+- https://arxiv.org/abs/2511.17946
+- "Measuring the Impact of Lexical Training Data Coverage on Hallucination Detection in Large
+  Language Models". Shuo Zhang, Fabrizio Gotti, Fengran Mo, Jian-Yun Nie. arXiv:2511.17946,
+  22 Nov 2025.
+- "Prior work attempts to detect hallucination with model-internal signals such as token-level
+  entropy or generation consistency, while the connection between pretraining data exposure and
+  hallucination is underexplored." · "while occurrence-based features are weak predictors when used
+  alone, they yield modest gains when combined with log-probabilities, particularly on datasets
+  with higher intrinsic model uncertainty." (response-level QA; the complementary framing to our
+  subtraction-of-frequency question)
+
+### `ucsc` — re-verified PRIMARY (arXiv abstract page, fetched 2026-09-23; the HTML body was fetched 2026-08-15)
+- https://arxiv.org/abs/2505.03030
+- "UCSC at SemEval-2025 Task 3: Context, Models and Prompt Optimization for Automated Hallucination
+  Detection in LLM Output". Sicong Huang, Jincheng He, Shiyuan Huang, Karthik Raja Anandan,
+  Arkajyoti Chakraborty, Ian Lane. arXiv:2505.03030, 5 May 2025.
+- "We introduce a framework that first retrieves relevant context, next identifies false content
+  from the answer, and finally maps them back to spans in the LLM output. The process is further
+  enhanced by automatically optimizing prompts. Our system achieves the highest overall performance,
+  ranking #1 in average position across all languages." (The "No token logits or probabilities
+  were used." quote is from the 2026-08-15 fetch of the HTML body.)
+
+### `keepitsimple` — re-verified PRIMARY (arXiv abstract page, fetched 2026-09-23)
+- https://arxiv.org/abs/2505.17485
+- "keepitsimple at SemEval-2025 Task 3: LLM-Uncertainty based Approach for Multilingual
+  Hallucination Span Detection". Saketh Reddy Vemula, Parameswari Krishnamurthy. arXiv:2505.17485,
+  23 May 2025.
+- "capitalizes on the variability of stochastically-sampled responses in order to identify
+  hallucinated spans" · "We measure this divergence through entropy-based analysis" · "Our method
+  is not dependent on additional training and hence is cost-effective and adaptable."
+
+### `hausanlp` — upgraded to PRIMARY (arXiv abstract page, fetched 2026-09-23)
+- https://arxiv.org/abs/2503.19650
+- "HausaNLP at SemEval-2025 Task 3: Towards a Fine-Grained Model-Aware Hallucination Detection".
+  Maryam Bala, Amina Imam Abubakar, Abdulhamid Abubakar, Abdulkadir Shehu Bichi, Hafsa Kabir
+  Ahmad, Sani Abdullahi Sani, Idris Abdulmumin, Shamsuddeen Hassan Muhamad, Ibrahim Said Ahmad.
+  arXiv:2503.19650, 25 Mar 2025.
+- NLI + fine-tuned ModernBERT on a synthetic dataset of 400 samples; "achieving an Intersection over
+  Union (IoU) score of 0.032 and a correlation score of 0.422" · "the IoU score indicates that our
+  model has a relatively low overlap between the predicted hallucination span and the truth
+  annotation".
+
+### `ragtruth` — upgraded to PRIMARY (arXiv abstract page, fetched 2026-09-23)
+- https://arxiv.org/abs/2401.00396
+- "RAGTruth: A Hallucination Corpus for Developing Trustworthy Retrieval-Augmented Language Models".
+  Cheng Niu, Yuanhao Wu, Juno Zhu, Siliang Xu, Kashun Shum, Randy Zhong, Juntong Song, Tong Zhang.
+  arXiv:2401.00396 (31 Dec 2023, rev. 17 May 2024).
+- "RAGTruth comprises nearly 18,000 naturally generated responses from diverse LLMs using RAG. These
+  responses have undergone meticulous manual annotations at both the individual cases and word
+  levels, incorporating evaluations of hallucination intensity."
+
+### `ecc` — NEW (GitHub README, fetched 2026-09-23) — the review/verification protocol followed before drafting
+- https://github.com/affaan-m/ecc — "ECC: The Agent Harness Operating System" (MIT). Prescribes
+  "plan -> test -> implement -> review -> verify -> remember -> improve"; "A fresh-context reviewer
+  looks for regressions and blind spots"; "A result is not just code. It's a trail of evidence: the
+  plan, the failing test, the passing test, the review findings, and the final verification."

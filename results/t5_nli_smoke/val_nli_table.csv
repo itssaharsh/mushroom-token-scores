@@ -1,0 +1,2 @@
+lang,n,n_single_sentence,auroc,auroc_lo,auroc_hi,auroc_n_degenerate_resamples,auprc,prevalence,rho_mean,rho_lo,rho_hi
+AR,6,6,0.2896661367249603,0.22923652527335758,0.5492018842330442,0,0.4201802636030771,0.4961089494163424,0.0,0.0,0.0

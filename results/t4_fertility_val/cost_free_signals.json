@@ -1,0 +1,11 @@
+{
+  "what": "all Tier-2 char signals (6) computed for every usable validation response",
+  "n_responses": 497,
+  "n_signal_evaluations": 2982,
+  "wall_clock_s_total": 10.917103762999886,
+  "ms_per_response_all_signals": 21.966003547283474,
+  "ms_per_response_per_signal": 3.661000591213912,
+  "extra_model_calls": 0,
+  "usd": 0.0,
+  "note": "single-threaded numpy on the run machine (see manifest); includes token->char projection"
+}

@@ -1,0 +1,37 @@
+{
+  "run_id": "t5_nli_smoke",
+  "git_sha": "3f354ba69fa8b26cd804164d7fc06fd4a6558b93",
+  "git_dirty": true,
+  "seed": 0,
+  "args": {
+    "seed": 0,
+    "limit": 6,
+    "n_boot": 50,
+    "threads": 8,
+    "top_k": 4,
+    "run_name": "t5_nli_smoke"
+  },
+  "argv": [
+    "scripts/03b_nli.py",
+    "--seed",
+    "0",
+    "--limit",
+    "6",
+    "--n-boot",
+    "50",
+    "--run-name",
+    "t5_nli_smoke"
+  ],
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "packages": {
+    "numpy": "2.5.2",
+    "scipy": "1.18.0",
+    "pandas": "3.0.5",
+    "pyarrow": "25.0.1"
+  },
+  "input_hashes": {
+    "/home/saharsh/contri/research/data/mu-shroom/all/validation-00000-of-00001.parquet": "049650111c8948ddeac579d00396f117d9b441463b4b964544d5e57e9619572a"
+  },
+  "started_utc": "2026-09-23T17:08:57.218835+00:00",
+  "finished_utc": "2026-09-23T17:10:20.391158+00:00"
+}

@@ -1,0 +1,26 @@
+[2026-09-23T17:05:27.306295+00:00] split hygiene: test gold annotations only; no predictions/thresholds
+[2026-09-23T17:05:29.106292+00:00] validation/AR: n=50 subset_rows=2 mismatch>5%=2 pairwise=0.705 loo=0.712 alpha=0.566
+[2026-09-23T17:05:30.754282+00:00] validation/DE: n=50 subset_rows=4 mismatch>5%=0 pairwise=0.581 loo=0.554 alpha=0.317
+[2026-09-23T17:05:47.731504+00:00] validation/EN: n=50 subset_rows=0 mismatch>5%=7 pairwise=0.463 loo=0.530 alpha=0.243
+[2026-09-23T17:05:51.052697+00:00] validation/ES: n=50 subset_rows=44 mismatch>5%=0 pairwise=0.398 loo=0.437 alpha=0.140
+[2026-09-23T17:05:52.912783+00:00] validation/FI: n=50 subset_rows=0 mismatch>5%=2 pairwise=0.624 loo=0.598 alpha=0.477
+[2026-09-23T17:05:54.932981+00:00] validation/FR: n=50 subset_rows=1 mismatch>5%=0 pairwise=0.608 loo=0.570 alpha=0.421
+[2026-09-23T17:05:56.683556+00:00] validation/HI: n=50 subset_rows=3 mismatch>5%=1 pairwise=0.733 loo=0.733 alpha=0.664
+[2026-09-23T17:05:58.458283+00:00] validation/IT: n=50 subset_rows=4 mismatch>5%=0 pairwise=0.787 loo=0.757 alpha=0.641
+[2026-09-23T17:06:00.133715+00:00] validation/SV: n=49 subset_rows=3 mismatch>5%=1 pairwise=0.616 loo=0.571 alpha=0.370
+[2026-09-23T17:06:02.935011+00:00] validation/ZH: n=50 subset_rows=0 mismatch>5%=12 pairwise=0.400 loo=0.419 alpha=0.219
+[2026-09-23T17:06:08.033939+00:00] test/AR: n=150 subset_rows=9 mismatch>5%=3 pairwise=0.666 loo=0.645 alpha=0.464
+[2026-09-23T17:06:11.380808+00:00] test/CA: n=100 subset_rows=3 mismatch>5%=1 pairwise=0.690 loo=0.651 alpha=0.609
+[2026-09-23T17:06:14.784554+00:00] test/CS: n=100 subset_rows=1 mismatch>5%=1 pairwise=0.564 loo=0.577 alpha=0.523
+[2026-09-23T17:06:19.841322+00:00] test/DE: n=150 subset_rows=7 mismatch>5%=5 pairwise=0.578 loo=0.535 alpha=0.491
+[2026-09-23T17:07:32.467007+00:00] test/EN: n=154 subset_rows=1 mismatch>5%=17 pairwise=0.487 loo=0.565 alpha=0.289
+[2026-09-23T17:07:41.283339+00:00] test/ES: n=152 subset_rows=5 mismatch>5%=1 pairwise=0.449 loo=0.507 alpha=0.295
+[2026-09-23T17:07:44.859921+00:00] test/EU: n=99 subset_rows=3 mismatch>5%=7 pairwise=0.626 loo=0.594 alpha=0.488
+[2026-09-23T17:07:48.528204+00:00] test/FA: n=100 subset_rows=5 mismatch>5%=3 pairwise=0.673 loo=0.669 alpha=0.479
+[2026-09-23T17:07:54.128032+00:00] test/FI: n=150 subset_rows=2 mismatch>5%=2 pairwise=0.681 loo=0.641 alpha=0.530
+[2026-09-23T17:07:59.669820+00:00] test/FR: n=150 subset_rows=3 mismatch>5%=1 pairwise=0.728 loo=0.716 alpha=0.671
+[2026-09-23T17:08:05.060849+00:00] test/HI: n=150 subset_rows=9 mismatch>5%=5 pairwise=0.722 loo=0.708 alpha=0.679
+[2026-09-23T17:08:10.941702+00:00] test/IT: n=150 subset_rows=6 mismatch>5%=3 pairwise=0.805 loo=0.776 alpha=0.700
+[2026-09-23T17:08:15.904947+00:00] test/SV: n=147 subset_rows=11 mismatch>5%=7 pairwise=0.651 loo=0.593 alpha=0.507
+[2026-09-23T17:08:23.980072+00:00] test/ZH: n=150 subset_rows=0 mismatch>5%=45 pairwise=0.448 loo=0.480 alpha=0.200
+[2026-09-23T17:08:23.991471+00:00] wrote /home/saharsh/contri/research/results/t2_ceiling_r4/ceiling.csv
