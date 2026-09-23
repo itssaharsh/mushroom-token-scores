@@ -25,6 +25,7 @@ import hashlib
 import json
 import re
 import time
+import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -38,7 +39,7 @@ DEFAULT_MODEL = "claude-opus-5"
 PRICES_DATE = "2026-06-24"
 PRICES = {
     "claude-opus-5": {"input": 5.00, "output": 25.00},
-    "claude-sonnet-5": {"input": 3.00, "output": 15.00},
+    "claude-sonnet-5": {"input": 2.00, "output": 10.00},  # was 3/15 (= sonnet-4-6 row); fixed 2026-09-23
     "claude-haiku-4-5": {"input": 1.00, "output": 5.00},
 }
 
@@ -116,7 +117,14 @@ would need to be edited or deleted. If every claim is supported, return an empty
 
 PROMPT_VARIANTS = {"direct": PROMPT_DIRECT, "decompose": PROMPT_DECOMPOSE}
 
-MAX_REFERENCE_CHARS = 12000  # ~3k tokens; measured cost, not asserted
+MAX_REFERENCE_CHARS = 12000  # ~3k tokens; measured cost, not asserted. Rows whose
+# reference exceeds this are flagged (JudgeResult.reference_truncated) and counted.
+
+# Accepts /wiki/<title> and the Chinese variant paths /zh-cn/, /zh-tw/, ... (39/50
+# ZH validation URLs use /zh-cn/ and were silently dropped before 2026-09-23).
+_WIKI_URL_RE = re.compile(
+    r"https?://([a-z\-]+)\.(?:m\.)?wikipedia\.org/(?:wiki|zh(?:-[a-z]+)?)/(.+)$"
+)
 
 
 # ------------------------------------------------------------- wikipedia
@@ -131,8 +139,8 @@ def fetch_reference(url: str, timeout: int = 60) -> str | None:
     key = hashlib.sha256(url.encode()).hexdigest()[:24]
     path = cache / f"{key}.txt"
     if path.exists():
-        return path.read_text()
-    m = re.match(r"https?://([a-z\-]+)\.(?:m\.)?wikipedia\.org/wiki/(.+)$", url.strip())
+        return path.read_text(encoding="utf-8")
+    m = _WIKI_URL_RE.match(url.strip())
     if not m:
         return None
     lang_sub, title = m.group(1), m.group(2)
@@ -155,7 +163,8 @@ def fetch_reference(url: str, timeout: int = 60) -> str | None:
         )
         if resp.status_code != 429:
             break
-        time.sleep(float(resp.headers.get("Retry-After", 2 ** (attempt + 1))))
+        ra = resp.headers.get("Retry-After", "")
+        time.sleep(float(ra) if ra.strip().isdigit() else 2 ** (attempt + 1))
     assert resp is not None
     resp.raise_for_status()
     pages: dict[str, dict] = resp.json().get("query", {}).get("pages", {})
@@ -163,7 +172,7 @@ def fetch_reference(url: str, timeout: int = 60) -> str | None:
     text = first_page.get("extract")
     if not text:
         return None
-    path.write_text(text)
+    path.write_text(text, encoding="utf-8")
     return text
 
 
@@ -182,6 +191,8 @@ class JudgeResult:
     usd: float
     cached: bool
     raw: dict
+    stop_reason: str | None = None
+    reference_truncated: bool = False
 
 
 def _cache_path(model: str, variant: str, record_id: str, payload_hash: str) -> Path:
@@ -190,20 +201,65 @@ def _cache_path(model: str, variant: str, record_id: str, payload_hash: str) -> 
     return d / f"{record_id}_{payload_hash}.json"
 
 
-def locate_quotes(quotes: list[str], answer: str) -> tuple[list[tuple[int, int]], int]:
-    """Locate verbatim quotes in the answer; count failures, don't drop rows."""
-    spans = []
+def _collapse_ws(s: str) -> tuple[str, list[int]]:
+    """Whitespace-collapsed copy of `s` plus a map collapsed-index -> original index."""
+    out: list[str] = []
+    idx: list[int] = []
+    prev_space = False
+    for i, ch in enumerate(s):
+        if ch.isspace():
+            if prev_space:
+                continue
+            out.append(" ")
+            idx.append(i)
+            prev_space = True
+        else:
+            out.append(ch)
+            idx.append(i)
+            prev_space = False
+    return "".join(out), idx
+
+
+def locate_quotes_with_conf(
+    quotes: list[str], confs: list[str], answer: str
+) -> tuple[list[tuple[int, int]], list[str], int]:
+    """Locate verbatim quotes in the answer; returns (spans, confidences aligned
+    to spans, n_failures). Failures are counted, never dropped silently.
+    Exact match first; then a whitespace-collapsed + NFC fallback mapped back
+    to original offsets (only when NFC does not change the string length).
+    Empty quotes are failures; repeated identical quotes advance past the
+    previous match so they cannot overlap."""
+    spans: list[tuple[int, int]] = []
+    kept: list[str] = []
     failures = 0
     search_from: dict[str, int] = {}
-    for q in quotes:
+    ans_c, ans_map = _collapse_ws(answer)
+    ans_n = unicodedata.normalize("NFC", ans_c)
+    for q, conf in zip(quotes, confs, strict=True):
+        if not q.strip():
+            failures += 1
+            continue
         start = answer.find(q, search_from.get(q, 0))
         if start == -1:
             start = answer.find(q)  # retry from 0 (out-of-order quotes)
-        if start == -1:
-            failures += 1
-            continue
-        spans.append((start, start + len(q)))
-        search_from[q] = start + 1  # repeated identical quotes advance
+        if start != -1:
+            end = start + len(q)
+        else:
+            qn = unicodedata.normalize("NFC", _collapse_ws(q.strip())[0])
+            pos = ans_n.find(qn) if (qn and len(ans_n) == len(ans_c)) else -1
+            if pos == -1:
+                failures += 1
+                continue
+            start, end = ans_map[pos], ans_map[pos + len(qn) - 1] + 1
+        spans.append((start, end))
+        kept.append(conf)
+        search_from[q] = end
+    return spans, kept, failures
+
+
+def locate_quotes(quotes: list[str], answer: str) -> tuple[list[tuple[int, int]], int]:
+    """Locate verbatim quotes in the answer; count failures, don't drop rows."""
+    spans, _, failures = locate_quotes_with_conf(quotes, ["high"] * len(quotes), answer)
     return spans, failures
 
 
@@ -218,28 +274,37 @@ def judge_record(
     lang: str,
     wiki_url: str | None,
     reference: str | None,
-    max_tokens: int = 2000,
+    max_tokens: int = 16000,
 ) -> JudgeResult:
-    """One judge call with disk cache and cost accounting."""
+    """One judge call with disk cache and cost accounting.
+
+    claude-opus-5 thinks by default (adaptive) and `max_tokens` caps thinking
+    plus text, so the budget is generous (16k); a response with no text block
+    (thinking exhausted the budget) is a counted parse failure, never a crash
+    (review finding 2026-09-23). The output config is part of the cache key."""
+    reference_truncated = bool(reference) and len(reference or "") > MAX_REFERENCE_CHARS
     ref = (reference or "")[:MAX_REFERENCE_CHARS] or "(no reference document available)"
     prompt = PROMPT_VARIANTS[variant].format(
         question=question, reference=ref, answer=answer, lang=lang,
         wiki_url=wiki_url or "unavailable",
     )
+    output_config = {"format": {"type": "json_schema", "schema": SPAN_SCHEMA}}
     payload_hash = hashlib.sha256(
-        json.dumps({"m": model, "p": prompt, "mt": max_tokens}).encode()
+        json.dumps(
+            {"m": model, "p": prompt, "mt": max_tokens, "oc": output_config}, sort_keys=True
+        ).encode()
     ).hexdigest()[:16]
     cpath = _cache_path(model, variant, record_id, payload_hash)
 
     if cpath.exists():
-        data = json.loads(cpath.read_text())
+        data = json.loads(cpath.read_text(encoding="utf-8"))
         cached = True
     else:
         t0 = time.monotonic()
         resp = client.messages.create(
             model=model,
             max_tokens=max_tokens,
-            output_config={"format": {"type": "json_schema", "schema": SPAN_SCHEMA}},
+            output_config=output_config,
             messages=[{"role": "user", "content": prompt}],
         )
         latency = time.monotonic() - t0
@@ -248,13 +313,14 @@ def judge_record(
             body = {"spans": []}
             parse_error = "refusal"
         else:
-            text = next(b.text for b in resp.content if b.type == "text")
-            try:
-                body = json.loads(text)
-                parse_error = None
-            except json.JSONDecodeError:
-                body = {"spans": []}
-                parse_error = "json_decode"
+            text = next((b.text for b in resp.content if b.type == "text"), None)
+            if text is None:
+                body, parse_error = {"spans": []}, "no_text_block"
+            else:
+                try:
+                    body, parse_error = json.loads(text), None
+                except json.JSONDecodeError:
+                    body, parse_error = {"spans": []}, "json_decode"
         data = {
             "body": body,
             "parse_error": parse_error,
@@ -263,12 +329,12 @@ def judge_record(
             "completion_tokens": resp.usage.output_tokens,
             "latency_s": latency,
         }
-        cpath.write_text(json.dumps(data, ensure_ascii=False))
+        cpath.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
         cached = False
 
     quotes = [s["quote"] for s in data["body"].get("spans", [])]
-    confs = [s.get("confidence", "high") for s in data["body"].get("spans", [])]
-    spans, failures = locate_quotes(quotes, answer)
+    confs_all = [s.get("confidence", "high") for s in data["body"].get("spans", [])]
+    spans, confs, failures = locate_quotes_with_conf(quotes, confs_all, answer)
     if data.get("parse_error"):
         failures += 1  # whole-response parse failure counts too
     price = PRICES[model]
@@ -287,4 +353,6 @@ def judge_record(
         usd=usd,
         cached=cached,
         raw=data,
+        stop_reason=data.get("stop_reason"),
+        reference_truncated=reference_truncated,
     )

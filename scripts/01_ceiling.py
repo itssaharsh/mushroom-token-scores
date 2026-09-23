@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.common import RunContext
 from src.data.load import download, load_df
-from src.eval.ceiling import effective_masks, krippendorff_alpha_binary, loo_iou, pairwise_iou
+from src.eval.ceiling import krippendorff_alpha_binary, loo_iou, pairwise_iou, reconstruct_masks
 from src.eval.stats import bootstrap_ci
 
 
@@ -46,14 +46,18 @@ def main() -> int:
             pw_vals, loo_vals = [], []
             n_annotators = []
             n_unrecoverable = 0  # rows where true annotator count can't be recovered
+            n_subset = 0  # rows whose gold came from a SUBSET of the listed annotators
+            mismatches: list[float] = []  # per-row char mismatch of the reconstruction
             prev_majority, prev_any = [], []  # char-prevalence context for alpha
             for _, r in g.iterrows():
-                masks = effective_masks(
-                    r["annotations"], r["soft_labels"], len(r["model_output_text"])
-                )
-                if masks is None:
+                text = r["model_output_text"]
+                rec = reconstruct_masks(r["annotations"], r["soft_labels"], len(text), text)
+                if rec is None:
                     n_unrecoverable += 1
                     continue
+                masks, mismatch, mode = rec
+                n_subset += int(mode == "subset")
+                mismatches.append(mismatch)
                 per_resp_masks.append(masks)
                 n_annotators.append(len(masks))
                 if masks and len(masks[0]) > 0:
@@ -86,6 +90,9 @@ def main() -> int:
                     "lang": lang,
                     "n_responses": len(g),
                     "n_excluded_unrecoverable": n_unrecoverable,
+                    "n_subset_reconstructed": n_subset,
+                    "mean_char_mismatch": float(np.mean(mismatches)) if mismatches else None,
+                    "n_mismatch_gt_5pct": int(sum(m > 0.05 for m in mismatches)),
                     "mean_n_annotators": float(np.mean(n_annotators)),
                     "n_with_pairwise": len(pw_vals),
                     "pairwise_iou": pw_ci["point"] if pw_ci else None,
@@ -103,7 +110,9 @@ def main() -> int:
                 }
             )
             ctx.log(
-                f"{split}/{lang}: n={len(g)} pairwise={rows[-1]['pairwise_iou']:.3f} "
+                f"{split}/{lang}: n={len(g)} subset_rows={n_subset} "
+                f"mismatch>5%={rows[-1]['n_mismatch_gt_5pct']} "
+                f"pairwise={rows[-1]['pairwise_iou']:.3f} "
                 f"loo={rows[-1]['loo_iou'] if rows[-1]['loo_iou'] is not None else float('nan'):.3f} "
                 f"alpha={alpha_point if alpha_point is not None else float('nan'):.3f}"
             )

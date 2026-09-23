@@ -28,6 +28,10 @@ class ScoredRecord:
     text: str
     token_scores: np.ndarray  # shipped scalars, trailing extra logit dropped
     alignment: Alignment
+    # True iff the token owns >= 1 character of `text`. Special tokens
+    # (BOS/EOS/<|im_end|>) stripped at alignment own no character and are
+    # excluded from every per-response statistic (charter §8, 2026-09-23).
+    gen_mask: np.ndarray
     hard_char_labels: np.ndarray | None  # binary, len(text); None if unlabeled
     soft_char_probs: np.ndarray | None  # empirical annotator probs, len(text)
 
@@ -41,6 +45,16 @@ def drop_trailing_extra(tokens_len: int, scores: np.ndarray) -> np.ndarray | Non
     if len(scores) == tokens_len + 1:
         return scores[:-1]
     return None
+
+
+def gen_mask_from_alignment(alignment: Alignment, n_tokens: int) -> np.ndarray:
+    """Boolean mask over tokens: True iff the token owns >= 1 character."""
+    mask = np.zeros(n_tokens, dtype=bool)
+    for owners in alignment.char_token_map:
+        for t in owners:
+            if t < n_tokens:
+                mask[t] = True
+    return mask
 
 
 def zscore(x: np.ndarray) -> np.ndarray:

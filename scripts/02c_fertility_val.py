@@ -5,7 +5,7 @@ Usage: python scripts/02c_fertility_val.py --signals-run results/t4_signals_val 
 Fertility is MEASURED from the shipped tokens of the same rows scored at T4
 (alignment-flagged rows excluded, counted):
   - tok_per_char : n_tokens / n_chars
-  - tok_per_word : n_tokens / n_words  (jieba for ZH, unicode \\w+ elsewhere)
+  - tok_per_word : n_tokens / n_words  (same segmentation as src/signals/confounds.py)
 Per language: mean over responses (denominator = responses of that language).
 
 H4 test (03-PROTOCOL.md §4, charter §3): Spearman rho across the validation
@@ -23,7 +23,6 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
-import re
 import sys
 import time
 from pathlib import Path
@@ -36,9 +35,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.common import RunContext
 from src.data.load import download, load_df
+from src.signals.confounds import _word_spans
 from src.signals.logprob import CHAR_SIGNALS
-
-_WORD_RE = re.compile(r"\w+", re.UNICODE)
 
 
 def _load_build_records():
@@ -52,11 +50,9 @@ def _load_build_records():
 
 
 def n_words(text: str, lang: str) -> int:
-    if lang == "ZH":
-        import jieba
-
-        return max(1, sum(1 for w, _, _ in jieba.tokenize(text) if _WORD_RE.search(w)))
-    return max(1, len(_WORD_RE.findall(text)))
+    """Same word segmentation as the confound baselines (jieba for ZH,
+    unicode-category scan elsewhere — combining marks are word characters)."""
+    return max(1, len(_word_spans(text, lang)))
 
 
 def spearman_with_ci(x: np.ndarray, y: np.ndarray, n_boot: int, n_perm: int, seed: int):

@@ -15,9 +15,11 @@ Response level: aggregates z-normalized within (lang, model_id), AUROC vs
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -37,12 +39,13 @@ from src.eval.metrics import (
 )
 from src.eval.residualize import residualize
 from src.eval.stats import bootstrap_ci, bootstrap_ci_pooled, bootstrap_diff_pooled
-from src.signals.base import ScoredRecord, drop_trailing_extra
+from src.signals.base import ScoredRecord, drop_trailing_extra, gen_mask_from_alignment
 from src.signals.confounds import (
     CONFOUND_SIGNALS,
     WORDFREQ_LANGS,
     is_content_word,
     position,
+    random_scores,
     token_length_chars,
     unigram_freq,
 )
@@ -68,6 +71,10 @@ def build_records(df: pd.DataFrame, ctx: RunContext) -> list[ScoredRecord]:
         if not a.ok:
             n_flag_align += 1
             continue
+        gen_mask = gen_mask_from_alignment(a, len(toks))
+        if gen_mask.sum() == 0:
+            n_flag_align += 1
+            continue
         text = r["model_output_text"]
         hard = [tuple(int(x) for x in span) for span in r["hard_labels"]]
         soft = [
@@ -82,6 +89,7 @@ def build_records(df: pd.DataFrame, ctx: RunContext) -> list[ScoredRecord]:
                 text=text,
                 token_scores=scores,
                 alignment=a,
+                gen_mask=gen_mask,
                 hard_char_labels=char_labels_from_spans(hard, len(text)),
                 soft_char_probs=soft_vector(soft, len(text)),
             )
@@ -108,13 +116,17 @@ def main() -> int:
     # ---------------- char scores for every signal ----------------
     all_signals: dict[str, dict[str, np.ndarray]] = {}  # name -> id -> chars
     skipped_conf: dict[str, int] = {}
-    for name, fn in {**CHAR_SIGNALS, **CONFOUND_SIGNALS}.items():
+    signal_fns: dict[str, Any] = {**CHAR_SIGNALS, **CONFOUND_SIGNALS}
+    signal_fns["random"] = functools.partial(random_scores, seed=args.seed)
+    for name, fn in signal_fns.items():
         per = {}
         for rec in recs:
             try:
                 per[rec.id] = np.asarray(fn(rec), dtype=float)
             except ValueError:
-                skipped_conf[name] = skipped_conf.get(name, 0) + 1
+                if name in TIER2:
+                    raise  # a Tier-2 failure is a bug, never a silent skip
+                skipped_conf[name] = skipped_conf.get(name, 0) + 1  # e.g. unigram_freq for EU
         all_signals[name] = per
         ctx.log(f"char signal {name}: scored {len(per)}/{len(recs)}")
 
@@ -125,6 +137,11 @@ def main() -> int:
         for name, per in all_signals.items():
             sub = [r for r in lrecs if r.id in per]
             if len(sub) < 10:
+                continue
+            if name == "tok_neg_raw" and len({r.model_id for r in sub}) > 1:
+                # raw scores have model-specific scale: pooling them across
+                # models measures scale, not hallucination (charter §8).
+                # tok_neg_raw is reported per (lang, model) in val_strata.csv.
                 continue
             groups = [(r.hard_char_labels, per[r.id]) for r in sub]
             roc = bootstrap_ci_pooled(groups, auroc, args.n_boot, args.seed)
@@ -143,6 +160,7 @@ def main() -> int:
                 "auroc": roc["point"],
                 "auroc_lo": roc["lo"],
                 "auroc_hi": roc["hi"],
+                "auroc_n_degenerate_resamples": roc["n_degenerate_resamples"],
                 "auprc": ap_point,
                 "char_prevalence": prev,
                 "rho_mean": rho_ci["point"],
@@ -181,6 +199,8 @@ def main() -> int:
                 )
             )
         for name in TIER2:
+            if name == "tok_neg_raw":
+                continue  # model-specific scale: pooled residual AUROC is an artefact
             per = all_signals[name]
             sig = [per[r.id] for r in lrecs]
             resid = residualize(sig, feats)
@@ -223,7 +243,14 @@ def main() -> int:
     for name in resp_names:
         resp_frame[name + "_z"] = resp_frame.groupby(["lang", "model_id"])[
             name
-        ].transform(lambda x: (x - x.mean()) / x.std() if x.std() > 0 else x * 0)
+        ].transform(
+            lambda x: (x - x.mean()) / x.std() if len(x) > 1 and x.std() > 0 else x * np.nan
+        )
+    n_nan_z = int(resp_frame[[n + "_z" for n in resp_names]].isna().any(axis=1).sum())
+    ctx.log(
+        f"response-level: {n_nan_z} responses in singleton/zero-variance (lang, model) "
+        "groups -> NaN z, excluded from pooled ALL (counted, not zero-filled)"
+    )
 
     resp_rows = []
     for scope, g in [("ALL", resp_frame)] + [
@@ -255,18 +282,25 @@ def main() -> int:
 
     # ---------------- stratification: model_id and length terciles ----------------
     strat_rows = []
+    for sig_name in ("tok_neg_z", "tok_neg_raw"):
+        per = all_signals[sig_name]
+        for stratum, key_fn in (
+            ("model", lambda r: r.model_id),
+            ("lang_model", lambda r: f"{r.lang}/{r.model_id}"),
+        ):
+            for key in sorted({key_fn(r) for r in recs}):
+                sub = [r for r in recs if key_fn(r) == key and r.id in per]
+                if len(sub) < 10:
+                    continue
+                groups = [(r.hard_char_labels, per[r.id]) for r in sub]
+                try:
+                    roc = bootstrap_ci_pooled(groups, auroc, 200, args.seed)
+                except ValueError:
+                    continue
+                strat_rows.append({"stratum": stratum, "signal": sig_name, "value": key,
+                                   "n": len(sub), "auroc": roc["point"],
+                                   "lo": roc["lo"], "hi": roc["hi"]})
     per = all_signals["tok_neg_z"]
-    for mid, _g in pd.DataFrame({"model_id": [r.model_id for r in recs]}).groupby("model_id"):
-        sub = [r for r in recs if r.model_id == mid and r.id in per]
-        if len(sub) < 10:
-            continue
-        groups = [(r.hard_char_labels, per[r.id]) for r in sub]
-        try:
-            roc = bootstrap_ci_pooled(groups, auroc, 200, args.seed)
-        except ValueError:
-            continue
-        strat_rows.append({"stratum": "model", "value": mid, "n": len(sub),
-                           "auroc": roc["point"], "lo": roc["lo"], "hi": roc["hi"]})
     lens = np.array([len(r.text) for r in recs])
     terciles = np.quantile(lens, [1 / 3, 2 / 3])
     for label, mask in [
@@ -277,17 +311,27 @@ def main() -> int:
         sub = [r for r, m in zip(recs, mask, strict=True) if m and r.id in per]
         groups = [(r.hard_char_labels, per[r.id]) for r in sub]
         roc = bootstrap_ci_pooled(groups, auroc, 200, args.seed)
-        strat_rows.append({"stratum": "length", "value": label, "n": len(sub),
-                           "auroc": roc["point"], "lo": roc["lo"], "hi": roc["hi"]})
+        strat_rows.append({"stratum": "length", "signal": "tok_neg_z", "value": label,
+                           "n": len(sub), "auroc": roc["point"], "lo": roc["lo"],
+                           "hi": roc["hi"]})
 
     # ---------------- H5 preliminary (validation) ----------------
     char_df = pd.DataFrame(char_rows)
+    # macro = equal-weight mean over the languages present for EVERY pooled
+    # signal — one stated denominator (tok_neg_raw is never pooled: excluded)
+    pooled = char_df[char_df.signal != "tok_neg_raw"]
+    lang_sets = pooled.groupby("signal")["lang"].apply(set)
+    common_langs = set.intersection(*lang_sets.tolist())
     macro = (
-        char_df.groupby("signal")["auroc"].mean().sort_values(ascending=False)
+        pooled[pooled.lang.isin(common_langs)]
+        .groupby("signal")["auroc"].mean().sort_values(ascending=False)
     )
+    ctx.log(f"macro denominator: {len(common_langs)} languages {sorted(common_langs)}")
     best_t2 = next(s for s in macro.index if s in TIER2)
     h5 = {
         "note": "VALIDATION ONLY — preliminary answer to H5",
+        "macro_n_langs": len(common_langs),
+        "macro_langs": sorted(common_langs),
         "macro_auroc_mean_over_langs": {k: round(float(v), 4) for k, v in macro.items()},
         "best_tier2_signal": best_t2,
         "delta_per_lang_best_vs_unigram": {

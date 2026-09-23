@@ -51,6 +51,8 @@ def spearman_soft(
 
 def spearman_vs_ref_vector(ref_vec: np.ndarray, pred_vec: np.ndarray) -> float:
     """Official constant-handling on already-built per-char vectors."""
+    if not (np.all(np.isfinite(ref_vec)) and np.all(np.isfinite(pred_vec))):
+        raise ValueError("spearman: non-finite value in a per-char vector")
     n_ref = len({round(float(x), 8) for x in ref_vec})
     n_pred = len({round(float(x), 8) for x in pred_vec})
     if n_ref == 1 or n_pred == 1:
@@ -103,37 +105,43 @@ def auprc(y_true: np.ndarray, scores: np.ndarray) -> tuple[float, float]:
     return float(average_precision_score(y_true, scores)), float(y_true.mean())
 
 
-def risk_coverage(y_true: np.ndarray, scores: np.ndarray) -> dict[str, float]:
-    """Selective-prediction metrics. `scores` = predicted hallucination score;
-    confidence = -|score - median|? No: confidence is distance from the
-    decision boundary is threshold-dependent, so we use the standard AURC
-    formulation: rank by |score| certainty proxy = max(score, 1-score) after
-    min-max scaling. To stay assumption-free we instead rank by extremity of
-    the raw score: most-confident = furthest from the score median.
+def risk_coverage(
+    y_true: np.ndarray, scores: np.ndarray, threshold: float | None = None
+) -> dict[str, float]:
+    """Selective-prediction metrics (AURC-style).
 
-    Returns AURC and risk at 80% coverage, where risk = error rate of the
-    binarized prediction (threshold = median score) on the covered subset.
+    Binarize at `threshold` — a value chosen on VALIDATION. The default (score
+    median) forces 50% predicted-positive and is only sensible near 50%
+    prevalence; pass a validated threshold when reporting. Confidence =
+    |score - threshold|. Risk at coverage c = error rate of the binarized
+    prediction on the c most-confident characters; AURC = mean risk over all
+    coverage levels. Ties in confidence are handled order-invariantly (error
+    rate averaged within each tie group), since every character of a token
+    shares one score.
     """
     y_true = np.asarray(y_true).astype(int)
     s = np.asarray(scores, dtype=float)
-    thr = float(np.median(s))
+    if not np.all(np.isfinite(s)):
+        raise ValueError("risk_coverage requires finite scores")
+    thr = float(np.median(s)) if threshold is None else float(threshold)
     pred = (s > thr).astype(int)
     conf = np.abs(s - thr)
-    order = np.argsort(-conf)  # most confident first
+    order = np.argsort(-conf, kind="stable")  # most confident first
     err = (pred[order] != y_true[order]).astype(float)
+    _, first, counts = np.unique(-conf[order], return_index=True, return_counts=True)
+    err = np.repeat(np.add.reduceat(err, first) / counts, counts)  # tie-group mean
     cum_risk = np.cumsum(err) / np.arange(1, len(err) + 1)
-    coverages = np.arange(1, len(err) + 1) / len(err)
-    aurc = float(np.trapezoid(cum_risk, coverages))
+    aurc = float(cum_risk.mean())
     k80 = max(1, int(np.ceil(0.8 * len(err))))
-    return {"aurc": aurc, "risk_at_80cov": float(cum_risk[k80 - 1])}
+    return {"aurc": aurc, "risk_at_80cov": float(cum_risk[k80 - 1]), "threshold": thr}
 
 
 def ece(y_true: np.ndarray, probs: np.ndarray, n_bins: int = 10) -> float:
     """Expected calibration error, equal-width bins. `probs` must be in [0,1]."""
     probs = np.asarray(probs, dtype=float)
     y_true = np.asarray(y_true).astype(float)
-    if probs.min() < 0 or probs.max() > 1:
-        raise ValueError("ECE requires probabilities in [0,1]")
+    if not np.all(np.isfinite(probs)) or probs.min() < 0 or probs.max() > 1:
+        raise ValueError("ECE requires finite probabilities in [0,1]")
     edges = np.linspace(0, 1, n_bins + 1)
     total = 0.0
     for i in range(n_bins):
@@ -154,23 +162,20 @@ def span_prf(
     iou_threshold: float,
 ) -> dict[str, float]:
     """Partial-overlap span P/R/F1: a predicted span matches a reference span
-    if their pairwise IoU >= threshold; greedy one-to-one matching by IoU."""
-    pairs = []
-    for i, r in enumerate(ref_spans):
-        for j, p in enumerate(pred_spans):
-            ov = iou_chars([(r[0], r[1])], [(p[0], p[1])])
-            if ov >= iou_threshold:
-                pairs.append((ov, i, j))
-    pairs.sort(reverse=True)
-    used_r: set[int] = set()
-    used_p: set[int] = set()
+    if their pairwise IoU >= threshold; MAXIMUM one-to-one matching (Hungarian
+    assignment on the eligibility matrix — greedy-by-IoU under-counts)."""
+    from scipy.optimize import linear_sum_assignment
+
     tp = 0
-    for _, i, j in pairs:
-        if i in used_r or j in used_p:
-            continue
-        used_r.add(i)
-        used_p.add(j)
-        tp += 1
+    if ref_spans and pred_spans:
+        elig = np.array(
+            [
+                [float(iou_chars([(r[0], r[1])], [(p[0], p[1])]) >= iou_threshold) for p in pred_spans]
+                for r in ref_spans
+            ]
+        )
+        ri, pj = linear_sum_assignment(-elig)
+        tp = int(elig[ri, pj].sum())
     prec = tp / len(pred_spans) if pred_spans else (1.0 if not ref_spans else 0.0)
     rec = tp / len(ref_spans) if ref_spans else (1.0 if not pred_spans else 0.0)
     f1 = 2 * prec * rec / (prec + rec) if (prec + rec) else 0.0

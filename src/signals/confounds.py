@@ -12,8 +12,8 @@ and is reported as "confound unavailable" there, never silently defaulted.
 
 from __future__ import annotations
 
-import re
 import unicodedata
+import zlib
 
 import numpy as np
 
@@ -23,12 +23,18 @@ WORDFREQ_LANGS = {
     "AR", "CA", "CS", "DE", "EN", "ES", "FA", "FI", "FR", "HI", "IT", "SV", "ZH",
 }
 
-_WORD_RE = re.compile(r"\w+", re.UNICODE)
+def _is_word_char(ch: str) -> bool:
+    """Word characters: letters, numbers, COMBINING MARKS (category M: Devanagari
+    vowel signs and virama, Arabic harakat), underscore, and ZWNJ (U+200C,
+    word-internal in Persian). Python's ``\\w`` excludes category M and split
+    every Hindi word into consonant fragments (review finding 2026-09-23;
+    corrected before any number was published)."""
+    return ch == "_" or ch == "\u200c" or unicodedata.category(ch)[0] in ("L", "M", "N")
 
 
 def _word_spans(text: str, lang: str) -> list[tuple[int, int, str]]:
     """(start, end, word) spans. ZH uses jieba (no whitespace word boundaries);
-    everything else uses unicode word regex."""
+    everything else uses a unicode-category scan (see _is_word_char)."""
     if lang == "ZH":
         import jieba
 
@@ -37,7 +43,18 @@ def _word_spans(text: str, lang: str) -> list[tuple[int, int, str]]:
             if any(unicodedata.category(c)[0] in ("L", "N") for c in word):
                 out.append((s, e, word))
         return out
-    return [(m.start(), m.end(), m.group()) for m in _WORD_RE.finditer(text)]
+    spans: list[tuple[int, int, str]] = []
+    start: int | None = None
+    for i, ch in enumerate(text):
+        if _is_word_char(ch):
+            if start is None:
+                start = i
+        elif start is not None:
+            spans.append((start, i, text[start:i]))
+            start = None
+    if start is not None:
+        spans.append((start, len(text), text[start:]))
+    return spans
 
 
 def _fill(scores: np.ndarray) -> np.ndarray:
@@ -92,7 +109,9 @@ def length_only(rec: ScoredRecord) -> np.ndarray:
 
 
 def random_scores(rec: ScoredRecord, seed: int = 0) -> np.ndarray:
-    rng = np.random.default_rng(abs(hash((rec.id, seed))) % (2**32))
+    """Seeded from (seed, crc32(id)). Python's str hash() is salted per process
+    and made this baseline irreproducible across runs (fixed 2026-09-23)."""
+    rng = np.random.default_rng([seed, zlib.crc32(rec.id.encode("utf-8"))])
     return rng.uniform(size=len(rec.text))
 
 

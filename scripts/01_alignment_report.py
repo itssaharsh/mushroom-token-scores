@@ -36,16 +36,18 @@ def main() -> int:
         ctx.add_input(download(split, config="all"))
         df = load_df(split, config="all")
         n_skipped = 0
-        for _, r in df.iterrows():
+        for i, (_, r) in enumerate(df.iterrows()):
             toks = r["model_output_tokens"]
             if is_missing(toks) or is_empty(toks):
                 n_skipped += 1
                 continue
             a = align_record(list(toks), r["model_output_text"])
+            rid = r.get("id")
             rows.append(
                 {
                     "split": split,
-                    "id": str(r.get("id", "")),
+                    # train_unlabeled has no ids (NaN): use a positional key
+                    "id": str(rid) if isinstance(rid, str) else f"{split}-row{i}",
                     "lang": str(r["lang"]).upper(),
                     "model_id": str(r["model_id"]),
                     "ok": a.ok,

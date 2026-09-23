@@ -139,6 +139,8 @@ def _fast_delong(y_true: np.ndarray, preds: np.ndarray) -> tuple[np.ndarray, np.
     pos = preds[:, y_true == 1]
     neg = preds[:, y_true == 0]
     m, n = pos.shape[1], neg.shape[1]
+    if m < 2 or n < 2:
+        raise ValueError("DeLong needs >= 2 examples per class")
     k = preds.shape[0]
     tx = np.empty((k, m))
     ty = np.empty((k, n))
@@ -169,7 +171,7 @@ def delong_test(
     if var <= 0:
         return {"auc_a": float(aucs[0]), "auc_b": float(aucs[1]), "z": 0.0, "p": 1.0}
     z = (aucs[0] - aucs[1]) / np.sqrt(var)
-    p = 2 * (1 - norm.cdf(abs(z)))
+    p = 2 * norm.sf(abs(z))  # survival function: no underflow to exactly 0
     return {"auc_a": float(aucs[0]), "auc_b": float(aucs[1]), "z": float(z), "p": float(p)}
 
 

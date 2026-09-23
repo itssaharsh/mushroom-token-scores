@@ -59,8 +59,39 @@ def oracle_router(
 ) -> np.ndarray:
     """Ceiling: escalate exactly the responses where the judge helps most.
     `per_response_gain` = judge_quality_i - signal_quality_i (any per-response
-    quality, e.g. IoU or |rho|)."""
-    return select_escalation(np.asarray(per_response_gain, dtype=float), budget)
+    quality, e.g. IoU or |rho|). Only responses the judge actually improves
+    (gain > 0) are escalated, so the realized rate may be below the budget
+    (reported); filling the budget with negative-gain responses made the
+    "ceiling" fall below the floor (review finding 2026-09-23)."""
+    g = np.asarray(per_response_gain, dtype=float)
+    return select_escalation(g, budget) & (g > 0)
+
+
+def rank_normalize(arrs: Sequence[np.ndarray], sorted_ref: np.ndarray) -> list[np.ndarray]:
+    """Map scores to percentile ranks in (0, 1] against a FROZEN sorted
+    reference (fitted on validation, stored with the run). Judge scores live
+    on {0, .4, .7, 1} and signal z-scores on roughly [-7, 8]; pooling them on
+    one axis without a common scale measures the scale choice, not routing."""
+    ref = np.asarray(sorted_ref, dtype=float)
+    if len(ref) == 0:
+        raise ValueError("empty rank reference")
+    return [np.searchsorted(ref, np.asarray(a, dtype=float), side="right") / len(ref) for a in arrs]
+
+
+def mean_response_auroc(
+    gold: Sequence[np.ndarray], scores: Sequence[np.ndarray]
+) -> dict[str, float]:
+    """Scale-free cascade quality: mean of per-response AUROC over responses
+    whose gold has both classes (count reported)."""
+    from src.eval.metrics import auroc
+
+    vals = []
+    for g, s in zip(gold, scores, strict=True):
+        g = np.asarray(g)
+        if len(np.unique(g)) < 2:
+            continue
+        vals.append(auroc(g, s))
+    return {"mean": float(np.mean(vals)) if vals else float("nan"), "n": len(vals)}
 
 
 def cascade_char_scores(

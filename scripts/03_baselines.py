@@ -20,7 +20,14 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from src.baselines.judge import DEFAULT_MODEL, PRICES, PRICES_DATE, fetch_reference, judge_record
+from src.baselines.judge import (
+    DEFAULT_MODEL,
+    MAX_REFERENCE_CHARS,
+    PRICES,
+    PRICES_DATE,
+    fetch_reference,
+    judge_record,
+)
 from src.common import RunContext
 from src.data.load import download, load_df
 from src.eval.metrics import auprc, auroc, char_labels_from_spans, iou_chars
@@ -44,7 +51,7 @@ def main() -> int:
 
     import anthropic
 
-    client = anthropic.Anthropic()  # env key or `ant auth login` profile
+    client = anthropic.Anthropic(max_retries=5)  # env key or `ant auth login` profile
 
     ctx = RunContext(args.run_name, vars(args), seed=args.seed)
     ctx.add_input(download("validation", config="all"))
@@ -58,9 +65,11 @@ def main() -> int:
     )
 
     rows = []
-    cost = {"model": args.model, "prices_usd_per_mtok": PRICES[args.model],
-            "price_date": PRICES_DATE, "calls": 0, "cached_calls": 0,
-            "prompt_tokens": 0, "completion_tokens": 0, "usd": 0.0, "wall_s": 0.0}
+    cost: dict = {"model": args.model, "prices_usd_per_mtok": PRICES[args.model],
+                  "price_date": PRICES_DATE, "calls": 0, "cached_calls": 0,
+                  "prompt_tokens": 0, "completion_tokens": 0, "usd": 0.0, "wall_s": 0.0,
+                  "max_reference_chars": MAX_REFERENCE_CHARS, "n_references_truncated": 0,
+                  "stop_reasons": {}, "n_parse_failures": 0}
     n_no_ref = 0
     for _, r in df.iterrows():
         text = r["model_output_text"]
@@ -71,7 +80,12 @@ def main() -> int:
             ctx.log(f"wiki fetch failed for {r['id']}: {e}")
             ref = None
         if ref is None:
+            # 03-PROTOCOL.md §1: comparators run on IDENTICAL data. The NLI
+            # baseline cannot score a row without a reference, so neither
+            # does the judge (and judging from parametric memory would not be
+            # the reference-grounded task). Excluded and counted.
             n_no_ref += 1
+            continue
         gold = char_labels_from_spans(
             [tuple(int(x) for x in s) for s in r["hard_labels"]], len(text)
         )
@@ -82,8 +96,11 @@ def main() -> int:
                 answer=text, lang=str(r["lang"]).upper(), wiki_url=wiki, reference=ref,
             )
             score = np.zeros(len(text))
-            for (s, e), conf in zip(res.spans, res.confidences, strict=False):
+            for (s, e), conf in zip(res.spans, res.confidences, strict=True):
                 score[s:e] = np.maximum(score[s:e], CONF_WEIGHT.get(conf, 1.0))
+            cost["n_references_truncated"] += int(res.reference_truncated)
+            cost["stop_reasons"][str(res.stop_reason)] = cost["stop_reasons"].get(str(res.stop_reason), 0) + 1
+            cost["n_parse_failures"] += int(bool(res.raw.get("parse_error")))
             rows.append(
                 {
                     "id": str(r["id"]), "lang": str(r["lang"]).upper(),
@@ -96,6 +113,9 @@ def main() -> int:
                     "gold": gold.tolist(),
                     "n_quotes": res.n_quotes,
                     "n_locate_failures": res.n_locate_failures,
+                    "stop_reason": res.stop_reason,
+                    "parse_error": res.raw.get("parse_error"),
+                    "reference_truncated": res.reference_truncated,
                     "usd": res.usd, "latency_s": res.latency_s, "cached": res.cached,
                 }
             )
