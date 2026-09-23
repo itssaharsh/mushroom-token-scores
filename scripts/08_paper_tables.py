@@ -305,13 +305,16 @@ def main() -> int:
         frows.append(f"{lang} & {fert.loc[lang, 'tok_per_char']:.3f} & {fert.loc[lang, 'tok_per_word']:.2f} & {s.loc[best, 'auroc']:.3f} & {s.loc['tok_neg_z', 'auroc']:.3f} \\\\")
     crow = []
     for sig, name in [(best, PRETTY[best]), ("tok_neg_z", PRETTY["tok_neg_z"])]:
-        for f in ("tok_per_char", "tok_per_word"):
+        for f, flabel in (("tok_per_char", "tokens per char"), ("tok_per_word", "tokens per word")):
             c = corr[(corr.signal == sig) & (corr.fertility == f)].iloc[0]
-            crow.append(f"{name} vs {f.replace('_', '/').replace('tok/per/', 'tokens per ')} & $\\rho={c.rho:+.2f}$ [{c.lo:+.2f}, {c.hi:+.2f}], $p_{{\\mathrm{{perm}}}}={c.p_perm_two_sided:.2f}$ \\\\")
+            crow.append(
+                f"\\multicolumn{{5}}{{l}}{{{name} vs {flabel}: $\\rho={c.rho:+.2f}$ "
+                f"[{c.lo:+.2f}, {c.hi:+.2f}], $p_{{\\mathrm{{perm}}}}={c.p_perm_two_sided:.2f}$}} \\\\"
+            )
     (out / "tab_fertility.tex").write_text(
         "\\begin{tabular}{lrrrr}\n\\toprule\nLang & tok/char & tok/word & " + PRETTY[best] + " & " + PRETTY["tok_neg_z"] + " \\\\\n\\midrule\n"
-        + "\n".join(frows) + "\n\\midrule\n\\multicolumn{5}{l}{Spearman across the 10 languages (2,000-resample bootstrap CI; 20,000-permutation two-sided $p$):} \\\\\n"
-        + "\n".join("\\multicolumn{5}{l}{" + r.rstrip(" \\\\") + "} \\\\" for r in crow) + "\n\\bottomrule\n\\end{tabular}\n",
+        + "\n".join(frows) + "\n\\midrule\n\\multicolumn{5}{l}{Spearman across the languages (bootstrap CI; permutation $p$):} \\\\\n"
+        + "\n".join(crow) + "\n\\bottomrule\n\\end{tabular}\n",
         encoding="utf-8",
     )
     cb = corr[(corr.signal == best) & (corr.fertility == "tok_per_char")].iloc[0]

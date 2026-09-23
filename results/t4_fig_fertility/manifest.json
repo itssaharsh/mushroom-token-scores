@@ -1,0 +1,36 @@
+{
+  "run_id": "t4_fig_fertility",
+  "git_sha": "4eb8e27cb5f4720e1cc1f302243e6c479794aea0",
+  "git_dirty": true,
+  "seed": 0,
+  "args": {
+    "signals_run": "results/t4_signals_val_r2",
+    "fertility_run": "results/t4_fertility_val_r2",
+    "seed": 0,
+    "run_name": "t4_fig_fertility"
+  },
+  "argv": [
+    "scripts/07_fig_fertility.py",
+    "--signals-run",
+    "results/t4_signals_val_r2",
+    "--fertility-run",
+    "results/t4_fertility_val_r2",
+    "--seed",
+    "0"
+  ],
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "packages": {
+    "numpy": "2.5.2",
+    "scipy": "1.18.0",
+    "pandas": "3.0.5",
+    "pyarrow": "25.0.1"
+  },
+  "input_hashes": {
+    "results/t4_signals_val_r2/val_char_table.csv": "dc7e911b30df1ba21f294db74ec3a048133f589b2060f9094193e792ccb05283",
+    "results/t4_signals_val_r2/metrics.json": "4e02fdf90d88a6dbad1264389c13d0b36ff6a521f09e551f3e47a113c3b21ec9",
+    "results/t4_fertility_val_r2/fertility_by_lang.csv": "b7898c38d8e7acf5256a0aa79d18c9f8b55cd023dcfb1e77945b5fc65524a6c2",
+    "results/t4_fertility_val_r2/h4_correlations.csv": "4e3939de9a191a607404289ebdb9cad893d0b09b1b7f4a8ba28dce7dcc24a59b"
+  },
+  "started_utc": "2026-09-23T17:43:59.835002+00:00",
+  "finished_utc": "2026-09-23T17:44:01.434742+00:00"
+}

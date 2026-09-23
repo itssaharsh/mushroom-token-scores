@@ -1,0 +1,10 @@
+\begin{tabular}{lllll}
+\toprule
+Method & Extra model calls / response & Wall-clock / response & USD / response & Status \\
+\midrule
+Token-score signals (all six) & 0 & 18.1 ms & 0 & measured, CPU \\
+Position / length priors & 0 & $<$1 ms & 0 & arithmetic on the text \\
+NLI cross-encoder & 1+ local forward passes & \textbf{[PENDING]} & 0 & not yet run on full validation \\
+LLM judge (2 prompt variants) & 1 API call & not run & not run & no API credential in the run environment \\
+\bottomrule
+\end{tabular}

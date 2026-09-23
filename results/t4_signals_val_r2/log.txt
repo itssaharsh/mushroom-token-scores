@@ -1,0 +1,37 @@
+[2026-09-23T17:04:34.862485+00:00] records: 497 usable; flagged: 2 alignment, 0 token/score-length or missing (excluded, counted)
+[2026-09-23T17:04:36.344441+00:00] char signal tok_neg_raw: scored 497/497
+[2026-09-23T17:04:38.000555+00:00] char signal tok_neg_z: scored 497/497
+[2026-09-23T17:04:39.662984+00:00] char signal tok_rank: scored 497/497
+[2026-09-23T17:04:41.216923+00:00] char signal tok_winmax3: scored 497/497
+[2026-09-23T17:04:42.781126+00:00] char signal tok_winmax5: scored 497/497
+[2026-09-23T17:04:44.378081+00:00] char signal tok_winmax10: scored 497/497
+[2026-09-23T17:04:50.863908+00:00] char signal unigram_freq: scored 497/497
+[2026-09-23T17:04:51.465454+00:00] char signal is_content_word: scored 497/497
+[2026-09-23T17:04:51.468883+00:00] char signal position_only: scored 497/497
+[2026-09-23T17:04:51.470681+00:00] char signal length_only: scored 497/497
+[2026-09-23T17:04:51.489997+00:00] char signal random: scored 497/497
+[2026-09-23T17:06:24.328005+00:00] char metrics done for AR
+[2026-09-23T17:08:12.214075+00:00] char metrics done for DE
+[2026-09-23T17:10:29.360816+00:00] char metrics done for EN
+[2026-09-23T17:13:34.685241+00:00] char metrics done for ES
+[2026-09-23T17:15:39.185368+00:00] char metrics done for FI
+[2026-09-23T17:18:27.151204+00:00] char metrics done for FR
+[2026-09-23T17:20:11.540835+00:00] char metrics done for HI
+[2026-09-23T17:22:04.582935+00:00] char metrics done for IT
+[2026-09-23T17:23:47.110529+00:00] char metrics done for SV
+[2026-09-23T17:26:42.658227+00:00] char metrics done for ZH
+[2026-09-23T17:27:08.288975+00:00] residualization done for AR
+[2026-09-23T17:27:38.347530+00:00] residualization done for DE
+[2026-09-23T17:28:15.028062+00:00] residualization done for EN
+[2026-09-23T17:29:08.329016+00:00] residualization done for ES
+[2026-09-23T17:29:43.497465+00:00] residualization done for FI
+[2026-09-23T17:30:33.261999+00:00] residualization done for FR
+[2026-09-23T17:31:01.148817+00:00] residualization done for HI
+[2026-09-23T17:31:32.859786+00:00] residualization done for IT
+[2026-09-23T17:32:02.134829+00:00] residualization done for SV
+[2026-09-23T17:32:52.713187+00:00] residualization done for ZH
+[2026-09-23T17:32:53.248673+00:00] response-level: 0 responses in singleton/zero-variance (lang, model) groups -> NaN z, excluded from pooled ALL (counted, not zero-filled)
+[2026-09-23T17:35:28.975233+00:00] response-level metrics done
+[2026-09-23T17:36:57.799907+00:00] macro denominator: 10 languages ['AR', 'DE', 'EN', 'ES', 'FI', 'FR', 'HI', 'IT', 'SV', 'ZH']
+[2026-09-23T17:36:57.800450+00:00] H5 preliminary: best Tier-2 = tok_winmax3
+[2026-09-23T17:36:58.281645+00:00] wrote tables + predictions

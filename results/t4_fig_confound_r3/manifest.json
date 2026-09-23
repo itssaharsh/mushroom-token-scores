@@ -1,0 +1,31 @@
+{
+  "run_id": "t4_fig_confound_r3",
+  "git_sha": "4eb8e27cb5f4720e1cc1f302243e6c479794aea0",
+  "git_dirty": true,
+  "seed": 0,
+  "args": {
+    "signals_run": "results/t4_signals_val_r2",
+    "seed": 0,
+    "run_name": "t4_fig_confound"
+  },
+  "argv": [
+    "scripts/06_report.py",
+    "--signals-run",
+    "results/t4_signals_val_r2",
+    "--seed",
+    "0"
+  ],
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "packages": {
+    "numpy": "2.5.2",
+    "scipy": "1.18.0",
+    "pandas": "3.0.5",
+    "pyarrow": "25.0.1"
+  },
+  "input_hashes": {
+    "results/t4_signals_val_r2/val_char_table.csv": "dc7e911b30df1ba21f294db74ec3a048133f589b2060f9094193e792ccb05283",
+    "results/t4_signals_val_r2/val_resid_table.csv": "ab20c3db0fe5fc06a980c06857ac3668363f4eae83242d7d85e5954abeb28541"
+  },
+  "started_utc": "2026-09-23T17:43:56.502347+00:00",
+  "finished_utc": "2026-09-23T17:43:58.136188+00:00"
+}
