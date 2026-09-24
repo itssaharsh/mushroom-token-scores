@@ -1,0 +1,33 @@
+{
+  "run_id": "t5_nli_val_r3",
+  "git_sha": "8e639aab64dccf37927dd9365f34861f8de29ea1",
+  "git_dirty": true,
+  "seed": 0,
+  "args": {
+    "base_run": "results/t5_nli_val_r2",
+    "seed": 0,
+    "n_boot": 1000,
+    "run_name": "t5_nli_val"
+  },
+  "argv": [
+    "scripts/03c_nli_fill.py",
+    "--base-run",
+    "results/t5_nli_val_r2",
+    "--seed",
+    "0"
+  ],
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "packages": {
+    "numpy": "2.5.2",
+    "scipy": "1.18.0",
+    "pandas": "3.0.5",
+    "pyarrow": "25.0.1"
+  },
+  "input_hashes": {
+    "results/t5_nli_val_r2/predictions.npz": "01bd06c34e9576bdb9f85181e220440fcbcb8c081233a06a609e1df1d801d4d1",
+    "results/t5_nli_val_r2/cost.json": "c590f64d1fda499b783a6542827acd0a28f0568f6e7b941d64ac5d2094a49bff",
+    "/home/saharsh/contri/research/data/mu-shroom/all/validation-00000-of-00001.parquet": "049650111c8948ddeac579d00396f117d9b441463b4b964544d5e57e9619572a"
+  },
+  "started_utc": "2026-09-24T06:31:29.221043+00:00",
+  "finished_utc": "2026-09-24T06:50:40.920452+00:00"
+}

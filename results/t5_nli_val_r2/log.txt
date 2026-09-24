@@ -1,0 +1,37 @@
+[2026-09-23T17:44:07.088337+00:00] loading NLI model MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7 (CPU, 8 threads) ...
+[2026-09-23T17:49:38.327080+00:00] 25/499 rows, 93 NLI pairs, nli 317s + fetch 0s
+[2026-09-23T17:56:53.605250+00:00] 50/499 rows, 217 NLI pairs, nli 752s + fetch 0s
+[2026-09-23T18:06:53.023529+00:00] 75/499 rows, 473 NLI pairs, nli 1351s + fetch 0s
+[2026-09-23T18:14:57.972991+00:00] 100/499 rows, 671 NLI pairs, nli 1836s + fetch 0s
+[2026-09-23T18:27:29.930126+00:00] 125/499 rows, 952 NLI pairs, nli 2588s + fetch 0s
+[2026-09-23T18:33:22.205282+00:00] 150/499 rows, 1098 NLI pairs, nli 2940s + fetch 1s
+[2026-09-23T18:45:31.706663+00:00] 175/499 rows, 1359 NLI pairs, nli 3670s + fetch 1s
+[2026-09-23T19:08:43.830438+00:00] 200/499 rows, 1831 NLI pairs, nli 5062s + fetch 1s
+[2026-09-23T19:18:29.534568+00:00] 225/499 rows, 2045 NLI pairs, nli 5647s + fetch 1s
+[2026-09-23T19:26:43.500644+00:00] 250/499 rows, 2237 NLI pairs, nli 6141s + fetch 1s
+[2026-09-23T19:44:59.338858+00:00] 275/499 rows, 2544 NLI pairs, nli 7237s + fetch 1s
+[2026-09-23T20:07:09.315216+00:00] 300/499 rows, 2904 NLI pairs, nli 8559s + fetch 9s
+[2026-09-23T20:18:59.891640+00:00] 325/499 rows, 3059 NLI pairs, nli 9268s + fetch 11s
+[2026-09-23T20:27:16.904642+00:00] 350/499 rows, 3180 NLI pairs, nli 9764s + fetch 12s
+[2026-09-23T20:35:08.775466+00:00] 375/499 rows, 3324 NLI pairs, nli 10235s + fetch 12s
+[2026-09-23T20:44:28.236931+00:00] 400/499 rows, 3496 NLI pairs, nli 10794s + fetch 12s
+[2026-09-23T20:49:18.001515+00:00] 425/499 rows, 3595 NLI pairs, nli 11084s + fetch 12s
+[2026-09-23T20:56:05.535497+00:00] 450/499 rows, 3725 NLI pairs, nli 11491s + fetch 13s
+[2026-09-24T05:38:08.633155+00:00] 475/499 rows, 4550 NLI pairs, nli 16501s + fetch 31s
+[2026-09-24T06:16:39.335116+00:00] wiki fetch failed for val-zh-44: HTTPSConnectionPool(host='zh.wikipedia.org', port=443): Max retries exceeded with url: /w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=%E5%A0%AA%E8%96%A9%E6%96%AF%E5%85%A7%E6%88%B0 (Caused by NameResolutionError("HTTPSConnection(host='zh.wikipedia.org', port=443): Failed to resolve 'zh.wikipedia.org' ([Errno -3] Temporary failure in name resolution)"))
+[2026-09-24T06:16:49.351761+00:00] wiki fetch failed for val-zh-45: HTTPSConnectionPool(host='zh.wikipedia.org', port=443): Max retries exceeded with url: /w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=%E6%B5%99%E8%8F%9C (Caused by NameResolutionError("HTTPSConnection(host='zh.wikipedia.org', port=443): Failed to resolve 'zh.wikipedia.org' ([Errno -3] Temporary failure in name resolution)"))
+[2026-09-24T06:16:59.369313+00:00] wiki fetch failed for val-zh-46: HTTPSConnectionPool(host='zh.wikipedia.org', port=443): Max retries exceeded with url: /w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=2022%E5%B9%B43%E6%9C%88%E8%87%B34%E6%9C%88%E7%A7%98%E9%AD%AF%E7%A4%BA%E5%A8%81 (Caused by NameResolutionError("HTTPSConnection(host='zh.wikipedia.org', port=443): Failed to resolve 'zh.wikipedia.org' ([Errno -3] Temporary failure in name resolution)"))
+[2026-09-24T06:17:09.387848+00:00] wiki fetch failed for val-zh-47: HTTPSConnectionPool(host='zh.wikipedia.org', port=443): Max retries exceeded with url: /w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=%E7%8E%B3%E7%91%81%E8%9D%B8%E7%89%9B%E5%B1%AC (Caused by NameResolutionError("HTTPSConnection(host='zh.wikipedia.org', port=443): Failed to resolve 'zh.wikipedia.org' ([Errno -3] Temporary failure in name resolution)"))
+[2026-09-24T06:17:19.418689+00:00] wiki fetch failed for val-zh-48: HTTPSConnectionPool(host='zh.wikipedia.org', port=443): Max retries exceeded with url: /w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=%E7%BE%8E%E5%9C%8B%E9%99%B8%E8%BB%8D%E9%86%AB%E7%99%82%E5%8F%B8%E4%BB%A4%E9%83%A8 (Caused by NameResolutionError("HTTPSConnection(host='zh.wikipedia.org', port=443): Failed to resolve 'zh.wikipedia.org' ([Errno -3] Temporary failure in name resolution)"))
+[2026-09-24T06:17:29.447213+00:00] wiki fetch failed for val-zh-49: HTTPSConnectionPool(host='zh.wikipedia.org', port=443): Max retries exceeded with url: /w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=%E8%BE%93%E5%85%A5%E8%BE%93%E5%87%BA%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E5%8D%95%E5%85%83 (Caused by NameResolutionError("HTTPSConnection(host='zh.wikipedia.org', port=443): Failed to resolve 'zh.wikipedia.org' ([Errno -3] Temporary failure in name resolution)"))
+[2026-09-24T06:29:59.271525+00:00] scored 490 rows (9 excluded: no usable reference); 5071 pairs; nli 19544s, fetch 100s, wall 19644s; 4 hypotheses truncated; 1 references truncated
+[2026-09-24T06:30:04.180854+00:00] AR: n=50 auroc=0.5732593550579616
+[2026-09-24T06:30:09.041570+00:00] DE: n=50 auroc=0.591912927611411
+[2026-09-24T06:30:14.648330+00:00] EN: n=50 auroc=0.6390086253578606
+[2026-09-24T06:30:22.491763+00:00] ES: n=50 auroc=0.6958172987915171
+[2026-09-24T06:30:28.128948+00:00] FI: n=50 auroc=0.6149050079207968
+[2026-09-24T06:30:35.523422+00:00] FR: n=50 auroc=0.5586806033732293
+[2026-09-24T06:30:40.245814+00:00] HI: n=47 auroc=0.46820601051480504
+[2026-09-24T06:30:45.412290+00:00] IT: n=50 auroc=0.5687995785657718
+[2026-09-24T06:30:50.209478+00:00] SV: n=49 auroc=0.533780983651306
+[2026-09-24T06:30:57.095236+00:00] ZH: n=44 auroc=0.6441775922899355

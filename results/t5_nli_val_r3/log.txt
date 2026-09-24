@@ -1,0 +1,22 @@
+[2026-09-24T06:31:29.409928+00:00] base run t5_nli_val_r2: 490 rows scored; design {'top_k_chunks': 4, 'chunk_chars': 600, 'max_chunks': 400, 'max_length_tokens': 384}
+[2026-09-24T06:31:29.563357+00:00] rows absent from base run: 9 (val-hi-15, val-hi-3, val-hi-36, val-zh-44, val-zh-45, val-zh-46, val-zh-47, val-zh-48, val-zh-49)
+[2026-09-24T06:31:49.622616+00:00] val-hi-15: still no usable reference — excluded and counted
+[2026-09-24T06:31:50.231746+00:00] val-hi-3: still no usable reference — excluded and counted
+[2026-09-24T06:31:50.850786+00:00] val-hi-36: still no usable reference — excluded and counted
+[2026-09-24T06:36:02.552028+00:00] val-zh-44: scored (40 pairs)
+[2026-09-24T06:40:46.631248+00:00] val-zh-45: scored (45 pairs)
+[2026-09-24T06:44:57.031551+00:00] val-zh-46: scored (40 pairs)
+[2026-09-24T06:46:09.882710+00:00] val-zh-47: scored (16 pairs)
+[2026-09-24T06:47:39.494847+00:00] val-zh-48: scored (22 pairs)
+[2026-09-24T06:49:44.387762+00:00] val-zh-49: scored (20 pairs)
+[2026-09-24T06:50:40.725127+00:00] AR: n=50 auroc=0.5732593550579616
+[2026-09-24T06:50:40.725624+00:00] DE: n=50 auroc=0.591912927611411
+[2026-09-24T06:50:40.725769+00:00] EN: n=50 auroc=0.6390086253578606
+[2026-09-24T06:50:40.725822+00:00] ES: n=50 auroc=0.6958172987915171
+[2026-09-24T06:50:40.725868+00:00] FI: n=50 auroc=0.6149050079207968
+[2026-09-24T06:50:40.725903+00:00] FR: n=50 auroc=0.5586806033732293
+[2026-09-24T06:50:40.726417+00:00] HI: n=47 auroc=0.46820601051480504
+[2026-09-24T06:50:40.726494+00:00] IT: n=50 auroc=0.5687995785657718
+[2026-09-24T06:50:40.726532+00:00] SV: n=49 auroc=0.533780983651306
+[2026-09-24T06:50:40.726564+00:00] ZH: n=50 auroc=0.6424744035600597
+[2026-09-24T06:50:40.920201+00:00] merged: 496 rows (6 filled, 3 still excluded); model MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7

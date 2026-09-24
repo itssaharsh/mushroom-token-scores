@@ -1,0 +1,25 @@
+{
+  "model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+  "device": "cpu",
+  "cpu_model": "13th Gen Intel(R) Core(TM) i7-13620H",
+  "torch_threads": 8,
+  "design": {
+    "top_k_chunks": 4,
+    "chunk_chars": 600,
+    "max_chunks": 400,
+    "max_length_tokens": 384
+  },
+  "n_rows_scored": 490,
+  "n_rows_excluded_no_reference": 9,
+  "n_nli_pairs": 5071,
+  "n_hypotheses_truncated": 4,
+  "n_references_truncated": 1,
+  "nli_inference_s": 19543.591739170985,
+  "reference_fetch_s": 99.51458531902699,
+  "wall_clock_s": 19644.042034529,
+  "nli_s_per_pair": 3.853991666174519,
+  "nli_s_per_response": 39.88488110034895,
+  "extra_model_calls_per_response": 10.348979591836734,
+  "usd": 0.0,
+  "note": "local CPU inference; zero API cost; fetch time excluded from nli_*"
+}

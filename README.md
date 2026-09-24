@@ -33,7 +33,7 @@ See "Stage status" below.
 | T2 annotator ceiling | ✅ done (r5) | `results/t2_ceiling_r5/ceiling.csv` — annotator-set reconstruction (ES validation gold came from a 3-of-6 subset), boundary trimming |
 | T3 metrics | ✅ done | parity with official scorer to 1e-6 (`tests/test_metrics_parity.py`) |
 | T4 free signals (val) | ✅ run (r2) | `results/t4_signals_val_r2/` (+ `t4_resp_by_lang_r2`, `t4_fertility_val_r2`, `t4_fig_confound_r3`, `t4_fig_fertility`) — H5 preliminary FAILS; position prior beats every token-score signal |
-| T5 NLI baseline | running / done | `results/t5_nli_val_r2/` — full validation, measured CPU cost (top-k chunk retrieval design, `src/baselines/nli.py`) |
+| T5 NLI baseline | ✅ done (r3 = r2 + fill, full validation) | `results/t5_nli_val_r3/` — macro char-AUROC 0.589 over 10 languages, 41.6 s/response on CPU (top-k chunk retrieval design, `src/baselines/nli.py`) |
 | T5 judge baseline | **blocked: needs API credential** | `scripts/03_baselines.py --i-understand-cost` — spends API budget; run deliberately |
 | T6 cascade | code ready, reviewed, frozen-band mechanism | `scripts/04_cascade.py` — needs T5 judge outputs; `--band-from` for the test run |
 | T7 single test run | **frozen until T5/T6 done** | hypotheses in charter §3; do not touch test |
