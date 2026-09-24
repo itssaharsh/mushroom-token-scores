@@ -241,6 +241,15 @@ def main() -> int:
         macro_cells.append(f"{nn.mean():.3f} ({len(nn)} langs)")
         N.add("nliMacro", nn.mean(), runs["nli_run"])
         N.add("nliNLangs", len(nn), runs["nli_run"], "{}")
+        fb = char[char.signal == best].set_index("lang").auroc
+        fp = char[char.signal == "position_only"].set_index("lang").auroc
+        common = [lg for lg in nn.index if lg in fb.index]
+        N.add("nliMinusBest", nn.mean() - macro[best], runs["nli_run"], "{:+.3f}")
+        N.add("nLangsNliBeatsBest", int(sum(nn[lg] > fb[lg] for lg in common)), runs["nli_run"], "{}")
+        N.add("nLangsNliBeatsPosition", int(sum(nn[lg] > fp[lg] for lg in common)), runs["nli_run"], "{}")
+        N.add("nliNLangsAboveChance", int((nli.loc[nn.index, "auroc_lo"] > 0.5).sum()), runs["nli_run"], "{}")
+        N.add("nliMinLang", f"{nn.idxmin()} ({nn.min():.3f})", runs["nli_run"])
+        N.add("nliMaxLang", f"{nn.idxmax()} ({nn.max():.3f})", runs["nli_run"])
     else:
         macro_cells.append(PENDING)
         N.add("nliMacro", None, "none")
@@ -359,9 +368,11 @@ def main() -> int:
         N.add("nliCpu", tex_escape(cj["cpu_model"]), runs["nli_run"])
         N.add("nliHypTrunc", cj["n_hypotheses_truncated"], runs["nli_run"], "{}")
         N.add("nliRefTrunc", cj["n_references_truncated"], runs["nli_run"], "{}")
+        N.add("nliCostRatio", cj["nli_s_per_response"] * 1000 / cost_free["ms_per_response_all_signals"], runs["nli_run"], "{:,.0f}")
     else:
         crows.append(f"NLI cross-encoder & 1+ local forward passes & {PENDING} & 0 & not yet run on full validation \\\\")
-        for k in ("nliSPerResponse", "nliSPerPair", "nliPairsPerResponse", "nliNScored", "nliNExcluded", "nliNPairs", "nliThreads", "nliCpu", "nliHypTrunc", "nliRefTrunc"):
+        for k in ("nliSPerResponse", "nliSPerPair", "nliPairsPerResponse", "nliNScored", "nliNExcluded", "nliNPairs", "nliThreads", "nliCpu", "nliHypTrunc", "nliRefTrunc", "nliCostRatio",
+                  "nliMinusBest", "nLangsNliBeatsBest", "nLangsNliBeatsPosition", "nliNLangsAboveChance", "nliMinLang", "nliMaxLang"):
             N.add(k, None, "none")
     crows.append("LLM judge (2 prompt variants) & 1 API call & not run & not run & no API credential in the run environment \\\\")
     (out / "tab_cost.tex").write_text(
