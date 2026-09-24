@@ -32,16 +32,10 @@ from src.baselines.nli import (
     NliScorer,
     NoReferenceError,
 )
+from src.baselines.nli_eval import summarize_rows
 from src.common import RunContext
 from src.data.load import download, load_df
-from src.eval.metrics import (
-    auprc,
-    auroc,
-    char_labels_from_spans,
-    soft_vector,
-    spearman_vs_ref_vector,
-)
-from src.eval.stats import bootstrap_ci, bootstrap_ci_pooled
+from src.eval.metrics import char_labels_from_spans, soft_vector
 
 
 def _cpu_model() -> str:
@@ -126,34 +120,9 @@ def main() -> int:
         f"{scorer.n_long_hypotheses} hypotheses truncated; {n_refs_truncated} references truncated"
     )
 
-    summary = []
-    for lang in sorted({r["lang"] for r in rows}):
-        sub = [r for r in rows if r["lang"] == lang]
-        groups = [(r["gold"], r["char_scores"]) for r in sub]
-        try:
-            roc = bootstrap_ci_pooled(groups, auroc, args.n_boot, args.seed)
-            ap_, prev = auprc(
-                np.concatenate([g[0] for g in groups]),
-                np.concatenate([g[1] for g in groups]),
-            )
-        except ValueError:
-            roc, ap_, prev = None, None, None
-        rhos = [spearman_vs_ref_vector(r["soft"], r["char_scores"]) for r in sub]
-        rho = bootstrap_ci(rhos, args.n_boot, args.seed)
-        summary.append(
-            {
-                "lang": lang, "n": len(sub),
-                "n_single_sentence": int(sum(r["n_sentences"] == 1 for r in sub)),
-                "auroc": roc["point"] if roc else None,
-                "auroc_lo": roc["lo"] if roc else None,
-                "auroc_hi": roc["hi"] if roc else None,
-                "auroc_n_degenerate_resamples": roc["n_degenerate_resamples"] if roc else None,
-                "auprc": ap_, "prevalence": prev,
-                "rho_mean": rho["point"], "rho_lo": rho["lo"], "rho_hi": rho["hi"],
-            }
-        )
-        ctx.log(f"{lang}: n={len(sub)} auroc={summary[-1]['auroc']}")
-
+    summary = summarize_rows(rows, args.n_boot, args.seed)
+    for s_ in summary:
+        ctx.log(f"{s_['lang']}: n={s_['n']} auroc={s_['auroc']}")
     pd.DataFrame(summary).to_csv(ctx.run_dir / "val_nli_table.csv", index=False)
     with open(ctx.run_dir / "cost.json", "w", encoding="utf-8") as f:
         json.dump(

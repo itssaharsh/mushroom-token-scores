@@ -323,3 +323,20 @@ def test_locate_quotes_whitespace_collapsed_fallback():
 def test_logits_verdict_rejects_implausible_logprob_median():
     assert "LOG-PROB" in logits_verdict(np.array([-0.1, -2.0, 0.0, -1.5]))
     assert "implausible" in logits_verdict(np.array([-8.0, -9.0, -7.5, -10.0]))
+
+
+def test_nli_summarize_rows_shape_and_degenerate_language():
+    from src.baselines.nli_eval import summarize_rows
+
+    rng = np.random.default_rng(0)
+    rows = []
+    for i in range(6):
+        g = (rng.uniform(size=20) < 0.4).astype(int)
+        rows.append({"id": f"a{i}", "lang": "AA", "char_scores": g + rng.normal(0, 0.5, 20),
+                     "resp_score": 0.5, "n_sentences": 1 + i % 2, "gold": g,
+                     "soft": g.astype(float)})
+    rows.append({"id": "b0", "lang": "BB", "char_scores": rng.uniform(size=10), "resp_score": 0.1,
+                 "n_sentences": 1, "gold": np.zeros(10, dtype=int), "soft": np.zeros(10)})
+    out = {s["lang"]: s for s in summarize_rows(rows, n_boot=20, seed=0)}
+    assert out["AA"]["n"] == 6 and 0.5 < out["AA"]["auroc"] <= 1.0 and out["AA"]["n_single_sentence"] == 3
+    assert out["BB"]["auroc"] is None and out["BB"]["prevalence"] is None  # single-class: None, never 0

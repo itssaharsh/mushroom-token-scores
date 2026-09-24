@@ -93,8 +93,8 @@ def main() -> int:
     audit = json.loads((Path(args.audit_run) / "audit.json").read_text(encoding="utf-8"))
     pm = audit["logits_per_model"]
     run_cls = []
-    for mid, d in pm.items():
-        for lang, e in d["per_lang"].items():
+    for d in pm.values():
+        for e in d["per_lang"].values():
             v = e["verdict"]
             run_cls.append("logprob" if "LOG-PROB" in v else "raw")
     N.add("nModels", len(pm), runs["audit_run"], "{}")
@@ -169,8 +169,11 @@ def main() -> int:
     N.add("deltaMacroBest", d.delta_vs_unigram.mean(), runs["signals_run"], "{:+.3f}")
     N.add("nLangsDeltaPos", int((d.delta_lo > 0).sum()), runs["signals_run"], "{}")
     N.add("nLangsDeltaNeg", int((d.delta_hi < 0).sum()), runs["signals_run"], "{}")
-    pos_langs = ", ".join(f"{l} ({d.loc[l, 'delta_vs_unigram']:+.3f} [{d.loc[l, 'delta_lo']:+.3f}, {d.loc[l, 'delta_hi']:+.3f}])" for l in d.index if d.loc[l, "delta_lo"] > 0)
-    neg_langs = ", ".join(f"{l} ({d.loc[l, 'delta_vs_unigram']:+.3f} [{d.loc[l, 'delta_lo']:+.3f}, {d.loc[l, 'delta_hi']:+.3f}])" for l in d.index if d.loc[l, "delta_hi"] < 0)
+    def _fmt_delta(lg: str) -> str:
+        return f"{lg} ({d.loc[lg, 'delta_vs_unigram']:+.3f} [{d.loc[lg, 'delta_lo']:+.3f}, {d.loc[lg, 'delta_hi']:+.3f}])"
+
+    pos_langs = ", ".join(_fmt_delta(lg) for lg in d.index if d.loc[lg, "delta_lo"] > 0)
+    neg_langs = ", ".join(_fmt_delta(lg) for lg in d.index if d.loc[lg, "delta_hi"] < 0)
     N.add("langsDeltaPos", pos_langs or "none", runs["signals_run"])
     N.add("langsDeltaNeg", neg_langs or "none", runs["signals_run"])
     # residualized
