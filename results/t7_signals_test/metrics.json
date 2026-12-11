@@ -1,0 +1,104 @@
+{
+  "h5_preliminary": {
+    "note": "test: best_tier2_signal is the argmax ON THIS SPLIT; hypotheses use the signal frozen on validation",
+    "macro_n_langs": 13,
+    "macro_langs": [
+      "AR",
+      "CA",
+      "CS",
+      "DE",
+      "EN",
+      "ES",
+      "FA",
+      "FI",
+      "FR",
+      "HI",
+      "IT",
+      "SV",
+      "ZH"
+    ],
+    "macro_auroc_mean_over_langs": {
+      "position_only": 0.6515,
+      "length_only": 0.6199,
+      "unigram_freq": 0.5676,
+      "tok_winmax3": 0.5597,
+      "tok_winmax5": 0.5565,
+      "tok_neg_z": 0.5467,
+      "tok_rank": 0.5463,
+      "is_content_word": 0.5418,
+      "tok_winmax10": 0.5369,
+      "random": 0.4986
+    },
+    "best_tier2_signal": "tok_winmax3",
+    "delta_per_lang_best_vs_unigram": {
+      "AR": {
+        "delta": 0.0225,
+        "lo": -0.0273,
+        "hi": 0.0704
+      },
+      "CA": {
+        "delta": 0.0116,
+        "lo": -0.0381,
+        "hi": 0.06
+      },
+      "CS": {
+        "delta": -0.0556,
+        "lo": -0.0874,
+        "hi": -0.0241
+      },
+      "DE": {
+        "delta": -0.0124,
+        "lo": -0.056,
+        "hi": 0.0319
+      },
+      "EN": {
+        "delta": -0.1213,
+        "lo": -0.1586,
+        "hi": -0.0878
+      },
+      "ES": {
+        "delta": 0.0008,
+        "lo": -0.0278,
+        "hi": 0.029
+      },
+      "FA": {
+        "delta": -0.031,
+        "lo": -0.0698,
+        "hi": 0.006
+      },
+      "FI": {
+        "delta": 0.0169,
+        "lo": -0.0177,
+        "hi": 0.0508
+      },
+      "FR": {
+        "delta": 0.0454,
+        "lo": 0.0087,
+        "hi": 0.0833
+      },
+      "HI": {
+        "delta": 0.0453,
+        "lo": -0.009,
+        "hi": 0.0876
+      },
+      "IT": {
+        "delta": 0.0932,
+        "lo": 0.044,
+        "hi": 0.1333
+      },
+      "SV": {
+        "delta": -0.0503,
+        "lo": -0.0882,
+        "hi": -0.0085
+      },
+      "ZH": {
+        "delta": -0.0678,
+        "lo": -0.1053,
+        "hi": -0.0337
+      }
+    }
+  },
+  "skipped_confound_rows": {
+    "unigram_freq": 99
+  }
+}

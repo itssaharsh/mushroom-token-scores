@@ -1,0 +1,38 @@
+{
+  "run_id": "t7_fertility_test",
+  "git_sha": "3962521d639ba8ec5345d5782f923a4231372560",
+  "git_dirty": true,
+  "seed": 0,
+  "args": {
+    "signals_run": "results/t7_signals_test",
+    "seed": 0,
+    "n_boot": 2000,
+    "n_perm": 20000,
+    "run_name": "t7_fertility_test",
+    "split": "test"
+  },
+  "argv": [
+    "scripts/02c_fertility_val.py",
+    "--seed",
+    "0",
+    "--split",
+    "test",
+    "--signals-run",
+    "results/t7_signals_test",
+    "--run-name",
+    "t7_fertility_test"
+  ],
+  "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+  "packages": {
+    "numpy": "2.5.2",
+    "scipy": "1.18.0",
+    "pandas": "3.0.5",
+    "pyarrow": "25.0.1"
+  },
+  "input_hashes": {
+    "/home/saharsh/contri/research/data/mu-shroom/all/test-00000-of-00001.parquet": "6d5a2bffc0cdc753ce7f98b48609706f7cb911b846c87a71f75a5cdade7229f7",
+    "results/t7_signals_test/test_char_table.csv": "c24f16a279d5a1b649a232d4ad6bfc0a3c549500a55dbb5423aed3c4fbff8f25"
+  },
+  "started_utc": "2026-12-11T11:25:10.990745+00:00",
+  "finished_utc": "2026-12-11T11:30:06.492409+00:00"
+}

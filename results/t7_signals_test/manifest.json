@@ -1,0 +1,33 @@
+{
+  "run_id": "t7_signals_test",
+  "git_sha": "868ba9ed942659c1e428feb0e696f4ad50958ed2",
+  "git_dirty": false,
+  "seed": 0,
+  "args": {
+    "seed": 0,
+    "n_boot": 1000,
+    "run_name": "t7_signals_test",
+    "split": "test"
+  },
+  "argv": [
+    "scripts/02_signals.py",
+    "--seed",
+    "0",
+    "--split",
+    "test",
+    "--run-name",
+    "t7_signals_test"
+  ],
+  "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+  "packages": {
+    "numpy": "2.5.2",
+    "scipy": "1.18.0",
+    "pandas": "3.0.5",
+    "pyarrow": "25.0.1"
+  },
+  "input_hashes": {
+    "/home/saharsh/contri/research/data/mu-shroom/all/test-00000-of-00001.parquet": "6d5a2bffc0cdc753ce7f98b48609706f7cb911b846c87a71f75a5cdade7229f7"
+  },
+  "started_utc": "2026-12-11T10:03:12.185239+00:00",
+  "finished_utc": "2026-12-11T11:24:34.254700+00:00"
+}
