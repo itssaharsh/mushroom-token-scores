@@ -5,5 +5,6 @@
   "signals_run": "t4_signals_val_r2",
   "resp_by_lang_run": "t4_resp_by_lang_r2",
   "fertility_run": "t4_fertility_val_r2",
-  "nli_run": "t5_nli_val_r3"
+  "nli_run": "t5_nli_val_r3",
+  "position_run": "t4_position_delta_val"
 }

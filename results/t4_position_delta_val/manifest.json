@@ -1,0 +1,34 @@
+{
+  "run_id": "t4_position_delta_val",
+  "git_sha": "3cf08dc8d00871e9fe395c29e8f7272606ec5b28",
+  "git_dirty": true,
+  "seed": 0,
+  "args": {
+    "signals_run": "results/t4_signals_val_r2",
+    "seed": 0,
+    "n_boot": 1000,
+    "run_name": "t4_position_delta_val"
+  },
+  "argv": [
+    "scripts/02d_position_delta.py",
+    "--signals-run",
+    "results/t4_signals_val_r2",
+    "--seed",
+    "0"
+  ],
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "packages": {
+    "numpy": "2.5.2",
+    "scipy": "1.18.0",
+    "pandas": "3.0.5",
+    "pyarrow": "25.0.1"
+  },
+  "input_hashes": {
+    "/home/saharsh/contri/research/data/mu-shroom/all/validation-00000-of-00001.parquet": "049650111c8948ddeac579d00396f117d9b441463b4b964544d5e57e9619572a",
+    "results/t4_signals_val_r2/predictions_char.parquet": "aec8aa44ec7bd51e755fcdb279c04adb88849551fe1f4e497af21819450e634b",
+    "results/t4_signals_val_r2/val_char_table.csv": "dc7e911b30df1ba21f294db74ec3a048133f589b2060f9094193e792ccb05283",
+    "results/t4_signals_val_r2/metrics.json": "4e02fdf90d88a6dbad1264389c13d0b36ff6a521f09e551f3e47a113c3b21ec9"
+  },
+  "started_utc": "2026-12-01T10:57:34.479824+00:00",
+  "finished_utc": "2026-12-01T11:00:04.198376+00:00"
+}

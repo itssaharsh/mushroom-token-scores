@@ -82,6 +82,7 @@ def main() -> int:
     ap.add_argument("--resp-by-lang-run", required=True)
     ap.add_argument("--fertility-run", required=True)
     ap.add_argument("--nli-run", default=None)
+    ap.add_argument("--position-run", required=True)
     args = ap.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -164,6 +165,19 @@ def main() -> int:
     pb = char[char.signal == "position_only"].set_index("lang").auroc
     bb = char[char.signal == best].set_index("lang").auroc
     N.add("nLangsPositionBeatsBest", int((pb > bb).sum()), runs["signals_run"], "{}")
+    # post-hoc paired interval: position minus best Tier-2
+    pdl = pd.read_csv(Path(args.position_run) / "position_delta.csv").set_index("lang")
+    N.add("posDeltaMacro", pdl.loc["macro", "delta"], runs["position_run"], "{:+.3f}")
+    N.add("posDeltaMacroCI", f"[{pdl.loc['macro', 'lo']:+.3f}, {pdl.loc['macro', 'hi']:+.3f}]", runs["position_run"])
+    pdl = pdl.drop(index="macro")
+    N.add("nLangsPosDeltaPos", int((pdl.lo > 0).sum()), runs["position_run"], "{}")
+    N.add("langsPosDeltaNone", ", ".join(pdl.index[(pdl.lo <= 0) & (pdl.hi >= 0)]) or "none", runs["position_run"])
+    # length prior: direction differs by language
+    ln = char[char.signal == "length_only"].set_index("lang")
+    N.add("nLangsLengthAbove", int((ln.auroc_lo > 0.5).sum()), runs["signals_run"], "{}")
+    N.add("langsLengthBelow", ", ".join(
+        f"{lg} ({r.auroc:.3f} {ci(r.auroc_lo, r.auroc_hi)})" for lg, r in ln[ln.auroc_hi < 0.5].iterrows()
+    ) or "none", runs["signals_run"])
     # delta vs unigram for the best Tier-2
     d = char[char.signal == best].set_index("lang")
     N.add("deltaMacroBest", d.delta_vs_unigram.mean(), runs["signals_run"], "{:+.3f}")
@@ -212,7 +226,7 @@ def main() -> int:
             rr = resid[resid.signal == sig].resid_auroc.mean()
             hrows.append(f"{PRETTY[sig]} & {macro[sig]:.3f} & {n_above}/{n_below} & {dd} & {dpos}/{dneg} & {rr:.3f} \\\\")
         else:
-            hrows.append(f"{PRETTY[sig]} & {macro[sig]:.3f} & {n_above}/{n_below} & --- & --- & --- \\\\")
+            hrows.append(f"{PRETTY[sig]} & {macro[sig]:.3f} & {n_above}/{n_below} & n/a & n/a & n/a \\\\")
     (out / "tab_headline.tex").write_text(
         "\\begin{tabular}{lrcrcr}\n\\toprule\n"
         "Signal & Macro AUROC & Langs $>$/$<$ 0.5 & $\\Delta$ vs unigram & Langs $\\Delta$ $>$/$<$ 0 & Residualized \\\\\n"
@@ -231,7 +245,7 @@ def main() -> int:
         if nli is not None and lang in nli.index and not np.isnan(nli.loc[lang, "auroc"]):
             cells.append(f"{nli.loc[lang, 'auroc']:.3f} ({int(nli.loc[lang, 'n'])})")
         elif nli is not None:
-            cells.append("---")
+            cells.append("n/a")
         else:
             cells.append(PENDING)
         lrows.append(f"{lang} & {int(s.loc[best, 'n_responses'])} & {s.loc[best, 'char_prevalence']:.2f} & " + " & ".join(cells) + " \\\\")
@@ -382,11 +396,11 @@ def main() -> int:
 
     # ------------------------------------------------------------ hypotheses
     hrows = [
-        f"H1 & best free signal char-AUROC $\\ge 0.70$ (macro) & {macro[best]:.3f} (best Tier-2, {PRETTY[best]}) --- on track to fail & {PENDING} \\\\",
+        f"H1 & best free signal char-AUROC $\\ge 0.70$ (macro) & {macro[best]:.3f} (best free signal, {PRETTY[best]}); on track to fail & {PENDING} \\\\",
         "H2 & gap to LLM judge $\\le 0.10$ & judge not run & " + PENDING + " \\\\",
         "H3 & cascade at 25\\% budget keeps $\\ge 90\\%$ of judge gain & judge not run & " + PENDING + " \\\\",
-        f"H4 & AUROC vs fertility $\\rho \\le -0.4$ & $\\rho={cb.rho:+.2f}$ [{cb.lo:+.2f}, {cb.hi:+.2f}] (tok/char) --- not supported & {PENDING} \\\\",
-        f"H5 & free signal beats unigram-frequency by $\\ge 0.05$ & $\\Delta={d.delta_vs_unigram.mean():+.3f}$ macro; {int((d.delta_lo > 0).sum())}/{len(d)} langs $>0$ --- fails & {PENDING} \\\\",
+        f"H4 & AUROC vs fertility $\\rho \\le -0.4$ & $\\rho={cb.rho:+.2f}$ [{cb.lo:+.2f}, {cb.hi:+.2f}] (tok/char); not supported & {PENDING} \\\\",
+        f"H5 & free signal beats unigram-frequency by $\\ge 0.05$ & $\\Delta={d.delta_vs_unigram.mean():+.3f}$ macro; {int((d.delta_lo > 0).sum())}/{len(d)} langs $>0$; fails & {PENDING} \\\\",
     ]
     (out / "tab_hypotheses.tex").write_text(
         "\\begin{tabular}{llll}\n\\toprule\nID & Pre-registered hypothesis & Validation (preliminary) & Test (single run) \\\\\n\\midrule\n"
@@ -396,6 +410,13 @@ def main() -> int:
     # ------------------------------------------------------------ resp by lang (z) — informational macro
     rbl = pd.read_csv(Path(args.resp_by_lang_run) / "val_resp_by_lang_z.csv")
     N.add("nLangsRespUndefined", int(rbl[rbl.signal == "resp_max_z"].auroc.isna().sum()), runs["resp_by_lang_run"], "{}")
+
+    # residual mismatch of the reconstructed annotator sets (percent of characters)
+    for lg in ("EN", "ES", "ZH"):
+        r = val.loc[lg]
+        N.add(f"mismatch{lg}", 100 * r.mean_char_mismatch, runs["ceiling_run"], "{:.1f}")
+        N.add(f"nMismatch{lg}", int(r.n_mismatch_gt_5pct), runs["ceiling_run"], "{}")
+        N.add(f"nUnrecov{lg}", int(r.n_excluded_unrecoverable), runs["ceiling_run"], "{}")
 
     # dataset counts (from the ceiling run, which iterates every labeled row)
     N.add("nValRows", int(val["n_responses"].sum()), runs["ceiling_run"], "{}")

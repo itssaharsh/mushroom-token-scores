@@ -48,7 +48,7 @@ reported numbers; all fixed with regression tests (`tests/test_review_fixes.py`)
 
 ```
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python -m pytest          # 114 tests
+.venv/bin/python -m pytest          # 117 tests
 .venv/bin/python -m ruff check src scripts tests && .venv/bin/python -m mypy
 ```
 
