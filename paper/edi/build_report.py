@@ -160,6 +160,11 @@ def main(src, out):
         cs = doc.styles.add_style("Caption", WD_STYLE_TYPE.PARAGRAPH)
         cs.base_style = doc.styles.default(WD_STYLE_TYPE.PARAGRAPH)
         cs.font.size, cs.font.italic = Pt(9), True
+    # the user asked to drop the template's picture watermark (a VML shape in each page header)
+    for sec in doc.sections:
+        for hdr in (sec.header, sec.first_page_header, sec.even_page_header):
+            for pict in hdr._element.xpath('.//w:pict[.//*[starts-with(@id, "WordPictureWatermark")]]'):
+                pict.getparent().remove(pict)
     form = doc.tables[0]
 
     # ---- row 1: review header
