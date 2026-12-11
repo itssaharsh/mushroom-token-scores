@@ -1,0 +1,7 @@
+[2026-12-11T10:34:51.344676+00:00] comparison rows (signal ∩ unigram ∩ judge ∩ NLI): 494 of 497 usable signal rows
+[2026-12-11T10:49:34.818189+00:00] EU rows (no wordfreq unigram confound; excluded from comparison set): 0
+[2026-12-11T10:49:34.931853+00:00] H1: value=0.5419863315094784 pass=False
+[2026-12-11T10:49:34.932337+00:00] H2: value=0.24066601624538142 pass=False
+[2026-12-11T10:49:34.932532+00:00] H3: value=0.24588227720606293 pass=False
+[2026-12-11T10:49:34.932703+00:00] H4: value=-0.0666666666666666 pass=False
+[2026-12-11T10:49:34.932772+00:00] H5: value=-0.014368375090362484 pass=False

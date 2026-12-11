@@ -1,0 +1,392 @@
+{
+  "frozen": {
+    "frozen_on": "validation",
+    "best_tier2_signal": "tok_winmax3",
+    "val_langs": [
+      "AR",
+      "DE",
+      "EN",
+      "ES",
+      "FI",
+      "FR",
+      "HI",
+      "IT",
+      "SV",
+      "ZH"
+    ],
+    "judge_model": "claude-opus-5",
+    "judge_variant": "decompose",
+    "judge_variant_rule": "max unrounded macro char-AUROC on validation; tie (<0.001) broken by mean IoU; decompose 0.78316 vs direct 0.78257, IoU 0.610 vs 0.598",
+    "cascade": {
+      "band_from": "results/t6_cascade_val",
+      "signal": "tok_winmax3",
+      "resp_signal": "resp_max_z",
+      "judge_variant": "decompose"
+    },
+    "nli": {
+      "model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+      "top_k": 4,
+      "design": "unchanged from t5_nli_val_r3"
+    },
+    "runs": {
+      "signals_val": "results/t4_signals_val_r2",
+      "judge_val": "results/t5_judge_val",
+      "cascade_val": "results/t6_cascade_val",
+      "nli_val": "results/t5_nli_val_r3",
+      "fertility_val": "results/t4_fertility_val_r2"
+    }
+  },
+  "hypotheses": {
+    "H1": {
+      "claim": "best free signal macro char-AUROC >= 0.70 (all usable rows, as on validation)",
+      "value": 0.5419863315094784,
+      "per_lang_table": "val_char_table.csv",
+      "comparison_set_macro": 0.541473684942296,
+      "comparison_set_ci": [
+        0.5283177043451744,
+        0.5619660332900033
+      ],
+      "pass": false
+    },
+    "H2": {
+      "claim": "judge minus best free signal <= 0.10 (macro AUROC)",
+      "value": 0.24066601624538142,
+      "ci": [
+        0.2100595925215508,
+        0.26485618736632305
+      ],
+      "pass": false
+    },
+    "H3": {
+      "claim": "cascade at 25% budget retains >= 90% of judge gain (pooled-rank AUROC)",
+      "value": 0.24588227720606293,
+      "budget_realized": 0.2510121457489878,
+      "floor": 0.5219530016463385,
+      "ceiling": 0.7836914482799935,
+      "cascade_b025": 0.5863098469369992,
+      "confidence_vs_random_b025": {
+        "point": -0.008925956136427549,
+        "lo": -0.0620982847881053,
+        "hi": 0.03693336557231198,
+        "n_boot": 1000,
+        "n_degenerate_resamples": 0,
+        "n_random_draws": 25,
+        "budget_realized_confidence": 0.25101214574898784
+      },
+      "pass": 0.0
+    },
+    "H4": {
+      "claim": "Spearman rho(per-language AUROC, tokens/char) <= -0.4 and significant",
+      "value": -0.0666666666666666,
+      "ci": [
+        -0.8518518518518517,
+        0.7255347593582883
+      ],
+      "p_perm": 0.8627,
+      "n_langs": 10,
+      "pass": false
+    },
+    "H5": {
+      "claim": "best free signal minus unigram-frequency >= 0.05 (macro AUROC)",
+      "value": -0.014368375090362484,
+      "ci": [
+        -0.03299813542251938,
+        0.012358182912072014
+      ],
+      "pass": false
+    }
+  },
+  "macro": {
+    "primary_val_langs": {
+      "langs": [
+        "AR",
+        "DE",
+        "EN",
+        "ES",
+        "FI",
+        "FR",
+        "HI",
+        "IT",
+        "SV",
+        "ZH"
+      ],
+      "n_degenerate_resamples": 0,
+      "per_lang": {
+        "signal": {
+          "AR": 0.5166492655665899,
+          "DE": 0.5115991700959434,
+          "EN": 0.4760249676727287,
+          "ES": 0.6263128943241358,
+          "FI": 0.5769070266318106,
+          "FR": 0.5487087484374765,
+          "HI": 0.4363250516184845,
+          "IT": 0.6295502611789738,
+          "SV": 0.5534236348241536,
+          "ZH": 0.5392358290726633
+        },
+        "unigram": {
+          "AR": 0.5112005815051165,
+          "DE": 0.5308912484281298,
+          "EN": 0.5778495907785302,
+          "ES": 0.6202144872113545,
+          "FI": 0.5620400867648988,
+          "FR": 0.5119008068531612,
+          "HI": 0.5805111408473462,
+          "IT": 0.4988594319507594,
+          "SV": 0.5623637717005632,
+          "ZH": 0.6025894542867252
+        },
+        "judge": {
+          "AR": 0.8384336177925461,
+          "DE": 0.7164188592815699,
+          "EN": 0.8236706554230696,
+          "ES": 0.8360833007379346,
+          "FI": 0.7846463536878584,
+          "FR": 0.8115033055578066,
+          "HI": 0.7645847617617159,
+          "IT": 0.8851526274229864,
+          "SV": 0.7064669337733436,
+          "ZH": 0.6544365964379423
+        },
+        "nli": {
+          "AR": 0.5732593550579616,
+          "DE": 0.591912927611411,
+          "EN": 0.6390086253578606,
+          "ES": 0.6958172987915171,
+          "FI": 0.6149050079207968,
+          "FR": 0.5586806033732293,
+          "HI": 0.4559119948321371,
+          "IT": 0.5687995785657718,
+          "SV": 0.533780983651306,
+          "ZH": 0.6424744035600597
+        }
+      },
+      "signal": {
+        "macro": 0.541473684942296,
+        "lo": 0.5283177043451744,
+        "hi": 0.5619660332900033
+      },
+      "unigram": {
+        "macro": 0.5558420600326585,
+        "lo": 0.5406110847180252,
+        "hi": 0.5706561697471214
+      },
+      "judge": {
+        "macro": 0.7821397011876774,
+        "lo": 0.7591095885727004,
+        "hi": 0.8030296480888687
+      },
+      "nli": {
+        "macro": 0.5874550778722052,
+        "lo": 0.5586562068075317,
+        "hi": 0.6148610406969384
+      },
+      "signal-minus-unigram": {
+        "point": -0.014368375090362484,
+        "lo": -0.03299813542251938,
+        "hi": 0.012358182912072014
+      },
+      "judge-minus-signal": {
+        "point": 0.24066601624538142,
+        "lo": 0.2100595925215508,
+        "hi": 0.26485618736632305
+      },
+      "judge-minus-unigram": {
+        "point": 0.22629764115501894,
+        "lo": 0.20250485619188763,
+        "hi": 0.2507921385414663
+      },
+      "judge-minus-nli": {
+        "point": 0.1946846233154722,
+        "lo": 0.16018182997295244,
+        "hi": 0.232149580217965
+      },
+      "nli-minus-signal": {
+        "point": 0.045981392929909215,
+        "lo": 0.00982403572312638,
+        "hi": 0.07563966417674972
+      },
+      "nli-minus-unigram": {
+        "point": 0.03161301783954673,
+        "lo": -0.0013662796367209208,
+        "hi": 0.062715368675338
+      }
+    },
+    "all_test_langs": {
+      "langs": [
+        "AR",
+        "DE",
+        "EN",
+        "ES",
+        "FI",
+        "FR",
+        "HI",
+        "IT",
+        "SV",
+        "ZH"
+      ],
+      "n_degenerate_resamples": 0,
+      "per_lang": {
+        "signal": {
+          "AR": 0.5166492655665899,
+          "DE": 0.5115991700959434,
+          "EN": 0.4760249676727287,
+          "ES": 0.6263128943241358,
+          "FI": 0.5769070266318106,
+          "FR": 0.5487087484374765,
+          "HI": 0.4363250516184845,
+          "IT": 0.6295502611789738,
+          "SV": 0.5534236348241536,
+          "ZH": 0.5392358290726633
+        },
+        "unigram": {
+          "AR": 0.5112005815051165,
+          "DE": 0.5308912484281298,
+          "EN": 0.5778495907785302,
+          "ES": 0.6202144872113545,
+          "FI": 0.5620400867648988,
+          "FR": 0.5119008068531612,
+          "HI": 0.5805111408473462,
+          "IT": 0.4988594319507594,
+          "SV": 0.5623637717005632,
+          "ZH": 0.6025894542867252
+        },
+        "judge": {
+          "AR": 0.8384336177925461,
+          "DE": 0.7164188592815699,
+          "EN": 0.8236706554230696,
+          "ES": 0.8360833007379346,
+          "FI": 0.7846463536878584,
+          "FR": 0.8115033055578066,
+          "HI": 0.7645847617617159,
+          "IT": 0.8851526274229864,
+          "SV": 0.7064669337733436,
+          "ZH": 0.6544365964379423
+        },
+        "nli": {
+          "AR": 0.5732593550579616,
+          "DE": 0.591912927611411,
+          "EN": 0.6390086253578606,
+          "ES": 0.6958172987915171,
+          "FI": 0.6149050079207968,
+          "FR": 0.5586806033732293,
+          "HI": 0.4559119948321371,
+          "IT": 0.5687995785657718,
+          "SV": 0.533780983651306,
+          "ZH": 0.6424744035600597
+        }
+      },
+      "signal": {
+        "macro": 0.541473684942296,
+        "lo": 0.5283177043451744,
+        "hi": 0.5619660332900033
+      },
+      "unigram": {
+        "macro": 0.5558420600326585,
+        "lo": 0.5406110847180252,
+        "hi": 0.5706561697471214
+      },
+      "judge": {
+        "macro": 0.7821397011876774,
+        "lo": 0.7591095885727004,
+        "hi": 0.8030296480888687
+      },
+      "nli": {
+        "macro": 0.5874550778722052,
+        "lo": 0.5586562068075317,
+        "hi": 0.6148610406969384
+      },
+      "signal-minus-unigram": {
+        "point": -0.014368375090362484,
+        "lo": -0.03299813542251938,
+        "hi": 0.012358182912072014
+      },
+      "judge-minus-signal": {
+        "point": 0.24066601624538142,
+        "lo": 0.2100595925215508,
+        "hi": 0.26485618736632305
+      },
+      "judge-minus-unigram": {
+        "point": 0.22629764115501894,
+        "lo": 0.20250485619188763,
+        "hi": 0.2507921385414663
+      },
+      "judge-minus-nli": {
+        "point": 0.1946846233154722,
+        "lo": 0.16018182997295244,
+        "hi": 0.232149580217965
+      },
+      "nli-minus-signal": {
+        "point": 0.045981392929909215,
+        "lo": 0.00982403572312638,
+        "hi": 0.07563966417674972
+      },
+      "nli-minus-unigram": {
+        "point": 0.03161301783954673,
+        "lo": -0.0013662796367209208,
+        "hi": 0.062715368675338
+      }
+    },
+    "surprise_langs": {
+      "langs": [],
+      "n_degenerate_resamples": 0,
+      "per_lang": {
+        "signal": {},
+        "unigram": {},
+        "judge": {},
+        "nli": {}
+      },
+      "signal": {
+        "macro": NaN,
+        "lo": NaN,
+        "hi": NaN
+      },
+      "unigram": {
+        "macro": NaN,
+        "lo": NaN,
+        "hi": NaN
+      },
+      "judge": {
+        "macro": NaN,
+        "lo": NaN,
+        "hi": NaN
+      },
+      "nli": {
+        "macro": NaN,
+        "lo": NaN,
+        "hi": NaN
+      },
+      "signal-minus-unigram": {
+        "point": NaN,
+        "lo": NaN,
+        "hi": NaN
+      },
+      "judge-minus-signal": {
+        "point": NaN,
+        "lo": NaN,
+        "hi": NaN
+      },
+      "judge-minus-unigram": {
+        "point": NaN,
+        "lo": NaN,
+        "hi": NaN
+      },
+      "judge-minus-nli": {
+        "point": NaN,
+        "lo": NaN,
+        "hi": NaN
+      },
+      "nli-minus-signal": {
+        "point": NaN,
+        "lo": NaN,
+        "hi": NaN
+      },
+      "nli-minus-unigram": {
+        "point": NaN,
+        "lo": NaN,
+        "hi": NaN
+      }
+    }
+  },
+  "n_comparison_rows": 494
+}
