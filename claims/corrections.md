@@ -51,7 +51,7 @@ No result was re-computed and the test set was not touched. Claims that the earl
 
 | Earlier draft | Corrected to | Evidence |
 |---|---|---|
-| Raw logits "overwhelmingly positive" for 44/47 runs | 43 runs have positive medians (3.1 to 400); falcon-7b-instruct (EN) has median −8.4 but max +5.5, so it is still not a log-probability | macros `nRawPosMedian`, `rawNegModel`, `rawNegMedian`, `rawNegMax` from `results/t4_audit*` via `scripts/08_paper_tables.py` |
+| Raw logits "overwhelmingly positive" for 44/47 runs | 43 runs have positive medians (3.1 to 400); falcon-7b-instruct (EN) has median −8.4 but max +5.5, so it is still not a log-probability | macros `nRawPosMedian`, `rawNegModel`, `rawNegMedian`, `rawNegMax` from `results/v0_data_audit_r3` via `scripts/08_paper_tables.py` |
 | Test signal/judge AUROC given without a subset | Labelled as the macro over the 10 validation languages; the all-13 macro is reported alongside | `tab_test.tex` rows "Macro, 10 val. langs" and "Macro, all 13" |
 | Test run "reproduces all" validation findings | Removed: position, length and residualized signals were not scored on test | `results/t7_*` contain no position/length scores |
 | Signal advantage over chance "negligible" | "small, though real in 6 of 10 languages" | `nLangsBestAboveChance` |
