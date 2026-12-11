@@ -1,0 +1,48 @@
+{
+  "run_id": "t6_cascade_val",
+  "git_sha": "f8a16daaa3668f258e05c833fd4ffb4c433c7165",
+  "git_dirty": true,
+  "seed": 0,
+  "args": {
+    "seed": 0,
+    "signals_run": "results/t4_signals_val_r2",
+    "judge_run": "results/t5_judge_val",
+    "judge_variant": "decompose",
+    "signal": "tok_winmax3",
+    "resp_signal": "resp_max_z",
+    "band_from": null,
+    "allow_missing_judge": true,
+    "n_boot": 1000,
+    "run_name": "t6_cascade_val"
+  },
+  "argv": [
+    "scripts/04_cascade.py",
+    "--seed",
+    "0",
+    "--signals-run",
+    "results/t4_signals_val_r2",
+    "--judge-run",
+    "results/t5_judge_val",
+    "--judge-variant",
+    "decompose",
+    "--signal",
+    "tok_winmax3",
+    "--allow-missing-judge",
+    "--run-name",
+    "t6_cascade_val"
+  ],
+  "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+  "packages": {
+    "numpy": "2.5.2",
+    "scipy": "1.18.0",
+    "pandas": "3.0.5",
+    "pyarrow": "25.0.1"
+  },
+  "input_hashes": {
+    "results/t4_signals_val_r2/predictions_char.parquet": "aec8aa44ec7bd51e755fcdb279c04adb88849551fe1f4e497af21819450e634b",
+    "results/t4_signals_val_r2/predictions_resp.parquet": "789103d3ca6732ba8b81817b9e6269f8dcd5d7219a2cbe66f209d4a1420d3628",
+    "results/t5_judge_val/predictions.json": "434b38aa9e58b9ab9e0bdc336c4f84cde648b2bfa31ae59157813876c9b7c303"
+  },
+  "started_utc": "2026-12-11T09:51:33.595904+00:00",
+  "finished_utc": "2026-12-11T09:55:18.660888+00:00"
+}

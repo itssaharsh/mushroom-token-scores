@@ -326,12 +326,17 @@ def _cache_entry(msg, latency: float | None, batch: bool) -> dict:
 
 
 def batch_fill_cache(client, requests: list[tuple[dict, Path]], poll_s: float = 30.0,
-                     log=print) -> dict:
+                     log=print, chunk: int = 5000, max_usd: float | None = None,
+                     usd_per_call_guess: float | None = None) -> dict:
     """Send every uncached request through the Message Batches API (50% price)
     and write each result to its cache file. Errored/expired requests are left
-    uncached and counted; the caller's synchronous path then retries them."""
+    uncached and counted; the caller's synchronous path then retries them.
+    With max_usd, requests go in chunks and a chunk is submitted only if the
+    spend so far plus its projection (mean batch cost so far, else the guess)
+    stays within max_usd; unsent requests are counted in info["not_sent_cap"]."""
     todo = [(p, c) for p, c in requests if not c.exists()]
-    info: dict = {"submitted": len(todo), "succeeded": 0, "errored": 0, "batch_ids": []}
+    info: dict = {"submitted": 0, "succeeded": 0, "errored": 0, "batch_ids": [],
+                  "usd": 0.0, "not_sent_cap": 0}
     if not todo:
         return info
     by_id: dict[str, Path] = {}
@@ -340,10 +345,19 @@ def batch_fill_cache(client, requests: list[tuple[dict, Path]], poll_s: float = 
         cid = f"r{i}"
         by_id[cid] = cpath
         reqs.append({"custom_id": cid, "params": params})
-    for start in range(0, len(reqs), 5000):  # well under the 100k / 256 MB batch limits
-        batch = client.messages.batches.create(requests=reqs[start:start + 5000])
+    for start in range(0, len(reqs), chunk):  # chunk <= 5000: well under the 100k / 256 MB limits
+        part = reqs[start:start + chunk]
+        if max_usd is not None:
+            per = info["usd"] / info["succeeded"] if info["succeeded"] else usd_per_call_guess
+            if per is None or info["usd"] + per * len(part) > max_usd:
+                info["not_sent_cap"] = len(reqs) - start
+                log(f"STOP: next chunk of {len(part)} projected over cap ${max_usd:.2f} "
+                    f"(spent ${info['usd']:.2f}); {info['not_sent_cap']} requests not sent")
+                break
+        batch = client.messages.batches.create(requests=part)
         info["batch_ids"].append(batch.id)
-        log(f"batch {batch.id}: {len(reqs[start:start + 5000])} requests submitted")
+        info["submitted"] += len(part)
+        log(f"batch {batch.id}: {len(part)} requests submitted")
         while True:
             b = client.messages.batches.retrieve(batch.id)
             if b.processing_status == "ended":
@@ -355,6 +369,10 @@ def batch_fill_cache(client, requests: list[tuple[dict, Path]], poll_s: float = 
                 entry = _cache_entry(res.result.message, None, batch=True)
                 by_id[res.custom_id].write_text(json.dumps(entry, ensure_ascii=False), encoding="utf-8")
                 info["succeeded"] += 1
+                price = PRICES[res.result.message.model] if res.result.message.model in PRICES \
+                    else PRICES[DEFAULT_MODEL]
+                info["usd"] += (entry["prompt_tokens"] * price["input"]
+                                + entry["completion_tokens"] * price["output"]) / 1e6 * BATCH_DISCOUNT
             else:
                 info["errored"] += 1
     return info

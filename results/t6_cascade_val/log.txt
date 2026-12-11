@@ -1,0 +1,10 @@
+[2026-12-11T09:51:33.654955+00:00] joined 494 responses (signal ∩ judge); 3 without judge prediction excluded; 0 with undefined z-score excluded
+[2026-12-11T09:51:33.760437+00:00] band: SELECTED on this run (validation only)
+[2026-12-11T09:51:37.600282+00:00] floor (signal only): pooled AUROC 0.5220 / per-response 0.5912; ceiling (judge all): 0.7837 / 0.8046 (n=473)
+[2026-12-11T09:51:50.955756+00:00] budget 0.0: random=0.5220@0.00, unigram=0.5220@0.00, confidence=0.5220@0.00, oracle=0.5220@0.00
+[2026-12-11T09:52:00.032209+00:00] budget 0.05: random=0.5368@0.05, unigram=0.5341@0.05, confidence=0.5448@0.05, oracle=0.5374@0.05
+[2026-12-11T09:52:09.109035+00:00] budget 0.1: random=0.5339@0.10, unigram=0.5463@0.10, confidence=0.5562@0.10, oracle=0.5485@0.10
+[2026-12-11T09:52:18.636826+00:00] budget 0.25: random=0.5892@0.25, unigram=0.5856@0.25, confidence=0.5863@0.25, oracle=0.6144@0.25
+[2026-12-11T09:52:27.346539+00:00] budget 0.5: random=0.6381@0.50, unigram=0.6635@0.50, confidence=0.6654@0.50, oracle=0.7001@0.50
+[2026-12-11T09:52:35.663983+00:00] budget 1.0: random=0.7837@1.00, unigram=0.7837@1.00, confidence=0.7837@1.00, oracle=0.7612@0.78
+[2026-12-11T09:55:18.566131+00:00] FALSIFIER (b=0.25): confidence - random pooled-rank AUROC = -0.0089 [-0.0621, 0.0369] — NO detectable advantage over random

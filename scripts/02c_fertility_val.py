@@ -86,15 +86,17 @@ def main() -> int:
     ap.add_argument("--n-boot", type=int, default=2000)
     ap.add_argument("--n-perm", type=int, default=20000)
     ap.add_argument("--run-name", default="t4_fertility_val")
+    ap.add_argument("--split", default="validation", choices=["validation", "test"])
     args = ap.parse_args()
+    pre = "val" if args.split == "validation" else "test"
 
     sig_dir = Path(args.signals_run)
     ctx = RunContext(args.run_name, vars(args), seed=args.seed)
-    ctx.add_input(download("validation", config="all"))
-    ctx.add_input(sig_dir / "val_char_table.csv")
+    ctx.add_input(download(args.split, config="all"))
+    ctx.add_input(sig_dir / f"{pre}_char_table.csv")
 
     build_records = _load_build_records()
-    df = load_df("validation", config="all")
+    df = load_df(args.split, config="all")
     recs = build_records(df, ctx)
 
     # ---- fertility per response, then per language (denominator: responses)
@@ -129,7 +131,7 @@ def main() -> int:
     )
 
     # ---- join with per-language AUROC from T4 and correlate
-    char = pd.read_csv(sig_dir / "val_char_table.csv")
+    char = pd.read_csv(sig_dir / f"{pre}_char_table.csv")
     corr_rows = []
     for signal, g in char.groupby("signal"):
         m = g.merge(by_lang, on="lang")
@@ -152,7 +154,7 @@ def main() -> int:
             n_calls += 1
     wall = time.perf_counter() - t0
     cost = {
-        "what": "all Tier-2 char signals (6) computed for every usable validation response",
+        "what": f"all Tier-2 char signals (6) computed for every usable {args.split} response",
         "n_responses": len(recs),
         "n_signal_evaluations": n_calls,
         "wall_clock_s_total": wall,

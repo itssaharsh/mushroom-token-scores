@@ -1,0 +1,37 @@
+{
+  "frozen_on": "validation",
+  "best_tier2_signal": "tok_winmax3",
+  "val_langs": [
+    "AR",
+    "DE",
+    "EN",
+    "ES",
+    "FI",
+    "FR",
+    "HI",
+    "IT",
+    "SV",
+    "ZH"
+  ],
+  "judge_model": "claude-opus-5",
+  "judge_variant": "decompose",
+  "judge_variant_rule": "max unrounded macro char-AUROC on validation; tie (<0.001) broken by mean IoU; decompose 0.78316 vs direct 0.78257, IoU 0.610 vs 0.598",
+  "cascade": {
+    "band_from": "results/t6_cascade_val",
+    "signal": "tok_winmax3",
+    "resp_signal": "resp_max_z",
+    "judge_variant": "decompose"
+  },
+  "nli": {
+    "model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+    "top_k": 4,
+    "design": "unchanged from t5_nli_val_r3"
+  },
+  "runs": {
+    "signals_val": "results/t4_signals_val_r2",
+    "judge_val": "results/t5_judge_val",
+    "cascade_val": "results/t6_cascade_val",
+    "nli_val": "results/t5_nli_val_r3",
+    "fertility_val": "results/t4_fertility_val_r2"
+  }
+}

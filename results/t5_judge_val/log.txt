@@ -1,0 +1,32 @@
+[2026-12-11T09:45:14.662712+00:00] judging 499 validation rows, model=claude-opus-5, variants=['direct', 'decompose']
+[2026-12-11T09:46:02.780950+00:00] batch projection: 972 calls x mean $0.0158 x 0.5 = $7.67 (cap $12.00)
+[2026-12-11T09:46:04.273207+00:00] batch msgbatch_01LE181XHeDHgCG55LweG7UE: 972 requests submitted
+[2026-12-11T09:46:04.601799+00:00] batch msgbatch_01LE181XHeDHgCG55LweG7UE: in_progress, processing=972
+[2026-12-11T09:46:35.432961+00:00] batch msgbatch_01LE181XHeDHgCG55LweG7UE: in_progress, processing=972
+[2026-12-11T09:47:06.276118+00:00] batch msgbatch_01LE181XHeDHgCG55LweG7UE: in_progress, processing=972
+[2026-12-11T09:47:37.079326+00:00] batch msgbatch_01LE181XHeDHgCG55LweG7UE: in_progress, processing=972
+[2026-12-11T09:48:07.895762+00:00] batch msgbatch_01LE181XHeDHgCG55LweG7UE: in_progress, processing=972
+[2026-12-11T09:48:38.377247+00:00] batch msgbatch_01LE181XHeDHgCG55LweG7UE: in_progress, processing=972
+[2026-12-11T09:49:08.787302+00:00] batch msgbatch_01LE181XHeDHgCG55LweG7UE: in_progress, processing=972
+[2026-12-11T09:49:42.622942+00:00] batch pre-pass: {'submitted': 972, 'succeeded': 972, 'errored': 0, 'batch_ids': ['msgbatch_01LE181XHeDHgCG55LweG7UE']}
+[2026-12-11T09:49:42.627396+00:00] self-preference confound note: generators are open-weight HF models (Llama/Qwen/Mistral/...), judge is a Claude model — no family overlap.
+[2026-12-11T09:49:42.761159+00:00] 50 calls, $0.59 so far
+[2026-12-11T09:49:42.830274+00:00] 100 calls, $1.07 so far
+[2026-12-11T09:49:42.887766+00:00] 150 calls, $1.68 so far
+[2026-12-11T09:49:42.944674+00:00] 200 calls, $2.29 so far
+[2026-12-11T09:49:43.002608+00:00] 250 calls, $2.90 so far
+[2026-12-11T09:49:43.051302+00:00] 300 calls, $3.44 so far
+[2026-12-11T09:49:43.106896+00:00] 350 calls, $3.97 so far
+[2026-12-11T09:49:43.167081+00:00] 400 calls, $4.70 so far
+[2026-12-11T09:49:43.217443+00:00] 450 calls, $5.24 so far
+[2026-12-11T09:49:43.275337+00:00] 500 calls, $5.73 so far
+[2026-12-11T09:49:43.348587+00:00] 550 calls, $6.40 so far
+[2026-12-11T09:49:43.408381+00:00] 600 calls, $7.14 so far
+[2026-12-11T09:50:02.063257+00:00] 650 calls, $7.59 so far
+[2026-12-11T09:50:02.709535+00:00] 700 calls, $8.21 so far
+[2026-12-11T09:50:02.779360+00:00] 750 calls, $8.68 so far
+[2026-12-11T09:50:02.858692+00:00] 800 calls, $9.17 so far
+[2026-12-11T09:50:02.924226+00:00] 850 calls, $9.59 so far
+[2026-12-11T09:50:02.992085+00:00] 900 calls, $10.10 so far
+[2026-12-11T09:50:03.078565+00:00] 950 calls, $11.36 so far
+[2026-12-11T09:50:04.368497+00:00] TOTAL: 992 calls (992 cached), $12.23, 2845530 in / 396458 out tokens

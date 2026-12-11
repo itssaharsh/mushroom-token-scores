@@ -51,6 +51,8 @@ def main() -> int:
                     help="send uncached calls through the Message Batches API (50%% price)")
     ap.add_argument("--max-usd", type=float, default=None,
                     help="hard spend cap for THIS run's uncached calls")
+    ap.add_argument("--assume-usd-per-call", type=float, default=None,
+                    help="batch cost basis per call when nothing is cached yet (e.g. the validation mean)")
     args = ap.parse_args()
 
     if not args.i_understand_cost:
@@ -92,18 +94,23 @@ def main() -> int:
                     cached_usd.append((d["prompt_tokens"] * price["input"]
                                        + d["completion_tokens"] * price["output"]) / 1e6)
         n_todo = sum(not c.exists() for _, c in reqs)
+        guess = None
         if n_todo and args.max_usd is not None:
-            if not cached_usd:
-                ctx.log("refusing batch: no cached calls to project cost from; run a --limit smoke test first")
+            if cached_usd:
+                guess = float(np.mean(cached_usd)) * BATCH_DISCOUNT
+            elif args.assume_usd_per_call is not None:
+                guess = args.assume_usd_per_call
+            else:
+                ctx.log("refusing batch: no cost basis; run a --limit smoke test or pass --assume-usd-per-call")
                 return 3
-            proj = n_todo * float(np.mean(cached_usd)) * BATCH_DISCOUNT
-            ctx.log(f"batch projection: {n_todo} calls x mean ${np.mean(cached_usd):.4f} x "
-                    f"{BATCH_DISCOUNT} = ${proj:.2f} (cap ${args.max_usd:.2f})")
-            if proj > args.max_usd:
-                ctx.log("refusing batch: projected cost exceeds --max-usd")
-                return 3
-        info = batch_fill_cache(client, reqs, log=ctx.log)
+            ctx.log(f"batch projection: {n_todo} calls x ${guess:.5f} = ${n_todo * guess:.2f} "
+                    f"(cap ${args.max_usd:.2f}; chunked, hard stop at cap)")
+        info = batch_fill_cache(client, reqs, log=ctx.log, chunk=400 if args.max_usd else 5000,
+                                max_usd=args.max_usd, usd_per_call_guess=guess)
         ctx.log(f"batch pre-pass: {info}")
+        spent_new = info["usd"]
+        if info["not_sent_cap"] and args.max_usd is not None:
+            spent_new = args.max_usd  # cap reached: no synchronous top-up at full price
         with open(ctx.run_dir / "batch_info.json", "w") as f:
             json.dump(info, f, indent=2)
     ctx.log(
@@ -209,7 +216,7 @@ def main() -> int:
              "locate_failures": int(g["n_locate_failures"].sum()),
              "usd": float(g["usd"].sum())}
         )
-    pd.DataFrame(summary).to_csv(ctx.run_dir / "val_judge_table.csv", index=False)
+    pd.DataFrame(summary).to_csv(ctx.run_dir / f"{'val' if args.split == 'validation' else 'test'}_judge_table.csv", index=False)
     ctx.log(f"TOTAL: {cost['calls']} calls ({cost['cached_calls']} cached), "
             f"${cost['usd']:.2f}, {cost['prompt_tokens']} in / {cost['completion_tokens']} out tokens")
     ctx.finish()

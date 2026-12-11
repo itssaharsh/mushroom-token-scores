@@ -156,3 +156,45 @@ from the start; some rows carry one trailing extra logit (EOS step). Label offse
 **What this invalidates:** the first T4 validation tables (`t4_signals_val`) and the T2 ceiling
 (`t2_ceiling_r3`) are superseded by `t4_signals_val_r2` and `t2_ceiling_r5`; hypotheses and
 falsifiers are unchanged.
+
+### 2026-12-11 — T5/T6 validation outcomes and the T7 freeze (written BEFORE any test-set computation)
+
+**Validation runs completed today:** judge `t5_judge_val` (claude-opus-5, both prompt variants,
+992 calls, 972 via the Message Batches API at 50% price; $12.23 measured; 3 HI rows without a
+fetchable reference excluded and counted), cascade `t6_cascade_val` (band + rank fits selected here).
+
+**Execution changes (no effect on hypotheses or thresholds):**
+1. Judge calls are made through the Message Batches API (identical request parameters and cache key;
+   cost = measured tokens × the batch rate). Per-call latency is measurable only on synchronous calls:
+   the 20-call smoke test `t5_judge_smoke` (mean 3.6 s/call) is the latency figure.
+2. Budget: the user capped total judge spend at $40. The T7 judge run uses a chunked batch with a hard
+   stop; rows not judged because of the cap are counted and the H2/H3 denominators stated.
+3. The NLI comparator on test runs on CPU (as on validation), sharded across machines
+   (`03b_nli.py --shard k --n-shards n`, merged by `03d_nli_merge.py`, which checks disjoint and
+   complete coverage). No GPU capacity was available. Thread counts differ per machine; the design
+   (model, top-k = 4, 600-char chunks, max length) is unchanged. The cost axis keeps the validation
+   CPU measurement.
+4. Patent gate (06-PATENT §6): decision by the owner on 2026-12-11 is **no patent; publish the paper**.
+
+**Frozen on validation for T7** (`claims/t7_frozen.json`):
+- best Tier-2 signal: `tok_winmax3` (macro argmax on validation); unigram baseline: `unigram_freq`.
+- judge: claude-opus-5, variant `decompose` (rule: max unrounded macro char-AUROC on validation, ties
+  < 0.001 broken by mean IoU; 0.78316 vs 0.78257 and IoU 0.610 vs 0.598).
+- cascade: `--band-from results/t6_cascade_val`, signal `tok_winmax3`, resp signal `resp_max_z`, variant `decompose`.
+
+**Test-time definitions (scripts/05_test_eval.py):**
+- PRIMARY macro = mean over the 10 validation languages (AR DE EN ES FI FR HI IT SV ZH), the same
+  denominator as every validation number. SECONDARY = all test languages where computable. CA/CS/EU/FA
+  reported separately as zero-shot. EU has no wordfreq table: unigram-dependent numbers exclude EU.
+- H1: macro char-AUROC of `tok_winmax3` over all usable test rows, primary scope; pass iff ≥ 0.70.
+- H2: macro(judge) − macro(`tok_winmax3`) on rows scored by signal, unigram, judge and NLI; pass iff ≤ 0.10.
+- H3: (cascade@b=0.25 − floor) / (ceiling − floor) in pooled-rank AUROC from `04_cascade.py --band-from`;
+  pass iff ≥ 0.90; realized budget and confidence-vs-random CI reported.
+- H4: Spearman ρ across the 14 test languages between per-language `tok_winmax3` AUROC and tokens/char;
+  supported iff ρ ≤ −0.4 and two-sided permutation p < 0.05.
+- H5: macro(`tok_winmax3`) − macro(`unigram_freq`), primary scope; pass iff ≥ 0.05.
+- CIs: 1,000 response-bootstrap draws within language, macro per draw, paired across methods.
+
+**Validation (preliminary) outcomes:** H1 0.542 (fail), H2 gap 0.241 (fail), H3 retention 0.246 with
+confidence − random = −0.009 [−0.062, +0.037] (fail; the cascade does not beat random routing),
+H4 ρ = −0.07 (not supported), H5 Δ = −0.014 (fail).

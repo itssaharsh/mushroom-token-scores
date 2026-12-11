@@ -57,6 +57,8 @@ def main() -> int:
     ap.add_argument("--run-name", default="t5_nli_val")
     ap.add_argument("--split", default="validation", choices=["validation", "test"])
     ap.add_argument("--device", default="cpu", help="cpu or cuda (scores identical design; timing differs)")
+    ap.add_argument("--shard", type=int, default=0, help="score rows shard::n-shards (merge: 03d_nli_merge.py)")
+    ap.add_argument("--n-shards", type=int, default=1)
     args = ap.parse_args()
     pre = "val" if args.split == "validation" else "test"
 
@@ -65,6 +67,9 @@ def main() -> int:
     df = load_df(args.split, config="all")
     if args.limit:
         df = df.head(args.limit)
+    n_split_rows = len(df)
+    df = df.iloc[args.shard::args.n_shards]
+    ctx.log(f"shard {args.shard}/{args.n_shards}: {len(df)} of {n_split_rows} rows")
 
     ctx.log(f"loading NLI model {NLI_MODEL_ID} ({args.device}, {args.threads} threads) ...")
     scorer = NliScorer(threads=args.threads, top_k=args.top_k, device=args.device)
@@ -144,6 +149,7 @@ def main() -> int:
                 "nli_s_per_pair": nli_s / max(1, n_pairs_total),
                 "nli_s_per_response": nli_s / max(1, len(rows)),
                 "extra_model_calls_per_response": n_pairs_total / max(1, len(rows)),
+                "shard": args.shard, "n_shards": args.n_shards, "n_split_rows": n_split_rows,
                 "usd": 0.0, "note": f"{args.device} inference; zero API cost; fetch time excluded from nli_*",
             },
             f, indent=2,
