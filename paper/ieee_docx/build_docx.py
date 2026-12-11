@@ -529,24 +529,27 @@ def assemble(args, ast, raw, work, bbl, seclabels, floats, placeholders):
     if owner is None or not owner.startswith(tex_name):
         sys.exit('author config does not contain the .tex author "%s"' % tex_name)
     org, _, tail = aff.partition(',')
+    runs = []  # one paragraph, blocks split by column breaks, so every block starts on the same line
     for k, nm in enumerate(names):
         lines = [[dict(text=nm, sz=18)],
                  [dict(text=org, i=True, sz=18)] + ([dict(text=',' + tail, sz=18)] if tail else [])]
         if nm == owner:
             lines += [[dict(text=l, sz=18)] for l in rest]
-        runs = []
-        if k:
-            runs.append('<w:r><w:br w:type="column"/></w:r>')
         for li, ln in enumerate(lines):
             if li: runs.append('<w:r><w:br/></w:r>')
             for r in ln:
                 runs.append('<w:r><w:rPr>%s<w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr><w:t xml:space="preserve">%s</w:t></w:r>'
                             % ('<w:i/><w:iCs/>' if r.get('i') else '', escape(r['text'])))
-        sect = sectpr(4, margin=44.65) if k == len(names) - 1 else ''
-        body.append('<w:p><w:pPr><w:pStyle w:val="Author"/><w:spacing w:before="5pt" w:beforeAutospacing="1"/>%s</w:pPr>%s</w:p>' % (sect, ''.join(runs)))
+        if nm == owner:  # tallest block: one trailing blank line sets the gap above the abstract (space-before is dropped after a continuous break)
+            runs.append('<w:r><w:br/></w:r>')
+        if k < len(names) - 1:
+            runs.append('<w:r><w:br w:type="column"/></w:r>')
+    body.append('<w:p><w:pPr><w:pStyle w:val="Author"/><w:spacing w:before="5pt" w:beforeAutospacing="1" w:after="240"/>%s</w:pPr>%s</w:p>'
+                % (sectpr(4, margin=44.65), ''.join(runs)))
     # ---- abstract + keywords (two-column body)
     abs_runs = inl(ast['meta']['abstract']['c'][0]['c'], ctx)
-    body.append(para('Abstract', [dict(text='Abstract', i=True), dict(text='\u2014')] + abs_runs, Ctx(cites, refmap, base_b=False)))
+    body.append(para('Abstract', [dict(text='Abstract', i=True), dict(text='\u2014')] + abs_runs, Ctx(cites, refmap, base_b=False))
+                )
     kw_runs = inl(kw_div['c'][1][0]['c'], ctx)
     body.append(para('Keywords', [dict(text='Keywords\u2014')] + kw_runs, Ctx(cites, refmap, base_i=False)))
 

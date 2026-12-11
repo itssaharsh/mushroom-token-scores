@@ -119,7 +119,7 @@ def main() -> int:
         sub = ceil[ceil.split == split].sort_values("lang")
         for _, r in sub.iterrows():
             rows.append(
-                f"{r.lang} & {split[:3]} & {int(r.n_responses)} & {r.mean_n_annotators:.1f} & "
+                f"{r.lang} & {'val' if split == 'validation' else 'test'} & {int(r.n_responses)} & {r.mean_n_annotators:.1f} & "
                 f"{f3(r.pairwise_iou)} & {f3(r.loo_iou)} {ci(r.loo_iou_lo, r.loo_iou_hi)} & "
                 f"{f3(r.kripp_alpha)} & {f3(r.char_prevalence_majority)} & {int(r.n_subset_reconstructed)} \\\\"
             )
