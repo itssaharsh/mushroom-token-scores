@@ -115,12 +115,27 @@ def main() -> int:
     raw_medians = [e["median"] for d in pm.values() for e in d["per_lang"].values() if "LOG-PROB" not in e["verdict"]]
     N.add("rawMedianMin", min(raw_medians), runs["audit_run"], "{:.1f}")
     N.add("rawMedianMax", max(raw_medians), runs["audit_run"], "{:.0f}")
+    raw_runs = [(e["median"], e["max"], m, lg) for m, d in pm.items() for lg, e in d["per_lang"].items()
+                if "LOG-PROB" not in e["verdict"]]
+    pos = [r for r in raw_runs if r[0] > 0]
+    neg = [r for r in raw_runs if r[0] <= 0]
+    N.add("nRawPosMedian", len(pos), runs["audit_run"], "{}")
+    N.add("rawPosMedianMin", min(r[0] for r in pos), runs["audit_run"], "{:.1f}")
+    N.add("nRawNegMedian", len(neg), runs["audit_run"], "{}")
+    if len(neg) == 1:  # the prose names this run; more than one would need a different sentence
+        N.add("rawNegModel", tex_escape(f"{neg[0][2].split('/')[-1]} ({neg[0][3]})"), runs["audit_run"])
+        N.add("rawNegMedian", neg[0][0], runs["audit_run"], "{:.1f}")
+        N.add("rawNegMax", neg[0][1], runs["audit_run"], "{:+.1f}")
     rc = audit["row_counts"]
     tot = json.loads((Path(args.alignment_run) / "totals.json").read_text(encoding="utf-8"))
     N.add("alignOkPct", 100 * tot["frac_ok"], runs["alignment_run"], "{:.2f}")
     N.add("nRowsAll", tot["n_rows"], runs["alignment_run"], "{:,}")
     N.add("nFlaggedVal", tot["flagged_by_split"]["validation"], runs["alignment_run"], "{}")
     N.add("nFlaggedAll", tot["n_flagged_not_ok"], runs["alignment_run"], "{}")
+    N.add("nTrainRows", rc["measured"]["train_unlabeled"]["TOTAL"], runs["audit_run"], "{:,}")
+    N.add("nUsableTest", rc["measured"]["test"]["TOTAL"] - tot["flagged_by_split"]["test"], runs["alignment_run"], "{:,}")
+    N.add("nFlaggedTest", tot["flagged_by_split"]["test"], runs["alignment_run"], "{}")
+    N.add("nEUTest", rc["measured"]["test"]["EU"], runs["audit_run"], "{}")
 
     # ------------------------------------------------------------ ceiling
     ceil = pd.read_csv(Path(args.ceiling_run) / "ceiling.csv")
@@ -212,6 +227,12 @@ def main() -> int:
     N.add("bestMinLang", f"{d.auroc.idxmin()} ({d.auroc.min():.3f})", runs["signals_run"])
     prev = char[char.signal == best].set_index("lang").char_prevalence
     N.add("prevMin", prev.min(), runs["signals_run"])
+    N.add("prevMacroVal", prev.mean(), runs["signals_run"])
+    for name, key in (("Best", best), ("Unigram", "unigram_freq"), ("Position", "position_only")):
+        N.add(f"auprc{name}", char[char.signal == key].auprc.mean(), runs["signals_run"])
+    rnd = char[char.signal == "random"].set_index("lang")
+    N.add("nRandomBelowChance", int((rnd.auroc_hi < 0.5).sum()), runs["signals_run"], "{}")
+    N.add("langsRandomBelowChance", ", ".join(rnd.index[rnd.auroc_hi < 0.5]) or "none", runs["signals_run"])
     N.add("prevMax", prev.max(), runs["signals_run"])
     N.add("prevMinLang", prev.idxmin(), runs["signals_run"])
     N.add("prevMaxLang", prev.idxmax(), runs["signals_run"])
@@ -458,14 +479,15 @@ def main() -> int:
         def hcell(e, k):
             h = e["hypotheses"][k]
             if k == "H1":
-                return f"{h['value']:.3f} (macro, {PRETTY[best]}); {verdict(h)}"
+                return f"{h['value']:.3f} ({PRETTY[best]}, macro over {len(e['macro']['primary_val_langs']['langs'])} val.\\ langs); {verdict(h)}"
             if k in ("H2", "H5"):
                 return f"$\\Delta={h['value']:+.3f}$ $[{h['ci'][0]:+.3f}, {h['ci'][1]:+.3f}]$; {verdict(h)}"
             if k == "H3":
                 c = h["confidence_vs_random_b025"]
                 return (f"retains {100 * h['value']:.0f}\\% at {100 * h['budget_realized']:.0f}\\% calls; "
                         f"vs random ${c['point']:+.3f}$ $[{c['lo']:+.3f}, {c['hi']:+.3f}]$; {verdict(h)}")
-            return f"$\\rho={h['value']:+.2f}$ $[{h['ci'][0]:+.2f}, {h['ci'][1]:+.2f}]$, $p={h['p_perm']:.2f}$; {verdict(h)}"
+            v = "passes" if h["pass"] else "not supported (underpowered)"
+            return f"$\\rho={h['value']:+.2f}$ $[{h['ci'][0]:+.2f}, {h['ci'][1]:+.2f}]$, $p={h['p_perm']:.2f}$; {v}"
 
         claims = {"H1": "best free signal char-AUROC $\\ge 0.70$ (macro)", "H2": "gap to LLM judge $\\le 0.10$",
                   "H3": "cascade at 25\\% budget keeps $\\ge 90\\%$ of judge gain",
@@ -514,7 +536,9 @@ def main() -> int:
         allS = et["macro"]["all_test_langs"]
         trows = [f"{r.lang} & {r.signal:.3f} & {r.unigram:.3f} & {r.nli:.3f} & {r.judge:.3f} \\\\" for r in tp.itertuples()]
         trows.append("\\midrule")
-        trows.append(f"Macro & {allS['signal']['macro']:.3f} & {allS['unigram']['macro']:.3f} & {allS['nli']['macro']:.3f} & {allS['judge']['macro']:.3f} \\\\")
+        P = et["macro"]["primary_val_langs"]
+        trows.append(f"Macro, {len(P['langs'])} val.\\ langs & {P['signal']['macro']:.3f} & {P['unigram']['macro']:.3f} & {P['nli']['macro']:.3f} & {P['judge']['macro']:.3f} \\\\")
+        trows.append(f"Macro, all {len(allS['langs'])} & {allS['signal']['macro']:.3f} & {allS['unigram']['macro']:.3f} & {allS['nli']['macro']:.3f} & {allS['judge']['macro']:.3f} \\\\")
         (out / "tab_test.tex").write_text(
             "\\begin{tabular}{lrrrr}\n\\toprule\nLang & " + PRETTY[best] + " & Unigram freq. & NLI & LLM judge \\\\\n\\midrule\n"
             + "\n".join(trows) + "\n\\bottomrule\n\\end{tabular}\n", encoding="utf-8")

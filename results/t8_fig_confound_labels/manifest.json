@@ -1,0 +1,33 @@
+{
+  "run_id": "t8_fig_confound_labels",
+  "git_sha": "4a13aa5547d64d5a203d97cafae2fc0698d9b057",
+  "git_dirty": true,
+  "seed": 0,
+  "args": {
+    "signals_run": "results/t4_signals_val_r2",
+    "seed": 0,
+    "run_name": "t8_fig_confound_labels"
+  },
+  "argv": [
+    "scripts/06_report.py",
+    "--signals-run",
+    "results/t4_signals_val_r2",
+    "--seed",
+    "0",
+    "--run-name",
+    "t8_fig_confound_labels"
+  ],
+  "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+  "packages": {
+    "numpy": "2.5.2",
+    "scipy": "1.18.0",
+    "pandas": "3.0.5",
+    "pyarrow": "25.0.1"
+  },
+  "input_hashes": {
+    "results/t4_signals_val_r2/val_char_table.csv": "dc7e911b30df1ba21f294db74ec3a048133f589b2060f9094193e792ccb05283",
+    "results/t4_signals_val_r2/val_resid_table.csv": "ab20c3db0fe5fc06a980c06857ac3668363f4eae83242d7d85e5954abeb28541"
+  },
+  "started_utc": "2026-12-11T16:06:00.578822+00:00",
+  "finished_utc": "2026-12-11T16:06:02.353345+00:00"
+}

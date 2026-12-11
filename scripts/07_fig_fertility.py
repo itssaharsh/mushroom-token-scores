@@ -51,7 +51,9 @@ def main() -> int:
     fert = pd.read_csv(fert_dir / "fertility_by_lang.csv")
     corr = pd.read_csv(fert_dir / "h4_correlations.csv")
 
-    series = [(best, BLUE, f"best Tier-2 ({best})"), ("tok_neg_z", ORANGE, "tok_neg_z")]
+    pretty = {"tok_neg_z": "z-score", "tok_rank": "rank", "tok_winmax3": "win-max$_3$",
+              "tok_winmax5": "win-max$_5$", "tok_winmax10": "win-max$_{10}$"}
+    series = [(best, BLUE, f"{pretty.get(best, best)} (best signal)"), ("tok_neg_z", ORANGE, "z-score")]
     fig, axes = plt.subplots(1, 2, figsize=(9.5, 3.8), dpi=150, sharey=True)
     fig.patch.set_facecolor("white")
     for ax, (fcol, xlabel) in zip(axes, [("tok_per_char", "tokens per character"),
@@ -76,7 +78,7 @@ def main() -> int:
         ax.set_title("\n".join(titles), fontsize=8, color=INK, loc="left")
     axes[0].set_ylabel("char-level AUROC (validation)", color=INK, fontsize=9)
     axes[0].legend(frameon=False, fontsize=8, loc="lower right", labelcolor=INK)
-    fig.suptitle("H4 preliminary — per-language AUROC vs. tokenizer fertility (10 validation languages)",
+    fig.suptitle("Per-language AUROC vs. tokenizer fertility (10 validation languages)",
                  fontsize=10, color=INK, x=0.01, ha="left")
     fig.tight_layout(rect=(0, 0, 1, 0.93))
     out = ctx.run_dir / "fig_fertility.png"

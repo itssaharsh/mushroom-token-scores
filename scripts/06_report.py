@@ -30,6 +30,8 @@ from src.common import RunContext
 
 BLUE, ORANGE = "#2a78d6", "#eb6834"
 INK, MUTED, GRID = "#0b0b0b", "#52514e", "#e5e4e0"
+PRETTY = {"tok_neg_raw": "raw score", "tok_neg_z": "z-score", "tok_rank": "rank",
+          "tok_winmax3": "win-max$_3$", "tok_winmax5": "win-max$_5$", "tok_winmax10": "win-max$_{10}$"}
 TIER2 = ["tok_neg_raw", "tok_neg_z", "tok_rank", "tok_winmax3", "tok_winmax5", "tok_winmax10"]
 
 
@@ -82,12 +84,12 @@ def main() -> int:
                      color=INK, alpha=0.45, linewidths=0, zorder=3)
     ax_a.axhline(0.5, color=MUTED, linewidth=1, linestyle=(0, (4, 3)))
     ax_a.text(len(order) - 0.5, 0.502, "chance", color=MUTED, fontsize=7.5, ha="right")
-    ax_a.set_xticks(x, order, rotation=20, ha="right", color=INK)
+    ax_a.set_xticks(x, [PRETTY[o] for o in order], rotation=20, ha="right", color=INK)
     ax_a.set_ylabel("char-level AUROC", color=INK, fontsize=9)
     ymin = min(char["auroc"].min(), resid["resid_auroc"].min()) - 0.03
     ax_a.set_ylim(ymin, max(0.75, max(raw_macro) + 0.08))
     ax_a.legend(frameon=False, fontsize=8, loc="upper right", labelcolor=INK)
-    ax_a.set_title("A — signal vs. its confound-residualized self", fontsize=9.5,
+    ax_a.set_title("A. Signal vs. its confound-residualized self", fontsize=9.5,
                    color=INK, loc="left")
 
     # ---- Panel B: Δ over unigram-freq (paired), with per-language dots
@@ -102,13 +104,13 @@ def main() -> int:
     ax_b.axhline(0.05, color=MUTED, linewidth=1, linestyle=(0, (4, 3)))
     ax_b.text(len(order) - 0.5, 0.052, "H5 threshold (+0.05)", color=MUTED,
               fontsize=7.5, ha="right")
-    ax_b.set_xticks(x, order, rotation=20, ha="right", color=INK)
-    ax_b.set_ylabel("Δ AUROC vs unigram-freq", color=INK, fontsize=9)
-    ax_b.set_title("B — beyond the rare-token confound (paired)", fontsize=9.5,
+    ax_b.set_xticks(x, [PRETTY[o] for o in order], rotation=20, ha="right", color=INK)
+    ax_b.set_ylabel("Δ AUROC vs. word frequency", color=INK, fontsize=9)
+    ax_b.set_title("B. Gain over word frequency (paired)", fontsize=9.5,
                    color=INK, loc="left")
 
     fig.suptitle(
-        "Confound decomposition — VALIDATION, macro mean over 10 languages (dots = languages)",
+        "Confound decomposition on validation: macro mean over 10 languages (dots are languages)",
         fontsize=10, color=INK, x=0.01, ha="left",
     )
     fig.tight_layout(rect=(0, 0, 1, 0.94))

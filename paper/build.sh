@@ -10,8 +10,8 @@ CEIL=${CEIL:-results/t2_ceiling_r5}
 SIG=${SIG:-results/t4_signals_val_r2}
 RESP=${RESP:-results/t4_resp_by_lang_r2}
 FERT=${FERT:-results/t4_fertility_val_r2}
-FIGC=${FIGC:-results/t4_fig_confound_r3}
-FIGF=${FIGF:-results/t4_fig_fertility}
+FIGC=${FIGC:-results/t8_fig_confound_labels}
+FIGF=${FIGF:-results/t8_fig_fertility_labels}
 POS=${POS:-results/t4_position_delta_val}
 TEX=${TEX:-final.tex}
 # T5-T7: judge, cascade, the single test run (charter amendment 2026-12-11)

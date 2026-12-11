@@ -87,7 +87,7 @@ def preprocess(t):
 
 
 def parse_tex_authors(t):
-    m = re.search(r'\\IEEEauthorblockN\{([^}]*)\}\s*\\IEEEauthorblockA\{(.*?)\}\}', t, flags=re.S)
+    m = re.search(r'\\IEEEauthorblockN\{([^}]*)\}\s*\\IEEEauthorblockA\{(.*?)\}\s*(?:\\and|\})', t, flags=re.S)
     if not m:
         sys.exit('cannot find IEEEauthorblockN/A in the .tex')
     lines = [x.strip() for x in m.group(2).split('\\\\')]
@@ -624,7 +624,15 @@ def assemble(args, ast, raw, work, bbl, seclabels, floats, placeholders):
         if t == 'Header':
             lvl = b['c'][0]
             runs = inl(b['c'][2], ctx)
-            body.append(para(f'Heading{lvl}', runs, Ctx(cites, refmap, base_i=(lvl in (2, 3, 4)))))
+            if 'unnumbered' in b['c'][1][1]:  # \section* (appendix): unnumbered style, as References
+                body.append(para('Heading5', runs, ctx))
+            else:
+                body.append(para(f'Heading{lvl}', runs, Ctx(cites, refmap, base_i=(lvl in (2, 3, 4)))))
+        elif t == 'CodeBlock':
+            for ln in b['c'][1].split('\n'):
+                body.append('<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="200" w:lineRule="exact"/><w:ind w:start="0" w:firstLine="0"/><w:jc w:val="start"/></w:pPr>'
+                            '<w:r><w:rPr><w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" w:cs="Courier New"/>'
+                            '<w:sz w:val="13"/><w:szCs w:val="13"/></w:rPr><w:t xml:space="preserve">%s</w:t></w:r></w:p>' % escape(ln))
         elif t in ('Para', 'Plain'):
             body.append(para('BodyText', inl(b['c'], ctx), ctx))
         elif t == 'OrderedList':

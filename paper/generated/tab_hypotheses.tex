@@ -2,10 +2,10 @@
 \toprule
 ID & Pre-registered hypothesis & Validation & Test (single run) \\
 \midrule
-H1 & best free signal char-AUROC $\ge 0.70$ (macro) & 0.542 (macro, win-max$_3$); fails & 0.549 (macro, win-max$_3$); fails \\
+H1 & best free signal char-AUROC $\ge 0.70$ (macro) & 0.542 (win-max$_3$, macro over 10 val.\ langs); fails & 0.549 (win-max$_3$, macro over 10 val.\ langs); fails \\
 H2 & gap to LLM judge $\le 0.10$ & $\Delta=+0.241$ $[+0.210, +0.265]$; fails & $\Delta=+0.222$ $[+0.207, +0.238]$; fails \\
 H3 & cascade at 25\% budget keeps $\ge 90\%$ of judge gain & retains 25\% at 25\% calls; vs random $-0.009$ $[-0.062, +0.037]$; fails & retains 21\% at 24\% calls; vs random $-0.013$ $[-0.040, +0.011]$; fails \\
-H4 & AUROC vs fertility $\rho \le -0.4$ & $\rho=-0.07$ $[-0.85, +0.73]$, $p=0.86$; fails & $\rho=-0.04$ $[-0.62, +0.53]$, $p=0.89$; fails \\
+H4 & AUROC vs fertility $\rho \le -0.4$ & $\rho=-0.07$ $[-0.85, +0.73]$, $p=0.86$; not supported (underpowered) & $\rho=-0.04$ $[-0.62, +0.53]$, $p=0.89$; not supported (underpowered) \\
 H5 & free signal beats unigram-frequency by $\ge 0.05$ & $\Delta=-0.014$ $[-0.033, +0.012]$; fails & $\Delta=-0.003$ $[-0.016, +0.010]$; fails \\
 \bottomrule
 \end{tabular}

@@ -44,3 +44,23 @@ Execution notes for the single test run (design unchanged; see charter amendment
   the paper reports both measurements and their machines.
 - `results/t6_eval_val` is the frozen evaluator (`scripts/05_test_eval.py`) applied to the validation runs,
   for the paper's validation column; it reads no test data.
+
+## 2026-12-11 — Paper revision after external review (wording and labelling; no number changed)
+
+No result was re-computed and the test set was not touched. Claims that the earlier draft got wrong or overstated:
+
+| Earlier draft | Corrected to | Evidence |
+|---|---|---|
+| Raw logits "overwhelmingly positive" for 44/47 runs | 43 runs have positive medians (3.1 to 400); falcon-7b-instruct (EN) has median −8.4 but max +5.5, so it is still not a log-probability | macros `nRawPosMedian`, `rawNegModel`, `rawNegMedian`, `rawNegMax` from `results/t4_audit*` via `scripts/08_paper_tables.py` |
+| Test signal/judge AUROC given without a subset | Labelled as the macro over the 10 validation languages; the all-13 macro is reported alongside | `tab_test.tex` rows "Macro, 10 val. langs" and "Macro, all 13" |
+| Test run "reproduces all" validation findings | Removed: position, length and residualized signals were not scored on test | `results/t7_*` contain no position/length scores |
+| Signal advantage over chance "negligible" | "small, though real in 6 of 10 languages" | `nLangsBestAboveChance` |
+| Best signal "0.014 below" word frequency | "no better than" (paired interval includes zero) | `deltaMacroBest` CI |
+| H4 "not supported" | "not supported (underpowered)" | 10 points, CI [−0.85, +0.73] |
+| Named-entity confound "remains pending" | "was not computed" | — |
+| Missing normalizer ruled out generally | Ruled out for Swedish only (49 responses) | `svBest` |
+| Cascade "falsifier holds" | "H3 is falsified" | `cascVsRandomTest` CI |
+
+Figures were regenerated with plain signal names instead of code names (`results/t8_fig_confound_labels`,
+`results/t8_fig_fertility_labels`; `results/t8_fig_fertility_retitle` is an intermediate retitle-only run, superseded).
+Same inputs, same seed; only labels and titles changed.
