@@ -4,7 +4,8 @@ Method & Extra model calls / response & Wall-clock / response & USD / response &
 \midrule
 Token-score signals (all six) & 0 & 18.1 ms & 0 & measured, CPU \\
 Position / length priors & 0 & $<$1 ms & 0 & arithmetic on the text \\
-NLI cross-encoder (top-4 chunks) & 10.6 local forward passes & 41.6 s & 0 & measured, CPU (8 threads) \\
-LLM judge (2 prompt variants) & 1 API call & not run & not run & no API credential in the run environment \\
+NLI cross-encoder (top-4 chunks), validation & 10.6 local forward passes & 41.6 s & 0 & measured, CPU (13th Gen Intel(R) Core(TM) i7-13620H, 8 threads) \\
+NLI cross-encoder, test split & 8.8 local forward passes & 2.0 s & 0 & measured, CPU (Intel(R) Xeon(R) Platinum 8488C, 4 threads) \\
+LLM judge (claude-opus-5, claim-decompose) & 1 API call & 3.6 s (synchronous) & \$0.0107 (batch) / \$0.0214 (sync) & measured, 1,896 test calls \\
 \bottomrule
 \end{tabular}

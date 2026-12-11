@@ -6,5 +6,14 @@
   "resp_by_lang_run": "t4_resp_by_lang_r2",
   "fertility_run": "t4_fertility_val_r2",
   "nli_run": "t5_nli_val_r3",
-  "position_run": "t4_position_delta_val"
+  "position_run": "t4_position_delta_val",
+  "judge_smoke_run": "t5_judge_smoke",
+  "judge_val_run": "t5_judge_val",
+  "judge_test_run": "t7_judge_test_r2",
+  "cascade_val_run": "t6_cascade_val",
+  "cascade_test_run": "t7_cascade_test",
+  "eval_val_run": "t6_eval_val",
+  "eval_test_run": "t7_eval_test",
+  "nli_test_run": "t7_nli_test",
+  "fertility_test_run": "t7_fertility_test"
 }

@@ -379,8 +379,8 @@ def main() -> int:
     if args.nli_run:
         cj = json.loads((Path(args.nli_run) / "cost.json").read_text(encoding="utf-8"))
         crows.append(
-            f"NLI cross-encoder (top-{cj['design']['top_k_chunks']} chunks) & {cj['extra_model_calls_per_response']:.1f} local forward passes & "
-            f"{cj['nli_s_per_response']:.1f} s & 0 & measured, CPU ({cj['torch_threads']} threads) \\\\"
+            f"NLI cross-encoder (top-{cj['design']['top_k_chunks']} chunks), validation & {cj['extra_model_calls_per_response']:.1f} local forward passes & "
+            f"{cj['nli_s_per_response']:.1f} s & 0 & measured, CPU ({tex_escape(cj['cpu_model'])}, {cj['torch_threads']} threads) \\\\"
         )
         N.add("nliSPerResponse", cj["nli_s_per_response"], runs["nli_run"], "{:.1f}")
         N.add("nliSPerPair", cj["nli_s_per_pair"], runs["nli_run"], "{:.2f}")
@@ -417,6 +417,7 @@ def main() -> int:
             N.add("nliTestSPerResponse", ct["nli_s_per_response"], runs["nli_test_run"], "{:.1f}")
             N.add("nliTestCpu", tex_escape(next(iter(cpu_t))), runs["nli_test_run"])
             N.add("nliTestThreads", next(iter(thr_t)), runs["nli_test_run"], "{}")
+            N.add("nliTestShards", len(ct["shards"]), runs["nli_test_run"], "{}")
             N.add("nliTestNScored", ct["n_rows_scored"], runs["nli_test_run"], "{:,}")
             N.add("nliTestNExcluded", ct["n_rows_excluded_no_reference"], runs["nli_test_run"], "{}")
             N.add("nliTestCostRatio", ct["nli_s_per_response"] * 1000 / cost_free["ms_per_response_all_signals"], runs["nli_test_run"], "{:,.0f}")
@@ -426,6 +427,7 @@ def main() -> int:
         )
         N.add("judgeModel", tex_escape(jt["model"]), runs["judge_test_run"])
         N.add("judgeLatency", lat, runs["judge_smoke_run"], "{:.1f}")
+        N.add("judgeSmokeCalls", js["calls"], runs["judge_smoke_run"], "{}")
         N.add("judgeUsdBatch", usd_batch, runs["judge_test_run"], "{:.4f}")
         N.add("judgeUsdSync", 2 * usd_batch, runs["judge_test_run"], "{:.4f}")
         N.add("judgeTestCalls", jt["calls"], runs["judge_test_run"], "{:,}")
@@ -458,12 +460,12 @@ def main() -> int:
             if k == "H1":
                 return f"{h['value']:.3f} (macro, {PRETTY[best]}); {verdict(h)}"
             if k in ("H2", "H5"):
-                return f"$\\Delta={h['value']:+.3f}$ [{h['ci'][0]:+.3f}, {h['ci'][1]:+.3f}]; {verdict(h)}"
+                return f"$\\Delta={h['value']:+.3f}$ $[{h['ci'][0]:+.3f}, {h['ci'][1]:+.3f}]$; {verdict(h)}"
             if k == "H3":
                 c = h["confidence_vs_random_b025"]
                 return (f"retains {100 * h['value']:.0f}\\% at {100 * h['budget_realized']:.0f}\\% calls; "
-                        f"vs random {c['point']:+.3f} [{c['lo']:+.3f}, {c['hi']:+.3f}]; {verdict(h)}")
-            return f"$\\rho={h['value']:+.2f}$ [{h['ci'][0]:+.2f}, {h['ci'][1]:+.2f}], $p={h['p_perm']:.2f}$; {verdict(h)}"
+                        f"vs random ${c['point']:+.3f}$ $[{c['lo']:+.3f}, {c['hi']:+.3f}]$; {verdict(h)}")
+            return f"$\\rho={h['value']:+.2f}$ $[{h['ci'][0]:+.2f}, {h['ci'][1]:+.2f}]$, $p={h['p_perm']:.2f}$; {verdict(h)}"
 
         claims = {"H1": "best free signal char-AUROC $\\ge 0.70$ (macro)", "H2": "gap to LLM judge $\\le 0.10$",
                   "H3": "cascade at 25\\% budget keeps $\\ge 90\\%$ of judge gain",
@@ -496,6 +498,8 @@ def main() -> int:
             N.add(f"cascVsRandomHi{tag}", c["hi"], run, "{:+.3f}")
             N.add(f"hFourRho{tag}", H["H4"]["value"], run, "{:+.2f}")
             N.add(f"hFourP{tag}", H["H4"]["p_perm"], run, "{:.2f}")
+            N.add(f"hFourCI{tag}", f"$[{H['H4']['ci'][0]:+.2f}, {H['H4']['ci'][1]:+.2f}]$", run)
+            N.add(f"hFourNLangs{tag}", H["H4"]["n_langs"], run, "{}")
             N.add(f"nComp{tag}", e["n_comparison_rows"], run, "{:,}")
             N.add(f"nCompLangs{tag}", len(P["langs"]), run, "{}")
         # test scopes: all test languages and the four languages absent from validation

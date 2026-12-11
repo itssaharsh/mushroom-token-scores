@@ -6,6 +6,22 @@
 \newcommand{\bestMinLang}{HI (0.441)}
 \newcommand{\bestTierTwo}{tok\_winmax3}
 \newcommand{\bestTierTwoPretty}{win-max$_3$}
+\newcommand{\cascBTwentyFiveTest}{0.583}
+\newcommand{\cascBTwentyFiveVal}{0.586}
+\newcommand{\cascBudgetPctTest}{24}
+\newcommand{\cascBudgetPctVal}{25}
+\newcommand{\cascCeilTest}{0.773}
+\newcommand{\cascCeilVal}{0.784}
+\newcommand{\cascFloorTest}{0.532}
+\newcommand{\cascFloorVal}{0.522}
+\newcommand{\cascRetPctTest}{21}
+\newcommand{\cascRetPctVal}{25}
+\newcommand{\cascVsRandomHiTest}{+0.011}
+\newcommand{\cascVsRandomHiVal}{+0.037}
+\newcommand{\cascVsRandomLoTest}{-0.040}
+\newcommand{\cascVsRandomLoVal}{-0.062}
+\newcommand{\cascVsRandomTest}{-0.013}
+\newcommand{\cascVsRandomVal}{-0.009}
 \newcommand{\deltaMacroBest}{-0.014}
 \newcommand{\fertMaxLang}{ZH (0.64)}
 \newcommand{\fertMinLang}{FI (0.22)}
@@ -14,16 +30,68 @@
 \newcommand{\hFourCIBestChar}{[-0.85, +0.73]}
 \newcommand{\hFourCIBestWord}{[-0.54, +0.95]}
 \newcommand{\hFourCINegZChar}{[-0.68, +0.70]}
+\newcommand{\hFourCITest}{$[-0.62, +0.53]$}
+\newcommand{\hFourCIVal}{$[-0.85, +0.73]$}
+\newcommand{\hFourNLangsTest}{14}
+\newcommand{\hFourNLangsVal}{10}
 \newcommand{\hFourPBestChar}{0.86}
 \newcommand{\hFourPBestWord}{0.35}
+\newcommand{\hFourPTest}{0.89}
+\newcommand{\hFourPVal}{0.86}
 \newcommand{\hFourRhoBestChar}{-0.07}
 \newcommand{\hFourRhoBestWord}{+0.33}
 \newcommand{\hFourRhoNegZChar}{+0.05}
+\newcommand{\hFourRhoTest}{-0.04}
+\newcommand{\hFourRhoVal}{-0.07}
+\newcommand{\hOneTest}{0.549}
+\newcommand{\hOneVal}{0.542}
 \newcommand{\hiCombiningPct}{30}
+\newcommand{\judgeCostRatio}{200}
+\newcommand{\judgeHiTest}{0.787}
+\newcommand{\judgeHiVal}{0.803}
+\newcommand{\judgeLatency}{3.6}
+\newcommand{\judgeLoTest}{0.758}
+\newcommand{\judgeLoVal}{0.759}
+\newcommand{\judgeMacroAllTest}{0.785}
+\newcommand{\judgeMacroSurpriseTest}{0.830}
+\newcommand{\judgeMacroTest}{0.772}
+\newcommand{\judgeMacroVal}{0.782}
+\newcommand{\judgeMaxRefChars}{12,000}
+\newcommand{\judgeMinusNliHiTest}{+0.230}
+\newcommand{\judgeMinusNliHiVal}{+0.232}
+\newcommand{\judgeMinusNliLoTest}{+0.171}
+\newcommand{\judgeMinusNliLoVal}{+0.160}
+\newcommand{\judgeMinusNliTest}{+0.199}
+\newcommand{\judgeMinusNliVal}{+0.195}
+\newcommand{\judgeMinusSignalHiTest}{+0.238}
+\newcommand{\judgeMinusSignalHiVal}{+0.265}
+\newcommand{\judgeMinusSignalLoTest}{+0.207}
+\newcommand{\judgeMinusSignalLoVal}{+0.210}
+\newcommand{\judgeMinusSignalTest}{+0.222}
+\newcommand{\judgeMinusSignalVal}{+0.241}
+\newcommand{\judgeMinusUnigramHiTest}{+0.235}
+\newcommand{\judgeMinusUnigramHiVal}{+0.251}
+\newcommand{\judgeMinusUnigramLoTest}{+0.204}
+\newcommand{\judgeMinusUnigramLoVal}{+0.203}
+\newcommand{\judgeMinusUnigramTest}{+0.220}
+\newcommand{\judgeMinusUnigramVal}{+0.226}
+\newcommand{\judgeModel}{claude-opus-5}
+\newcommand{\judgeNoRefTest}{6}
+\newcommand{\judgeParseFail}{0}
+\newcommand{\judgeRefTruncTest}{229}
+\newcommand{\judgeSmokeCalls}{20}
+\newcommand{\judgeTestCalls}{1,896}
+\newcommand{\judgeTestUsd}{20.25}
+\newcommand{\judgeTotalUsd}{32.79}
+\newcommand{\judgeUsdBatch}{0.0107}
+\newcommand{\judgeUsdSync}{0.0214}
+\newcommand{\judgeValUsd}{12.23}
+\newcommand{\langsAllTest}{AR, CA, CS, DE, EN, ES, FA, FI, FR, HI, IT, SV, ZH}
 \newcommand{\langsDeltaNeg}{EN (-0.102 [-0.147, -0.070]), ZH (-0.063 [-0.124, -0.002])}
 \newcommand{\langsDeltaPos}{IT (+0.131 [+0.075, +0.190])}
 \newcommand{\langsLengthBelow}{ES (0.250 [0.165, 0.382])}
 \newcommand{\langsPosDeltaNone}{ES, ZH}
+\newcommand{\langsSurpriseTest}{CA, CS, FA}
 \newcommand{\lengthStrataMax}{0.542}
 \newcommand{\lengthStrataMin}{0.510}
 \newcommand{\looENVal}{0.533}
@@ -49,11 +117,17 @@
 \newcommand{\mismatchZH}{2.9}
 \newcommand{\modelStrataMax}{0.624}
 \newcommand{\modelStrataMin}{0.463}
+\newcommand{\nCompLangsTest}{10}
+\newcommand{\nCompLangsVal}{10}
+\newcommand{\nCompTest}{1,783}
+\newcommand{\nCompVal}{494}
 \newcommand{\nFlaggedAll}{83}
 \newcommand{\nFlaggedVal}{2}
+\newcommand{\nHypPassTest}{0}
 \newcommand{\nLangModelRawAboveChance}{6}
 \newcommand{\nLangModelRawBelowChance}{1}
 \newcommand{\nLangModelStrata}{22}
+\newcommand{\nLangsAllTest}{13}
 \newcommand{\nLangsBestAboveChance}{6}
 \newcommand{\nLangsBestBelowChance}{0}
 \newcommand{\nLangsDeltaNeg}{2}
@@ -64,6 +138,7 @@
 \newcommand{\nLangsPosDeltaPos}{8}
 \newcommand{\nLangsPositionBeatsBest}{9}
 \newcommand{\nLangsRespUndefined}{4}
+\newcommand{\nLangsSurpriseTest}{3}
 \newcommand{\nLangsTest}{14}
 \newcommand{\nLangsVal}{10}
 \newcommand{\nLogprobRuns}{3}
@@ -85,11 +160,25 @@
 \newcommand{\nValRows}{499}
 \newcommand{\nliCostRatio}{2,300}
 \newcommand{\nliCpu}{13th Gen Intel(R) Core(TM) i7-13620H}
+\newcommand{\nliHiTest}{0.592}
+\newcommand{\nliHiVal}{0.615}
 \newcommand{\nliHypTrunc}{4}
+\newcommand{\nliLoTest}{0.549}
+\newcommand{\nliLoVal}{0.559}
 \newcommand{\nliMacro}{0.589}
+\newcommand{\nliMacroAllTest}{0.576}
+\newcommand{\nliMacroSurpriseTest}{0.589}
+\newcommand{\nliMacroTest}{0.572}
+\newcommand{\nliMacroVal}{0.587}
 \newcommand{\nliMaxLang}{ES (0.696)}
 \newcommand{\nliMinLang}{HI (0.468)}
 \newcommand{\nliMinusBest}{+0.047}
+\newcommand{\nliMinusSignalHiTest}{+0.048}
+\newcommand{\nliMinusSignalHiVal}{+0.076}
+\newcommand{\nliMinusSignalLoTest}{-0.006}
+\newcommand{\nliMinusSignalLoVal}{+0.010}
+\newcommand{\nliMinusSignalTest}{+0.023}
+\newcommand{\nliMinusSignalVal}{+0.046}
 \newcommand{\nliNExcluded}{3}
 \newcommand{\nliNLangs}{10}
 \newcommand{\nliNLangsAboveChance}{5}
@@ -99,6 +188,13 @@
 \newcommand{\nliRefTrunc}{1}
 \newcommand{\nliSPerPair}{3.92}
 \newcommand{\nliSPerResponse}{41.6}
+\newcommand{\nliTestCostRatio}{113}
+\newcommand{\nliTestCpu}{Intel(R) Xeon(R) Platinum 8488C}
+\newcommand{\nliTestNExcluded}{6}
+\newcommand{\nliTestNScored}{1,896}
+\newcommand{\nliTestSPerResponse}{2.0}
+\newcommand{\nliTestShards}{12}
+\newcommand{\nliTestThreads}{4}
 \newcommand{\nliThreads}{8}
 \newcommand{\posDeltaMacro}{+0.112}
 \newcommand{\posDeltaMacroCI}{[+0.087, +0.133]}
@@ -120,7 +216,29 @@
 \newcommand{\respN}{497}
 \newcommand{\respNClean}{21}
 \newcommand{\respPrevalence}{0.958}
+\newcommand{\signalHiTest}{0.561}
+\newcommand{\signalHiVal}{0.562}
+\newcommand{\signalLoTest}{0.539}
+\newcommand{\signalLoVal}{0.528}
+\newcommand{\signalMacroAllTest}{0.560}
+\newcommand{\signalMacroSurpriseTest}{0.594}
+\newcommand{\signalMacroTest}{0.549}
+\newcommand{\signalMacroVal}{0.541}
+\newcommand{\signalMinusUnigramHiTest}{+0.010}
+\newcommand{\signalMinusUnigramHiVal}{+0.012}
+\newcommand{\signalMinusUnigramLoTest}{-0.016}
+\newcommand{\signalMinusUnigramLoVal}{-0.033}
+\newcommand{\signalMinusUnigramTest}{-0.003}
+\newcommand{\signalMinusUnigramVal}{-0.014}
 \newcommand{\svBest}{0.553}
 \newcommand{\svBestCI}{[0.503, 0.603]}
 \newcommand{\svNegZ}{0.529}
 \newcommand{\svPosition}{0.711}
+\newcommand{\unigramHiTest}{0.562}
+\newcommand{\unigramHiVal}{0.571}
+\newcommand{\unigramLoTest}{0.545}
+\newcommand{\unigramLoVal}{0.541}
+\newcommand{\unigramMacroAllTest}{0.568}
+\newcommand{\unigramMacroSurpriseTest}{0.619}
+\newcommand{\unigramMacroTest}{0.552}
+\newcommand{\unigramMacroVal}{0.556}
