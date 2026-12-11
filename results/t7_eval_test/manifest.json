@@ -1,0 +1,52 @@
+{
+  "run_id": "t7_eval_test",
+  "git_sha": "db3d6989f1a66f79ec493e717d4c446c73032d18",
+  "git_dirty": true,
+  "seed": 0,
+  "args": {
+    "signals_run": "results/t7_signals_test",
+    "judge_run": "results/t7_judge_test_r2",
+    "nli_run": "results/t7_nli_test",
+    "cascade_run": "results/t7_cascade_test",
+    "fertility_run": "results/t7_fertility_test",
+    "frozen": "claims/t7_frozen.json",
+    "seed": 0,
+    "n_boot": 1000,
+    "run_name": "t7_eval_test"
+  },
+  "argv": [
+    "scripts/05_test_eval.py",
+    "--seed",
+    "0",
+    "--signals-run",
+    "results/t7_signals_test",
+    "--judge-run",
+    "results/t7_judge_test_r2",
+    "--nli-run",
+    "results/t7_nli_test",
+    "--cascade-run",
+    "results/t7_cascade_test",
+    "--fertility-run",
+    "results/t7_fertility_test",
+    "--run-name",
+    "t7_eval_test"
+  ],
+  "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+  "packages": {
+    "numpy": "2.5.2",
+    "scipy": "1.18.0",
+    "pandas": "3.0.5",
+    "pyarrow": "25.0.1"
+  },
+  "input_hashes": {
+    "claims/t7_frozen.json": "deec5afafa3251a5b98364c3d99a32eb84cb3d47412538d0438043b39c23bf9a",
+    "results/t7_signals_test/predictions_char.parquet": "c3f53331dc416835129429e09eee94e565bb9c392dff25d789ecc87fb2fd0cbf",
+    "results/t7_judge_test_r2/predictions.json": "b365b9c94070d0ff2406d2299c5ab23577b1d46a17c810b037e4aff4d197c5cd",
+    "results/t7_nli_test/predictions.npz": "c0f4d9cdac5a305fc0d6895f04d35e96c33a3b6ea9150190ebbf7461f821846f",
+    "results/t7_cascade_test/metrics.json": "c17363537fcf3ad7c2e393c4da78bdb5219b9684cdd0c61f05ffafa7e7e4ff5e",
+    "results/t7_cascade_test/cascade_curve.csv": "af930b76c30294b230a72ee6f198590b6fec3dfe5a33da313fa5eb5ec608caf2",
+    "results/t7_fertility_test/h4_correlations.csv": "32f95491af221f34d7bcbfa86d4dce756d5b17f0f6b468beea8ea4f2102ba0fb"
+  },
+  "started_utc": "2026-12-11T13:20:19.032855+00:00",
+  "finished_utc": "2026-12-11T13:53:43.828001+00:00"
+}
