@@ -131,14 +131,16 @@ _WIKI_URL_RE = re.compile(
 # ------------------------------------------------------------- wikipedia
 
 
+def reference_cache_path(url: str) -> Path:
+    return CACHE_DIR / "wiki" / f"{hashlib.sha256(url.encode()).hexdigest()[:24]}.txt"
+
+
 def fetch_reference(url: str, timeout: int = 60) -> str | None:
     """Fetch and cache the plain-text extract of a Wikipedia article."""
     import requests
 
-    cache = CACHE_DIR / "wiki"
-    cache.mkdir(parents=True, exist_ok=True)
-    key = hashlib.sha256(url.encode()).hexdigest()[:24]
-    path = cache / f"{key}.txt"
+    path = reference_cache_path(url)
+    path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
         return path.read_text(encoding="utf-8")
     m = _WIKI_URL_RE.match(url.strip())

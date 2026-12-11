@@ -24,7 +24,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from src.baselines.judge import fetch_reference
+from src.baselines.judge import fetch_reference, reference_cache_path
 from src.baselines.nli import (
     CHUNK_CHARS,
     MAX_CHUNKS,
@@ -47,6 +47,38 @@ def _cpu_model() -> str:
         return "unknown"
 
 
+_WAITED = {"s": 0.0}
+
+
+def _rows_with_refs(df, wait: bool, ctx, poll_s: int = 30):
+    """Yield (row, reference). Without wait: (row, None) in shard order, the caller fetches.
+    With wait: rows whose reference is cached first, polling the cache; never touches the network."""
+    if not wait:
+        for _, r in df.iterrows():
+            yield r, None
+        return
+    pending = [r for _, r in df.iterrows()]
+    done_marker = reference_cache_path("x").parent / "_PREFETCH_DONE"
+    while pending:
+        final = done_marker.exists()  # read before the scan, so no file written after it is missed
+        still = []
+        for r in pending:
+            wiki = r["wikipedia_url"] if isinstance(r["wikipedia_url"], str) else None
+            path = reference_cache_path(wiki) if wiki else None
+            if path is not None and path.exists():
+                yield r, path.read_text(encoding="utf-8")
+            elif path is None or final:
+                yield r, None
+            else:
+                still.append(r)
+        if still and len(still) == len(pending):
+            t0 = time.monotonic()
+            time.sleep(poll_s)
+            _WAITED["s"] += time.monotonic() - t0
+        pending = still
+    ctx.log(f"waited {_WAITED['s']:.0f}s for references to reach the cache")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, default=0)
@@ -59,6 +91,9 @@ def main() -> int:
     ap.add_argument("--device", default="cpu", help="cpu or cuda (scores identical design; timing differs)")
     ap.add_argument("--shard", type=int, default=0, help="score rows shard::n-shards (merge: 03d_nli_merge.py)")
     ap.add_argument("--n-shards", type=int, default=1)
+    ap.add_argument("--wait-for-cache", action="store_true",
+                    help="never fetch: score rows as their reference appears in cache/wiki; a reference still absent "
+                         "once cache/wiki/_PREFETCH_DONE exists counts as no reference (row excluded, counted)")
     args = ap.parse_args()
     pre = "val" if args.split == "validation" else "test"
 
@@ -81,15 +116,16 @@ def main() -> int:
     nli_s = 0.0
     fetch_s = 0.0
     t_start = time.monotonic()
-    for i, (_, r) in enumerate(df.iterrows()):
-        wiki = r["wikipedia_url"] if isinstance(r["wikipedia_url"], str) else None
-        t0 = time.monotonic()
-        try:
-            ref = fetch_reference(wiki) if wiki else None
-        except Exception as e:  # noqa: BLE001 — fetch failure is logged, row excluded below
-            ctx.log(f"wiki fetch failed for {r['id']}: {e}")
-            ref = None
-        fetch_s += time.monotonic() - t0
+    for i, (r, ref) in enumerate(_rows_with_refs(df, args.wait_for_cache, ctx)):
+        if not args.wait_for_cache:
+            wiki = r["wikipedia_url"] if isinstance(r["wikipedia_url"], str) else None
+            t0 = time.monotonic()
+            try:
+                ref = fetch_reference(wiki) if wiki else None
+            except Exception as e:  # noqa: BLE001 — fetch failure is logged, row excluded below
+                ctx.log(f"wiki fetch failed for {r['id']}: {e}")
+                ref = None
+            fetch_s += time.monotonic() - t0
         text = r["model_output_text"]
         t0 = time.monotonic()
         try:
@@ -146,6 +182,7 @@ def main() -> int:
                 "n_hypotheses_truncated": scorer.n_long_hypotheses,
                 "n_references_truncated": n_refs_truncated,
                 "nli_inference_s": nli_s, "reference_fetch_s": fetch_s, "wall_clock_s": wall,
+                "cache_wait_s": _WAITED["s"], "wait_for_cache": args.wait_for_cache,
                 "nli_s_per_pair": nli_s / max(1, n_pairs_total),
                 "nli_s_per_response": nli_s / max(1, len(rows)),
                 "extra_model_calls_per_response": n_pairs_total / max(1, len(rows)),
