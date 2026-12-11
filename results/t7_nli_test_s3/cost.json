@@ -1,0 +1,31 @@
+{
+  "model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+  "device": "cpu",
+  "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+  "gpu_model": null,
+  "torch_threads": 4,
+  "design": {
+    "top_k_chunks": 4,
+    "chunk_chars": 600,
+    "max_chunks": 400,
+    "max_length_tokens": 384
+  },
+  "n_rows_scored": 158,
+  "n_rows_excluded_no_reference": 1,
+  "n_nli_pairs": 1487,
+  "n_hypotheses_truncated": 0,
+  "n_references_truncated": 0,
+  "nli_inference_s": 365.4777090369953,
+  "reference_fetch_s": 0.0,
+  "wall_clock_s": 2885.5982248439996,
+  "cache_wait_s": 2520.0112740579953,
+  "wait_for_cache": true,
+  "nli_s_per_pair": 0.2457819159630096,
+  "nli_s_per_response": 2.313150057196173,
+  "extra_model_calls_per_response": 9.41139240506329,
+  "shard": 3,
+  "n_shards": 12,
+  "n_split_rows": 1902,
+  "usd": 0.0,
+  "note": "cpu inference; zero API cost; fetch time excluded from nli_*"
+}

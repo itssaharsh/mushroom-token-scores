@@ -1,0 +1,49 @@
+{
+  "run_id": "t7_nli_test_s4",
+  "git_sha": "468ed4df0f7b5135e2afa9e810bb4ec34d99ad78",
+  "git_dirty": true,
+  "seed": 0,
+  "args": {
+    "seed": 0,
+    "limit": null,
+    "n_boot": 1000,
+    "threads": 4,
+    "top_k": 4,
+    "run_name": "t7_nli_test_s4",
+    "split": "test",
+    "device": "cpu",
+    "shard": 4,
+    "n_shards": 12,
+    "wait_for_cache": true
+  },
+  "argv": [
+    "scripts/03b_nli.py",
+    "--seed",
+    "0",
+    "--split",
+    "test",
+    "--device",
+    "cpu",
+    "--threads",
+    "4",
+    "--shard",
+    "4",
+    "--n-shards",
+    "12",
+    "--wait-for-cache",
+    "--run-name",
+    "t7_nli_test_s4"
+  ],
+  "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+  "packages": {
+    "numpy": "2.5.2",
+    "scipy": "1.18.0",
+    "pandas": "3.0.5",
+    "pyarrow": "25.0.1"
+  },
+  "input_hashes": {
+    "/home/ubuntu/r/data/mu-shroom/all/test-00000-of-00001.parquet": "6d5a2bffc0cdc753ce7f98b48609706f7cb911b846c87a71f75a5cdade7229f7"
+  },
+  "started_utc": "2026-12-11T12:10:40.493434+00:00",
+  "finished_utc": "2026-12-11T12:56:32.775962+00:00"
+}

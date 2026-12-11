@@ -1,0 +1,144 @@
+{
+  "model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+  "design": {
+    "top_k_chunks": 4,
+    "chunk_chars": 600,
+    "max_chunks": 400,
+    "max_length_tokens": 384
+  },
+  "shards": [
+    {
+      "run": "t7_nli_test_s0",
+      "shard": 0,
+      "device": "cpu",
+      "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+      "torch_threads": 4,
+      "n_rows_scored": 159,
+      "nli_inference_s": 278.9935516930045,
+      "wall_clock_s": 3099.118794013001
+    },
+    {
+      "run": "t7_nli_test_s1",
+      "shard": 1,
+      "device": "cpu",
+      "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+      "torch_threads": 4,
+      "n_rows_scored": 158,
+      "nli_inference_s": 384.51710422299766,
+      "wall_clock_s": 2964.6366577029994
+    },
+    {
+      "run": "t7_nli_test_s2",
+      "shard": 2,
+      "device": "cpu",
+      "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+      "torch_threads": 4,
+      "n_rows_scored": 157,
+      "nli_inference_s": 344.24647202700453,
+      "wall_clock_s": 2924.376299214
+    },
+    {
+      "run": "t7_nli_test_s3",
+      "shard": 3,
+      "device": "cpu",
+      "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+      "torch_threads": 4,
+      "n_rows_scored": 158,
+      "nli_inference_s": 365.4777090369953,
+      "wall_clock_s": 2885.5982248439996
+    },
+    {
+      "run": "t7_nli_test_s4",
+      "shard": 4,
+      "device": "cpu",
+      "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+      "torch_threads": 4,
+      "n_rows_scored": 159,
+      "nli_inference_s": 331.5229935759917,
+      "wall_clock_s": 2731.6446538439995
+    },
+    {
+      "run": "t7_nli_test_s5",
+      "shard": 5,
+      "device": "cpu",
+      "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+      "torch_threads": 4,
+      "n_rows_scored": 159,
+      "nli_inference_s": 346.1974084110043,
+      "wall_clock_s": 2836.3195682719997
+    },
+    {
+      "run": "t7_nli_test_s6",
+      "shard": 6,
+      "device": "cpu",
+      "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+      "torch_threads": 4,
+      "n_rows_scored": 158,
+      "nli_inference_s": 372.44870647001517,
+      "wall_clock_s": 2622.564598461
+    },
+    {
+      "run": "t7_nli_test_s7",
+      "shard": 7,
+      "device": "cpu",
+      "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+      "torch_threads": 4,
+      "n_rows_scored": 158,
+      "nli_inference_s": 309.4810202100016,
+      "wall_clock_s": 2589.605520267999
+    },
+    {
+      "run": "t7_nli_test_s8",
+      "shard": 8,
+      "device": "cpu",
+      "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+      "torch_threads": 4,
+      "n_rows_scored": 158,
+      "nli_inference_s": 341.04274696099765,
+      "wall_clock_s": 2741.1707354950004
+    },
+    {
+      "run": "t7_nli_test_s9",
+      "shard": 9,
+      "device": "cpu",
+      "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+      "torch_threads": 4,
+      "n_rows_scored": 156,
+      "nli_inference_s": 317.6054257959895,
+      "wall_clock_s": 2717.7356082839997
+    },
+    {
+      "run": "t7_nli_test_s10b",
+      "shard": 10,
+      "device": "cpu",
+      "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+      "torch_threads": 4,
+      "n_rows_scored": 158,
+      "nli_inference_s": 246.53485519097921,
+      "wall_clock_s": 246.59101205799925
+    },
+    {
+      "run": "t7_nli_test_s11b",
+      "shard": 11,
+      "device": "cpu",
+      "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+      "torch_threads": 4,
+      "n_rows_scored": 158,
+      "nli_inference_s": 236.07700627400482,
+      "wall_clock_s": 236.13313401599953
+    }
+  ],
+  "n_rows_scored": 1896,
+  "n_rows_excluded_no_reference": 6,
+  "n_nli_pairs": 16699,
+  "n_hypotheses_truncated": 0,
+  "n_references_truncated": 0,
+  "nli_inference_s": 3874.144999868986,
+  "reference_fetch_s": 0.0,
+  "wall_clock_s": 3099.118794013001,
+  "nli_s_per_pair": 0.23199862266417065,
+  "nli_s_per_response": 2.043325421871828,
+  "extra_model_calls_per_response": 8.807489451476794,
+  "usd": 0.0,
+  "note": "sharded run; nli_* are CPU-seconds summed over shards on heterogeneous machines (see shards); the cost axis uses the validation measurement"
+}
