@@ -1,4 +1,4 @@
-"""T5 — LLM-judge baseline on VALIDATION, with measured cost.
+"""T5 — LLM-judge baseline (validation; --split test for the single T7 run), with measured cost.
 
 SPENDS REAL MONEY. Guarded twice: requires --i-understand-cost, and an
 available Anthropic credential. Responses are disk-cached (cache/judge/), so
@@ -21,10 +21,13 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.baselines.judge import (
+    BATCH_DISCOUNT,
     DEFAULT_MODEL,
     MAX_REFERENCE_CHARS,
     PRICES,
     PRICES_DATE,
+    batch_fill_cache,
+    build_request,
     fetch_reference,
     judge_record,
 )
@@ -43,6 +46,11 @@ def main() -> int:
     ap.add_argument("--limit", type=int, default=None, help="first N rows (smoke test)")
     ap.add_argument("--i-understand-cost", action="store_true")
     ap.add_argument("--run-name", default="t5_judge_val")
+    ap.add_argument("--split", default="validation", choices=["validation", "test"])
+    ap.add_argument("--batch", action="store_true",
+                    help="send uncached calls through the Message Batches API (50%% price)")
+    ap.add_argument("--max-usd", type=float, default=None,
+                    help="hard spend cap for THIS run's uncached calls")
     args = ap.parse_args()
 
     if not args.i_understand_cost:
@@ -52,13 +60,52 @@ def main() -> int:
     import anthropic
 
     client = anthropic.Anthropic(max_retries=5)  # env key or `ant auth login` profile
+    spent_new = 0.0  # USD of calls made by THIS run (cache hits excluded)
 
     ctx = RunContext(args.run_name, vars(args), seed=args.seed)
-    ctx.add_input(download("validation", config="all"))
-    df = load_df("validation", config="all")
+    ctx.add_input(download(args.split, config="all"))
+    df = load_df(args.split, config="all")
     if args.limit:
         df = df.head(args.limit)
-    ctx.log(f"judging {len(df)} validation rows, model={args.model}, variants={args.variants}")
+    ctx.log(f"judging {len(df)} {args.split} rows, model={args.model}, variants={args.variants}")
+
+    if args.batch:
+        reqs, cached_usd = [], []
+        price = PRICES[args.model]
+        for _, r in df.iterrows():
+            wiki = r["wikipedia_url"] if isinstance(r["wikipedia_url"], str) else None
+            try:
+                ref = fetch_reference(wiki) if wiki else None
+            except Exception:
+                ref = None  # the main loop logs and counts this row
+            if ref is None:
+                continue
+            for variant in args.variants:
+                params, cpath, _ = build_request(
+                    model=args.model, variant=variant, record_id=str(r["id"]),
+                    question=str(r["model_input"]), answer=r["model_output_text"],
+                    lang=str(r["lang"]).upper(), wiki_url=wiki, reference=ref,
+                )
+                reqs.append((params, cpath))
+                if cpath.exists():
+                    d = json.loads(cpath.read_text(encoding="utf-8"))
+                    cached_usd.append((d["prompt_tokens"] * price["input"]
+                                       + d["completion_tokens"] * price["output"]) / 1e6)
+        n_todo = sum(not c.exists() for _, c in reqs)
+        if n_todo and args.max_usd is not None:
+            if not cached_usd:
+                ctx.log("refusing batch: no cached calls to project cost from; run a --limit smoke test first")
+                return 3
+            proj = n_todo * float(np.mean(cached_usd)) * BATCH_DISCOUNT
+            ctx.log(f"batch projection: {n_todo} calls x mean ${np.mean(cached_usd):.4f} x "
+                    f"{BATCH_DISCOUNT} = ${proj:.2f} (cap ${args.max_usd:.2f})")
+            if proj > args.max_usd:
+                ctx.log("refusing batch: projected cost exceeds --max-usd")
+                return 3
+        info = batch_fill_cache(client, reqs, log=ctx.log)
+        ctx.log(f"batch pre-pass: {info}")
+        with open(ctx.run_dir / "batch_info.json", "w") as f:
+            json.dump(info, f, indent=2)
     ctx.log(
         "self-preference confound note: generators are open-weight HF models "
         "(Llama/Qwen/Mistral/...), judge is a Claude model — no family overlap."
@@ -69,7 +116,8 @@ def main() -> int:
                   "price_date": PRICES_DATE, "calls": 0, "cached_calls": 0,
                   "prompt_tokens": 0, "completion_tokens": 0, "usd": 0.0, "wall_s": 0.0,
                   "max_reference_chars": MAX_REFERENCE_CHARS, "n_references_truncated": 0,
-                  "stop_reasons": {}, "n_parse_failures": 0}
+                  "stop_reasons": {}, "n_parse_failures": 0, "batch_calls": 0,
+                  "batch_discount": BATCH_DISCOUNT}
     n_no_ref = 0
     for _, r in df.iterrows():
         text = r["model_output_text"]
@@ -90,6 +138,10 @@ def main() -> int:
             [tuple(int(x) for x in s) for s in r["hard_labels"]], len(text)
         )
         for variant in args.variants:
+            if args.max_usd is not None and spent_new >= args.max_usd:
+                ctx.log(f"STOP: --max-usd {args.max_usd} reached; remaining calls not made")
+                cost["stopped_at_cap"] = True
+                break
             res = judge_record(
                 client=client, model=args.model, variant=variant,
                 record_id=str(r["id"]), question=str(r["model_input"]),
@@ -119,12 +171,15 @@ def main() -> int:
                     "usd": res.usd, "latency_s": res.latency_s, "cached": res.cached,
                 }
             )
+            if not res.cached:
+                spent_new += res.usd
             cost["calls"] += 1
             cost["cached_calls"] += int(res.cached)
+            cost["batch_calls"] += int(bool(res.raw.get("batch")))
             cost["prompt_tokens"] += res.prompt_tokens
             cost["completion_tokens"] += res.completion_tokens
             cost["usd"] += res.usd
-            cost["wall_s"] += 0.0 if res.cached else res.latency_s
+            cost["wall_s"] += 0.0 if res.cached else (res.latency_s or 0.0)
         if cost["calls"] % 50 == 0:
             ctx.log(f"{cost['calls']} calls, ${cost['usd']:.2f} so far")
 

@@ -34,9 +34,10 @@ from src.common import CACHE_DIR
 DEFAULT_MODEL = "claude-opus-5"
 
 # USD per 1M tokens; source: claude-api skill "Current Models" table, cache
-# date 2026-06-24. Re-verify on platform.claude.com before the paper's cost
-# figures are finalized.
-PRICES_DATE = "2026-06-24"
+# date 2026-11-03 (re-checked 2026-12-11: opus-5 row unchanged at 5/25).
+# Message Batches API bills 50% of these rates (same skill, batches.md).
+PRICES_DATE = "2026-11-03"
+BATCH_DISCOUNT = 0.5
 PRICES = {
     "claude-opus-5": {"input": 5.00, "output": 25.00},
     "claude-sonnet-5": {"input": 2.00, "output": 10.00},  # was 3/15 (= sonnet-4-6 row); fixed 2026-09-23
@@ -187,7 +188,7 @@ class JudgeResult:
     n_locate_failures: int  # quotes that could not be found in the answer
     prompt_tokens: int
     completion_tokens: int
-    latency_s: float
+    latency_s: float | None  # None for Message Batches results (no per-call latency)
     usd: float
     cached: bool
     raw: dict
@@ -263,6 +264,102 @@ def locate_quotes(quotes: list[str], answer: str) -> tuple[list[tuple[int, int]]
     return spans, failures
 
 
+def build_request(
+    *,
+    model: str,
+    variant: str,
+    record_id: str,
+    question: str,
+    answer: str,
+    lang: str,
+    wiki_url: str | None,
+    reference: str | None,
+    max_tokens: int = 16000,
+) -> tuple[dict, Path, bool]:
+    """Request params, cache path and reference-truncation flag for one call.
+    Shared by the synchronous and the Message Batches paths, so both hit the
+    same cache key (model, prompt, max_tokens, output config)."""
+    reference_truncated = bool(reference) and len(reference or "") > MAX_REFERENCE_CHARS
+    ref = (reference or "")[:MAX_REFERENCE_CHARS] or "(no reference document available)"
+    prompt = PROMPT_VARIANTS[variant].format(
+        question=question, reference=ref, answer=answer, lang=lang,
+        wiki_url=wiki_url or "unavailable",
+    )
+    output_config = {"format": {"type": "json_schema", "schema": SPAN_SCHEMA}}
+    payload_hash = hashlib.sha256(
+        json.dumps(
+            {"m": model, "p": prompt, "mt": max_tokens, "oc": output_config}, sort_keys=True
+        ).encode()
+    ).hexdigest()[:16]
+    params = {
+        "model": model,
+        "max_tokens": max_tokens,
+        "output_config": output_config,
+        "messages": [{"role": "user", "content": prompt}],
+    }
+    return params, _cache_path(model, variant, record_id, payload_hash), reference_truncated
+
+
+def _cache_entry(msg, latency: float | None, batch: bool) -> dict:
+    """Normalize a Message into the cache record (parse failures counted, never raised)."""
+    body: dict
+    if msg.stop_reason == "refusal":
+        body, parse_error = {"spans": []}, "refusal"
+    else:
+        text = next((b.text for b in msg.content if b.type == "text"), None)
+        if text is None:
+            body, parse_error = {"spans": []}, "no_text_block"
+        else:
+            try:
+                body, parse_error = json.loads(text), None
+            except json.JSONDecodeError:
+                body, parse_error = {"spans": []}, "json_decode"
+    return {
+        "body": body,
+        "parse_error": parse_error,
+        "stop_reason": msg.stop_reason,
+        "prompt_tokens": msg.usage.input_tokens,
+        "completion_tokens": msg.usage.output_tokens,
+        "latency_s": latency,
+        "batch": batch,
+    }
+
+
+def batch_fill_cache(client, requests: list[tuple[dict, Path]], poll_s: float = 30.0,
+                     log=print) -> dict:
+    """Send every uncached request through the Message Batches API (50% price)
+    and write each result to its cache file. Errored/expired requests are left
+    uncached and counted; the caller's synchronous path then retries them."""
+    todo = [(p, c) for p, c in requests if not c.exists()]
+    info: dict = {"submitted": len(todo), "succeeded": 0, "errored": 0, "batch_ids": []}
+    if not todo:
+        return info
+    by_id: dict[str, Path] = {}
+    reqs = []
+    for i, (params, cpath) in enumerate(todo):
+        cid = f"r{i}"
+        by_id[cid] = cpath
+        reqs.append({"custom_id": cid, "params": params})
+    for start in range(0, len(reqs), 5000):  # well under the 100k / 256 MB batch limits
+        batch = client.messages.batches.create(requests=reqs[start:start + 5000])
+        info["batch_ids"].append(batch.id)
+        log(f"batch {batch.id}: {len(reqs[start:start + 5000])} requests submitted")
+        while True:
+            b = client.messages.batches.retrieve(batch.id)
+            if b.processing_status == "ended":
+                break
+            log(f"batch {batch.id}: {b.processing_status}, processing={b.request_counts.processing}")
+            time.sleep(poll_s)
+        for res in client.messages.batches.results(batch.id):
+            if res.result.type == "succeeded":
+                entry = _cache_entry(res.result.message, None, batch=True)
+                by_id[res.custom_id].write_text(json.dumps(entry, ensure_ascii=False), encoding="utf-8")
+                info["succeeded"] += 1
+            else:
+                info["errored"] += 1
+    return info
+
+
 def judge_record(
     *,
     client,
@@ -282,53 +379,19 @@ def judge_record(
     plus text, so the budget is generous (16k); a response with no text block
     (thinking exhausted the budget) is a counted parse failure, never a crash
     (review finding 2026-09-23). The output config is part of the cache key."""
-    reference_truncated = bool(reference) and len(reference or "") > MAX_REFERENCE_CHARS
-    ref = (reference or "")[:MAX_REFERENCE_CHARS] or "(no reference document available)"
-    prompt = PROMPT_VARIANTS[variant].format(
-        question=question, reference=ref, answer=answer, lang=lang,
-        wiki_url=wiki_url or "unavailable",
+    params, cpath, reference_truncated = build_request(
+        model=model, variant=variant, record_id=record_id, question=question,
+        answer=answer, lang=lang, wiki_url=wiki_url, reference=reference,
+        max_tokens=max_tokens,
     )
-    output_config = {"format": {"type": "json_schema", "schema": SPAN_SCHEMA}}
-    payload_hash = hashlib.sha256(
-        json.dumps(
-            {"m": model, "p": prompt, "mt": max_tokens, "oc": output_config}, sort_keys=True
-        ).encode()
-    ).hexdigest()[:16]
-    cpath = _cache_path(model, variant, record_id, payload_hash)
 
     if cpath.exists():
         data = json.loads(cpath.read_text(encoding="utf-8"))
         cached = True
     else:
         t0 = time.monotonic()
-        resp = client.messages.create(
-            model=model,
-            max_tokens=max_tokens,
-            output_config=output_config,
-            messages=[{"role": "user", "content": prompt}],
-        )
-        latency = time.monotonic() - t0
-        body: dict
-        if resp.stop_reason == "refusal":
-            body = {"spans": []}
-            parse_error = "refusal"
-        else:
-            text = next((b.text for b in resp.content if b.type == "text"), None)
-            if text is None:
-                body, parse_error = {"spans": []}, "no_text_block"
-            else:
-                try:
-                    body, parse_error = json.loads(text), None
-                except json.JSONDecodeError:
-                    body, parse_error = {"spans": []}, "json_decode"
-        data = {
-            "body": body,
-            "parse_error": parse_error,
-            "stop_reason": resp.stop_reason,
-            "prompt_tokens": resp.usage.input_tokens,
-            "completion_tokens": resp.usage.output_tokens,
-            "latency_s": latency,
-        }
+        resp = client.messages.create(**params)
+        data = _cache_entry(resp, time.monotonic() - t0, batch=False)
         cpath.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
         cached = False
 
@@ -341,7 +404,7 @@ def judge_record(
     usd = (
         data["prompt_tokens"] * price["input"]
         + data["completion_tokens"] * price["output"]
-    ) / 1e6
+    ) / 1e6 * (BATCH_DISCOUNT if data.get("batch") else 1.0)
     return JudgeResult(
         spans=spans,
         confidences=confs,
