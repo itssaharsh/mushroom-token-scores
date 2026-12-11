@@ -1,0 +1,68 @@
+[2026-12-11T12:56:57.442235+00:00] judging 1902 test rows, model=claude-opus-5, variants=['decompose']
+[2026-12-11T12:57:03.993649+00:00] batch projection: 1896 calls x $0.01225 = $23.23 (cap $27.50; chunked, hard stop at cap)
+[2026-12-11T12:57:05.519014+00:00] batch msgbatch_01SR7zY2rH3EsK8XAftz58cm: 400 requests submitted
+[2026-12-11T12:57:05.941285+00:00] batch msgbatch_01SR7zY2rH3EsK8XAftz58cm: in_progress, processing=400
+[2026-12-11T12:57:36.360498+00:00] batch msgbatch_01SR7zY2rH3EsK8XAftz58cm: in_progress, processing=400
+[2026-12-11T12:58:07.050287+00:00] batch msgbatch_01SR7zY2rH3EsK8XAftz58cm: in_progress, processing=400
+[2026-12-11T12:58:37.499470+00:00] batch msgbatch_01SR7zY2rH3EsK8XAftz58cm: in_progress, processing=400
+[2026-12-11T12:59:07.950913+00:00] batch msgbatch_01SR7zY2rH3EsK8XAftz58cm: in_progress, processing=400
+[2026-12-11T12:59:41.768899+00:00] batch msgbatch_01WkjvfZ7HnH1hZdPjoe87CN: 400 requests submitted
+[2026-12-11T12:59:42.145477+00:00] batch msgbatch_01WkjvfZ7HnH1hZdPjoe87CN: in_progress, processing=400
+[2026-12-11T13:00:12.591127+00:00] batch msgbatch_01WkjvfZ7HnH1hZdPjoe87CN: in_progress, processing=400
+[2026-12-11T13:00:43.033086+00:00] batch msgbatch_01WkjvfZ7HnH1hZdPjoe87CN: in_progress, processing=400
+[2026-12-11T13:01:13.432006+00:00] batch msgbatch_01WkjvfZ7HnH1hZdPjoe87CN: in_progress, processing=400
+[2026-12-11T13:01:46.249026+00:00] batch msgbatch_01TMb7bAcbHAK7dpSyv2zDZR: 400 requests submitted
+[2026-12-11T13:01:46.602537+00:00] batch msgbatch_01TMb7bAcbHAK7dpSyv2zDZR: in_progress, processing=400
+[2026-12-11T13:02:17.040547+00:00] batch msgbatch_01TMb7bAcbHAK7dpSyv2zDZR: in_progress, processing=400
+[2026-12-11T13:02:47.465757+00:00] batch msgbatch_01TMb7bAcbHAK7dpSyv2zDZR: in_progress, processing=400
+[2026-12-11T13:03:17.893664+00:00] batch msgbatch_01TMb7bAcbHAK7dpSyv2zDZR: in_progress, processing=400
+[2026-12-11T13:03:51.179827+00:00] batch msgbatch_01GwLMKK6G6DFFK5fGTycS5X: 400 requests submitted
+[2026-12-11T13:03:51.535165+00:00] batch msgbatch_01GwLMKK6G6DFFK5fGTycS5X: in_progress, processing=400
+[2026-12-11T13:04:22.011014+00:00] batch msgbatch_01GwLMKK6G6DFFK5fGTycS5X: in_progress, processing=400
+[2026-12-11T13:04:52.448234+00:00] batch msgbatch_01GwLMKK6G6DFFK5fGTycS5X: in_progress, processing=400
+[2026-12-11T13:05:22.875925+00:00] batch msgbatch_01GwLMKK6G6DFFK5fGTycS5X: in_progress, processing=400
+[2026-12-11T13:05:56.060537+00:00] batch msgbatch_019oEKMHHf6hLdBUrwJS3kuG: 296 requests submitted
+[2026-12-11T13:05:56.442458+00:00] batch msgbatch_019oEKMHHf6hLdBUrwJS3kuG: in_progress, processing=296
+[2026-12-11T13:06:27.135280+00:00] batch msgbatch_019oEKMHHf6hLdBUrwJS3kuG: in_progress, processing=296
+[2026-12-11T13:06:57.554634+00:00] batch msgbatch_019oEKMHHf6hLdBUrwJS3kuG: in_progress, processing=296
+[2026-12-11T13:07:27.959181+00:00] batch msgbatch_019oEKMHHf6hLdBUrwJS3kuG: in_progress, processing=296
+[2026-12-11T13:07:59.819638+00:00] batch pre-pass: {'submitted': 1896, 'succeeded': 1896, 'errored': 0, 'batch_ids': ['msgbatch_01SR7zY2rH3EsK8XAftz58cm', 'msgbatch_01WkjvfZ7HnH1hZdPjoe87CN', 'msgbatch_01TMb7bAcbHAK7dpSyv2zDZR', 'msgbatch_01GwLMKK6G6DFFK5fGTycS5X', 'msgbatch_019oEKMHHf6hLdBUrwJS3kuG'], 'usd': 20.245432500000017, 'not_sent_cap': 0}
+[2026-12-11T13:07:59.825966+00:00] self-preference confound note: generators are open-weight HF models (Llama/Qwen/Mistral/...), judge is a Claude model — no family overlap.
+[2026-12-11T13:08:00.012204+00:00] 50 calls, $0.36 so far
+[2026-12-11T13:08:00.095600+00:00] 100 calls, $0.74 so far
+[2026-12-11T13:08:00.169293+00:00] 150 calls, $1.13 so far
+[2026-12-11T13:08:00.246519+00:00] 200 calls, $1.49 so far
+[2026-12-11T13:08:00.314359+00:00] 250 calls, $1.91 so far
+[2026-12-11T13:08:00.404120+00:00] 300 calls, $2.75 so far
+[2026-12-11T13:08:00.496446+00:00] 350 calls, $3.64 so far
+[2026-12-11T13:08:00.560146+00:00] 400 calls, $4.14 so far
+[2026-12-11T13:08:00.647320+00:00] 450 calls, $4.69 so far
+[2026-12-11T13:08:00.717083+00:00] 500 calls, $5.19 so far
+[2026-12-11T13:08:00.795076+00:00] 550 calls, $5.64 so far
+[2026-12-11T13:08:00.862440+00:00] 600 calls, $6.06 so far
+[2026-12-11T13:08:00.940339+00:00] 650 calls, $6.65 so far
+[2026-12-11T13:08:01.018902+00:00] 700 calls, $7.26 so far
+[2026-12-11T13:08:01.095233+00:00] 750 calls, $7.84 so far
+[2026-12-11T13:08:01.185104+00:00] 800 calls, $8.43 so far
+[2026-12-11T13:08:01.259233+00:00] 850 calls, $8.85 so far
+[2026-12-11T13:08:01.326866+00:00] 900 calls, $9.29 so far
+[2026-12-11T13:08:01.436652+00:00] 950 calls, $10.27 so far
+[2026-12-11T13:08:01.536886+00:00] 1000 calls, $11.21 so far
+[2026-12-11T13:08:01.617185+00:00] 1050 calls, $11.68 so far
+[2026-12-11T13:08:01.692429+00:00] 1100 calls, $12.15 so far
+[2026-12-11T13:08:01.763709+00:00] 1150 calls, $12.54 so far
+[2026-12-11T13:08:01.839520+00:00] 1200 calls, $13.10 so far
+[2026-12-11T13:08:01.907165+00:00] 1250 calls, $13.62 so far
+[2026-12-11T13:08:01.977341+00:00] 1300 calls, $14.15 so far
+[2026-12-11T13:08:03.461544+00:00] 1350 calls, $14.67 so far
+[2026-12-11T13:08:04.600155+00:00] 1400 calls, $15.11 so far
+[2026-12-11T13:08:06.163920+00:00] 1450 calls, $15.58 so far
+[2026-12-11T13:08:06.237765+00:00] 1500 calls, $16.06 so far
+[2026-12-11T13:08:06.306445+00:00] 1550 calls, $16.46 so far
+[2026-12-11T13:08:06.371057+00:00] 1600 calls, $16.89 so far
+[2026-12-11T13:08:06.434988+00:00] 1650 calls, $17.18 so far
+[2026-12-11T13:08:06.494911+00:00] 1700 calls, $17.46 so far
+[2026-12-11T13:08:06.548891+00:00] 1750 calls, $17.85 so far
+[2026-12-11T13:08:06.665586+00:00] 1800 calls, $18.77 so far
+[2026-12-11T13:08:06.777993+00:00] 1850 calls, $19.53 so far
+[2026-12-11T13:08:08.334799+00:00] TOTAL: 1896 calls (1896 cached), $20.25, 5110578 in / 597519 out tokens

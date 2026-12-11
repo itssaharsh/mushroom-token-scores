@@ -1,0 +1,14 @@
+{
+  "submitted": 1896,
+  "succeeded": 1896,
+  "errored": 0,
+  "batch_ids": [
+    "msgbatch_01SR7zY2rH3EsK8XAftz58cm",
+    "msgbatch_01WkjvfZ7HnH1hZdPjoe87CN",
+    "msgbatch_01TMb7bAcbHAK7dpSyv2zDZR",
+    "msgbatch_01GwLMKK6G6DFFK5fGTycS5X",
+    "msgbatch_019oEKMHHf6hLdBUrwJS3kuG"
+  ],
+  "usd": 20.245432500000017,
+  "not_sent_cap": 0
+}
