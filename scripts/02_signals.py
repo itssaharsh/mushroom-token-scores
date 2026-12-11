@@ -106,11 +106,13 @@ def main() -> int:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--n-boot", type=int, default=1000)
     ap.add_argument("--run-name", default="t4_signals_val")
+    ap.add_argument("--split", default="validation", choices=["validation", "test"])
     args = ap.parse_args()
+    pre = "val" if args.split == "validation" else "test"
 
     ctx = RunContext(args.run_name, vars(args), seed=args.seed)
-    ctx.add_input(download("validation", config="all"))
-    df = load_df("validation", config="all")
+    ctx.add_input(download(args.split, config="all"))
+    df = load_df(args.split, config="all")
     recs = build_records(df, ctx)
 
     # ---------------- char scores for every signal ----------------
@@ -329,7 +331,9 @@ def main() -> int:
     ctx.log(f"macro denominator: {len(common_langs)} languages {sorted(common_langs)}")
     best_t2 = next(s for s in macro.index if s in TIER2)
     h5 = {
-        "note": "VALIDATION ONLY — preliminary answer to H5",
+        "note": (f"{args.split}: best_tier2_signal is the argmax ON THIS SPLIT; hypotheses use "
+                 "the signal frozen on validation" if args.split == "test"
+                 else "VALIDATION ONLY — preliminary answer to H5"),
         "macro_n_langs": len(common_langs),
         "macro_langs": sorted(common_langs),
         "macro_auroc_mean_over_langs": {k: round(float(v), 4) for k, v in macro.items()},
@@ -344,10 +348,10 @@ def main() -> int:
     ctx.log(f"H5 preliminary: best Tier-2 = {best_t2}")
 
     # ---------------- write outputs ----------------
-    char_df.to_csv(ctx.run_dir / "val_char_table.csv", index=False)
-    pd.DataFrame(resid_rows).to_csv(ctx.run_dir / "val_resid_table.csv", index=False)
-    pd.DataFrame(resp_rows).to_csv(ctx.run_dir / "val_resp_table.csv", index=False)
-    pd.DataFrame(strat_rows).to_csv(ctx.run_dir / "val_strata.csv", index=False)
+    char_df.to_csv(ctx.run_dir / f"{pre}_char_table.csv", index=False)
+    pd.DataFrame(resid_rows).to_csv(ctx.run_dir / f"{pre}_resid_table.csv", index=False)
+    pd.DataFrame(resp_rows).to_csv(ctx.run_dir / f"{pre}_resp_table.csv", index=False)
+    pd.DataFrame(strat_rows).to_csv(ctx.run_dir / f"{pre}_strata.csv", index=False)
     resp_frame.to_parquet(ctx.run_dir / "predictions_resp.parquet", index=False)
     char_long = pd.DataFrame(
         {

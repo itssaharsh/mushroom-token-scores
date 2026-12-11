@@ -55,16 +55,19 @@ def main() -> int:
     ap.add_argument("--threads", type=int, default=8)
     ap.add_argument("--top-k", type=int, default=4)
     ap.add_argument("--run-name", default="t5_nli_val")
+    ap.add_argument("--split", default="validation", choices=["validation", "test"])
+    ap.add_argument("--device", default="cpu", help="cpu or cuda (scores identical design; timing differs)")
     args = ap.parse_args()
+    pre = "val" if args.split == "validation" else "test"
 
     ctx = RunContext(args.run_name, vars(args), seed=args.seed)
-    ctx.add_input(download("validation", config="all"))
-    df = load_df("validation", config="all")
+    ctx.add_input(download(args.split, config="all"))
+    df = load_df(args.split, config="all")
     if args.limit:
         df = df.head(args.limit)
 
-    ctx.log(f"loading NLI model {NLI_MODEL_ID} (CPU, {args.threads} threads) ...")
-    scorer = NliScorer(threads=args.threads, top_k=args.top_k)
+    ctx.log(f"loading NLI model {NLI_MODEL_ID} ({args.device}, {args.threads} threads) ...")
+    scorer = NliScorer(threads=args.threads, top_k=args.top_k, device=args.device)
 
     rows = []
     n_no_ref = 0
@@ -123,11 +126,13 @@ def main() -> int:
     summary = summarize_rows(rows, args.n_boot, args.seed)
     for s_ in summary:
         ctx.log(f"{s_['lang']}: n={s_['n']} auroc={s_['auroc']}")
-    pd.DataFrame(summary).to_csv(ctx.run_dir / "val_nli_table.csv", index=False)
+    pd.DataFrame(summary).to_csv(ctx.run_dir / f"{pre}_nli_table.csv", index=False)
     with open(ctx.run_dir / "cost.json", "w", encoding="utf-8") as f:
         json.dump(
             {
-                "model": NLI_MODEL_ID, "device": "cpu", "cpu_model": _cpu_model(),
+                "model": NLI_MODEL_ID, "device": args.device, "cpu_model": _cpu_model(),
+                "gpu_model": (__import__("torch").cuda.get_device_name(0)
+                              if args.device.startswith("cuda") else None),
                 "torch_threads": args.threads,
                 "design": {"top_k_chunks": args.top_k, "chunk_chars": CHUNK_CHARS,
                            "max_chunks": MAX_CHUNKS, "max_length_tokens": scorer.max_length},
@@ -139,7 +144,7 @@ def main() -> int:
                 "nli_s_per_pair": nli_s / max(1, n_pairs_total),
                 "nli_s_per_response": nli_s / max(1, len(rows)),
                 "extra_model_calls_per_response": n_pairs_total / max(1, len(rows)),
-                "usd": 0.0, "note": "local CPU inference; zero API cost; fetch time excluded from nli_*",
+                "usd": 0.0, "note": f"{args.device} inference; zero API cost; fetch time excluded from nli_*",
             },
             f, indent=2,
         )
