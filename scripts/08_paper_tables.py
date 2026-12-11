@@ -83,6 +83,16 @@ def main() -> int:
     ap.add_argument("--fertility-run", required=True)
     ap.add_argument("--nli-run", default=None)
     ap.add_argument("--position-run", required=True)
+    # T5-T7 (judge, cascade, single test run); all optional so the validation-only draft still builds
+    ap.add_argument("--judge-smoke-run", default=None)
+    ap.add_argument("--judge-val-run", default=None)
+    ap.add_argument("--judge-test-run", default=None)
+    ap.add_argument("--cascade-val-run", default=None)
+    ap.add_argument("--cascade-test-run", default=None)
+    ap.add_argument("--eval-val-run", default=None)
+    ap.add_argument("--eval-test-run", default=None)
+    ap.add_argument("--nli-test-run", default=None)
+    ap.add_argument("--fertility-test-run", default=None)
     args = ap.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -388,22 +398,133 @@ def main() -> int:
         for k in ("nliSPerResponse", "nliSPerPair", "nliPairsPerResponse", "nliNScored", "nliNExcluded", "nliNPairs", "nliThreads", "nliCpu", "nliHypTrunc", "nliRefTrunc", "nliCostRatio",
                   "nliMinusBest", "nLangsNliBeatsBest", "nLangsNliBeatsPosition", "nliNLangsAboveChance", "nliMinLang", "nliMaxLang"):
             N.add(k, None, "none")
-    crows.append("LLM judge (2 prompt variants) & 1 API call & not run & not run & no API credential in the run environment \\\\")
+    if args.judge_test_run:
+        jt = json.loads((Path(args.judge_test_run) / "cost.json").read_text(encoding="utf-8"))
+        js = json.loads((Path(args.judge_smoke_run) / "cost.json").read_text(encoding="utf-8"))
+        jv = json.loads((Path(args.judge_val_run) / "cost.json").read_text(encoding="utf-8"))
+        assert jt["batch_calls"] == jt["calls"], "test judge cost assumes every call went through the batch API"
+        usd_batch = jt["usd"] / jt["calls"]
+        lat = js["wall_s"] / js["calls"]
+        if args.nli_test_run:
+            ct = json.loads((Path(args.nli_test_run) / "cost.json").read_text(encoding="utf-8"))
+            cpu_t = {sh["cpu_model"] for sh in ct["shards"]}
+            thr_t = {sh["torch_threads"] for sh in ct["shards"]}
+            assert len(cpu_t) == 1 and len(thr_t) == 1, "test NLI shards ran on mixed machines"
+            crows.append(
+                f"NLI cross-encoder, test split & {ct['extra_model_calls_per_response']:.1f} local forward passes & "
+                f"{ct['nli_s_per_response']:.1f} s & 0 & measured, CPU ({tex_escape(next(iter(cpu_t)))}, {next(iter(thr_t))} threads) \\\\"
+            )
+            N.add("nliTestSPerResponse", ct["nli_s_per_response"], runs["nli_test_run"], "{:.1f}")
+            N.add("nliTestCpu", tex_escape(next(iter(cpu_t))), runs["nli_test_run"])
+            N.add("nliTestThreads", next(iter(thr_t)), runs["nli_test_run"], "{}")
+            N.add("nliTestNScored", ct["n_rows_scored"], runs["nli_test_run"], "{:,}")
+            N.add("nliTestNExcluded", ct["n_rows_excluded_no_reference"], runs["nli_test_run"], "{}")
+            N.add("nliTestCostRatio", ct["nli_s_per_response"] * 1000 / cost_free["ms_per_response_all_signals"], runs["nli_test_run"], "{:,.0f}")
+        crows.append(
+            f"LLM judge ({tex_escape(jt['model'])}, claim-decompose) & 1 API call & {lat:.1f} s (synchronous) & "
+            f"\\${usd_batch:.4f} (batch) / \\${2 * usd_batch:.4f} (sync) & measured, {jt['calls']:,} test calls \\\\"
+        )
+        N.add("judgeModel", tex_escape(jt["model"]), runs["judge_test_run"])
+        N.add("judgeLatency", lat, runs["judge_smoke_run"], "{:.1f}")
+        N.add("judgeUsdBatch", usd_batch, runs["judge_test_run"], "{:.4f}")
+        N.add("judgeUsdSync", 2 * usd_batch, runs["judge_test_run"], "{:.4f}")
+        N.add("judgeTestCalls", jt["calls"], runs["judge_test_run"], "{:,}")
+        N.add("judgeTestUsd", jt["usd"], runs["judge_test_run"], "{:.2f}")
+        N.add("judgeValUsd", jv["usd"], runs["judge_val_run"], "{:.2f}")
+        N.add("judgeTotalUsd", js["usd"] + jv["usd"] + jt["usd"], runs["judge_test_run"], "{:.2f}")
+        N.add("judgeParseFail", jt["n_parse_failures"] + jv["n_parse_failures"], runs["judge_test_run"], "{}")
+        N.add("judgeRefTruncTest", jt["n_references_truncated"], runs["judge_test_run"], "{}")
+        N.add("judgeMaxRefChars", jt["max_reference_chars"], runs["judge_test_run"], "{:,}")
+        N.add("judgeNoRefTest", jt["n_rows_without_reference"], runs["judge_test_run"], "{}")
+        N.add("judgeCostRatio", lat * 1000 / cost_free["ms_per_response_all_signals"], runs["judge_smoke_run"], "{:,.0f}")
+    else:
+        crows.append("LLM judge (2 prompt variants) & 1 API call & not run & not run & no API credential in the run environment \\\\")
     (out / "tab_cost.tex").write_text(
         "\\begin{tabular}{lllll}\n\\toprule\nMethod & Extra model calls / response & Wall-clock / response & USD / response & Status \\\\\n\\midrule\n"
         + "\n".join(crows) + "\n\\bottomrule\n\\end{tabular}\n", encoding="utf-8",
     )
 
-    # ------------------------------------------------------------ hypotheses
-    hrows = [
-        f"H1 & best free signal char-AUROC $\\ge 0.70$ (macro) & {macro[best]:.3f} (best free signal, {PRETTY[best]}); on track to fail & {PENDING} \\\\",
-        "H2 & gap to LLM judge $\\le 0.10$ & judge not run & " + PENDING + " \\\\",
-        "H3 & cascade at 25\\% budget keeps $\\ge 90\\%$ of judge gain & judge not run & " + PENDING + " \\\\",
-        f"H4 & AUROC vs fertility $\\rho \\le -0.4$ & $\\rho={cb.rho:+.2f}$ [{cb.lo:+.2f}, {cb.hi:+.2f}] (tok/char); not supported & {PENDING} \\\\",
-        f"H5 & free signal beats unigram-frequency by $\\ge 0.05$ & $\\Delta={d.delta_vs_unigram.mean():+.3f}$ macro; {int((d.delta_lo > 0).sum())}/{len(d)} langs $>0$; fails & {PENDING} \\\\",
-    ]
+    # ------------------------------------------------------------ hypotheses (validation and the single test run)
+    if args.eval_test_run:
+        ev = json.loads((Path(args.eval_val_run) / "hypotheses.json").read_text(encoding="utf-8"))
+        et = json.loads((Path(args.eval_test_run) / "hypotheses.json").read_text(encoding="utf-8"))
+        assert ev["frozen"] == et["frozen"], "validation and test evaluations used different frozen settings"
+
+        def verdict(h):
+            return "passes" if h["pass"] else "fails"
+
+        def hcell(e, k):
+            h = e["hypotheses"][k]
+            if k == "H1":
+                return f"{h['value']:.3f} (macro, {PRETTY[best]}); {verdict(h)}"
+            if k in ("H2", "H5"):
+                return f"$\\Delta={h['value']:+.3f}$ [{h['ci'][0]:+.3f}, {h['ci'][1]:+.3f}]; {verdict(h)}"
+            if k == "H3":
+                c = h["confidence_vs_random_b025"]
+                return (f"retains {100 * h['value']:.0f}\\% at {100 * h['budget_realized']:.0f}\\% calls; "
+                        f"vs random {c['point']:+.3f} [{c['lo']:+.3f}, {c['hi']:+.3f}]; {verdict(h)}")
+            return f"$\\rho={h['value']:+.2f}$ [{h['ci'][0]:+.2f}, {h['ci'][1]:+.2f}], $p={h['p_perm']:.2f}$; {verdict(h)}"
+
+        claims = {"H1": "best free signal char-AUROC $\\ge 0.70$ (macro)", "H2": "gap to LLM judge $\\le 0.10$",
+                  "H3": "cascade at 25\\% budget keeps $\\ge 90\\%$ of judge gain",
+                  "H4": "AUROC vs fertility $\\rho \\le -0.4$", "H5": "free signal beats unigram-frequency by $\\ge 0.05$"}
+        hrows = [f"{k} & {claims[k]} & {hcell(ev, k)} & {hcell(et, k)} \\\\" for k in claims]
+        h_head = "ID & Pre-registered hypothesis & Validation & Test (single run) \\\\"
+        N.add("nHypPassTest", sum(bool(et["hypotheses"][k]["pass"]) for k in claims), runs["eval_test_run"], "{}")
+        for tag, e, run in (("Val", ev, runs["eval_val_run"]), ("Test", et, runs["eval_test_run"])):
+            P = e["macro"]["primary_val_langs"]
+            for m in ("signal", "unigram", "judge", "nli"):
+                N.add(f"{m}Macro{tag}", P[m]["macro"], run)
+                N.add(f"{m}Lo{tag}", P[m]["lo"], run)
+                N.add(f"{m}Hi{tag}", P[m]["hi"], run)
+            for dname, mac in (("judge-minus-signal", "judgeMinusSignal"), ("judge-minus-nli", "judgeMinusNli"),
+                               ("nli-minus-signal", "nliMinusSignal"), ("signal-minus-unigram", "signalMinusUnigram"),
+                               ("judge-minus-unigram", "judgeMinusUnigram")):
+                N.add(f"{mac}{tag}", P[dname]["point"], run, "{:+.3f}")
+                N.add(f"{mac}Lo{tag}", P[dname]["lo"], run, "{:+.3f}")
+                N.add(f"{mac}Hi{tag}", P[dname]["hi"], run, "{:+.3f}")
+            H = e["hypotheses"]
+            N.add(f"hOne{tag}", H["H1"]["value"], run)
+            N.add(f"cascFloor{tag}", H["H3"]["floor"], run)
+            N.add(f"cascCeil{tag}", H["H3"]["ceiling"], run)
+            N.add(f"cascBTwentyFive{tag}", H["H3"]["cascade_b025"], run)
+            N.add(f"cascRetPct{tag}", 100 * H["H3"]["value"], run, "{:.0f}")
+            N.add(f"cascBudgetPct{tag}", 100 * H["H3"]["budget_realized"], run, "{:.0f}")
+            c = H["H3"]["confidence_vs_random_b025"]
+            N.add(f"cascVsRandom{tag}", c["point"], run, "{:+.3f}")
+            N.add(f"cascVsRandomLo{tag}", c["lo"], run, "{:+.3f}")
+            N.add(f"cascVsRandomHi{tag}", c["hi"], run, "{:+.3f}")
+            N.add(f"hFourRho{tag}", H["H4"]["value"], run, "{:+.2f}")
+            N.add(f"hFourP{tag}", H["H4"]["p_perm"], run, "{:.2f}")
+            N.add(f"nComp{tag}", e["n_comparison_rows"], run, "{:,}")
+            N.add(f"nCompLangs{tag}", len(P["langs"]), run, "{}")
+        # test scopes: all test languages and the four languages absent from validation
+        for scope, mac in (("all_test_langs", "All"), ("surprise_langs", "Surprise")):
+            S = et["macro"][scope]
+            for m in ("signal", "unigram", "judge", "nli"):
+                N.add(f"{m}Macro{mac}Test", S[m]["macro"], runs["eval_test_run"])
+            N.add(f"nLangs{mac}Test", len(S["langs"]), runs["eval_test_run"], "{}")
+            N.add(f"langs{mac}Test", ", ".join(S["langs"]), runs["eval_test_run"])
+        # per-language test table
+        tp = pd.read_csv(Path(args.eval_test_run) / "test_per_lang.csv").sort_values("lang")
+        allS = et["macro"]["all_test_langs"]
+        trows = [f"{r.lang} & {r.signal:.3f} & {r.unigram:.3f} & {r.nli:.3f} & {r.judge:.3f} \\\\" for r in tp.itertuples()]
+        trows.append("\\midrule")
+        trows.append(f"Macro & {allS['signal']['macro']:.3f} & {allS['unigram']['macro']:.3f} & {allS['nli']['macro']:.3f} & {allS['judge']['macro']:.3f} \\\\")
+        (out / "tab_test.tex").write_text(
+            "\\begin{tabular}{lrrrr}\n\\toprule\nLang & " + PRETTY[best] + " & Unigram freq. & NLI & LLM judge \\\\\n\\midrule\n"
+            + "\n".join(trows) + "\n\\bottomrule\n\\end{tabular}\n", encoding="utf-8")
+    else:
+        h_head = "ID & Pre-registered hypothesis & Validation (preliminary) & Test (single run) \\\\"
+        hrows = [
+            f"H1 & best free signal char-AUROC $\\ge 0.70$ (macro) & {macro[best]:.3f} (best free signal, {PRETTY[best]}); on track to fail & {PENDING} \\\\",
+            "H2 & gap to LLM judge $\\le 0.10$ & judge not run & " + PENDING + " \\\\",
+            "H3 & cascade at 25\\% budget keeps $\\ge 90\\%$ of judge gain & judge not run & " + PENDING + " \\\\",
+            f"H4 & AUROC vs fertility $\\rho \\le -0.4$ & $\\rho={cb.rho:+.2f}$ [{cb.lo:+.2f}, {cb.hi:+.2f}] (tok/char); not supported & {PENDING} \\\\",
+            f"H5 & free signal beats unigram-frequency by $\\ge 0.05$ & $\\Delta={d.delta_vs_unigram.mean():+.3f}$ macro; {int((d.delta_lo > 0).sum())}/{len(d)} langs $>0$; fails & {PENDING} \\\\",
+        ]
     (out / "tab_hypotheses.tex").write_text(
-        "\\begin{tabular}{llll}\n\\toprule\nID & Pre-registered hypothesis & Validation (preliminary) & Test (single run) \\\\\n\\midrule\n"
+        "\\begin{tabular}{p{0.04\\textwidth}p{0.25\\textwidth}p{0.31\\textwidth}p{0.31\\textwidth}}\n\\toprule\n" + h_head + "\n\\midrule\n"
         + "\n".join(hrows) + "\n\\bottomrule\n\\end{tabular}\n", encoding="utf-8",
     )
 

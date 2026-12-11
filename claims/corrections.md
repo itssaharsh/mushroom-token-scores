@@ -24,3 +24,23 @@ falsifier (`src/eval/cascade.py`, `scripts/04_cascade.py`); judge `max_tokens`, 
 alignment, Sonnet-5 price constant, no-reference rows (`src/baselines/judge.py`,
 `scripts/03_baselines.py`); AURC tie handling, ECE NaN check, span P/R/F1 maximum matching,
 DeLong underflow/min-class guard (`src/eval/metrics.py`, `src/eval/stats.py`).
+
+## 2026-12-11 — T7 single test run: aborted and superseded directories (not corrections)
+
+No number below was ever reported; these entries keep the immutable `results/` tree explainable.
+
+| Directory | What happened | Used instead |
+|---|---|---|
+| `results/t7_judge_test` | Judge test run killed during the reference prefetch, before any batch was submitted (log ends at "judging 1902 test rows"; no API call, no prediction). | `results/t7_judge_test_r2` (identical command; 1,896 calls, $20.25). |
+| `results/t7_nli_test_s10`, `results/t7_nli_test_s11` | Laptop NLI shards (i7-13620H) stopped at 50/158 rows each because the EC2 shards ran ~20x faster; incomplete, no `cost.json`, never merged. | `results/t7_nli_test_s10b`, `results/t7_nli_test_s11b` (same shard indices and flags, run on EC2 c7i). |
+
+Execution notes for the single test run (design unchanged; see charter amendment 2026-12-11):
+- Wikipedia references were fetched once, serially, from one machine, honouring `Retry-After` (the API
+  rate-limited the client to ~10 requests/min). NLI shards ran with `--wait-for-cache`: they read references
+  only from the synced cache and never contacted Wikipedia. 1,884 of 1,890 test URLs returned text; the 6
+  without an extract are excluded and counted, identically for NLI and the judge.
+- NLI test timing is on Intel Xeon Platinum 8488C (EC2 c7i, 4 threads per shard), ~2 s/response, versus
+  41.6 s/response on the laptop CPU for validation (8 threads). Per-response NLI cost is hardware-dependent;
+  the paper reports both measurements and their machines.
+- `results/t6_eval_val` is the frozen evaluator (`scripts/05_test_eval.py`) applied to the validation runs,
+  for the paper's validation column; it reads no test data.
