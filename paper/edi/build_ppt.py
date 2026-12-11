@@ -5,12 +5,17 @@ Usage: build_ppt.py stage1.pptx out.pptx
 """
 import copy
 import json
+import re
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import pandas as pd
 from lxml import etree
 from pptx import Presentation
+from pptx.chart.data import CategoryChartData
+from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_CONNECTOR, MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
@@ -386,12 +391,148 @@ def main(src, out):
     prs.save(out)
 
 
+GEN = ROOT / "paper" / "generated"
+
+
+def macros():
+    """The paper's own numbers, as scripts/08_paper_tables.py wrote them (same rounding as the paper)."""
+    m = {}
+    for ln in (GEN / "numbers.tex").read_text().splitlines():
+        if ln.startswith("\\newcommand{"):
+            k, v = ln[len("\\newcommand{\\"):].split("}{", 1)
+            m[k] = v[:-1].replace("$", "")
+    return m
+
+
+def tex2txt(t):
+    for a, b in (("$", ""), ("\\ge", "≥"), ("\\le", "≤"), ("\\Delta", "Δ"), ("\\rho", "ρ"), ("\\%", "%"), ("_3", "₃"), ("  ", " ")):
+        t = t.replace(a, b)
+    return re.sub(r"(?<![\w])-(?=\d)", "−", t).strip()
+
+
+def hypothesis_rows():
+    body = (GEN / "tab_hypotheses.tex").read_text().split("\\midrule")[1].split("\\bottomrule")[0]
+    return [[tex2txt(c) for c in ln.rstrip(" \\").split(" & ")] for ln in body.strip().splitlines()]
+
+
+def stat(slide, x, y, w, h, num, label, name, fill=TINT, color=PURPLE):
+    b = box(slide, x, y, w, h, num + "\n" + label, name, fill=fill, color=color, size=54)
+    r = b.text_frame.paragraphs[1].runs[0]
+    r.font.size, r.font.bold = Pt(22), False
+    r.font.color.rgb = NAVY if fill == TINT else WHITE
+    return b
+
+
+def figure_png(pdf, out_dir):
+    out = Path(out_dir) / pdf.stem
+    subprocess.run(["pdftoppm", "-r", "300", "-png", "-singlefile", str(pdf), str(out)], check=True)
+    return str(out) + ".png"
+
+
 def results_slides(prs, S):
-    pass  # filled once the test run exists
+    m = macros()
+    W = X1 - X0
+
+    # ---- 12 free signals on validation
+    s = S[11]
+    content(s, "Results - Free Signals (Validation)")
+    sw, sg = (W - 2 * 500000) // 3, 500000
+    for k, (num, lab) in enumerate(((m["macroBest"], "best token-score signal (win-max₃)"),
+                                    (m["macroUnigram"], "word-frequency table (no model)"),
+                                    (m["macroPosition"], "position in the answer alone"))):
+        stat(s, X0 + k * (sw + sg), Y0, sw, 1750000, num, lab, f"S{k}",
+             fill=PURPLE if k == 2 else TINT, color=WHITE if k == 2 else PURPLE)
+    with tempfile.TemporaryDirectory() as td:
+        png = figure_png(ROOT / "paper" / "figs" / "fig_confound_decomposition.pdf", td)
+        fh = Y1 - (Y0 + 2000000)
+        fw = int(fh * 787.975 / 299.164)
+        pic = s.shapes.add_picture(png, Emu(X0 + (W - fw) // 2), Emu(Y0 + 2000000), Emu(fw), Emu(fh))
+    pic.name = "Fig confound"
+    pic._element.nvPicPr.cNvPr.set("descr", "Bar charts: raw and confound-residualized AUROC of each token-score signal, "
+                                   "and its paired difference against the unigram-frequency baseline (validation).")
+    notes(s, f"Macro character-level AUROC over 10 validation languages; 0.5 is chance. The best token-score signal "
+             f"({m['macroBest']}) is {m['deltaMacroBest']} below a word-frequency table that never sees the model, and a position "
+             f"prior reaches {m['macroPosition']}. Left panel: residualizing on frequency, content-word status, position and length "
+             f"changes nothing. Right panel: every signal sits below the pre-registered +0.05 margin over the frequency baseline.")
+
+    # ---- 13 cost vs quality on test
+    s = S[12]
+    content(s, "Results - Cost vs Quality (Test Set)")
+    cd = CategoryChartData()
+    cd.categories = ["Token signal", "Word frequency", "NLI cross-encoder", "LLM judge"]
+    vals = [float(m[k]) for k in ("signalMacroTest", "unigramMacroTest", "nliMacroTest", "judgeMacroTest")]
+    cd.add_series("Macro char-AUROC (test)", vals)
+    cw = 6900000
+    gf = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Emu(X0), Emu(Y0), Emu(cw), Emu(4700000), cd)
+    gf.name = "Chart AUROC"
+    ch = gf.chart
+    ch.has_legend = False
+    ch.has_title = True
+    ch.chart_title.text_frame.text = "Macro char-AUROC, test (0.5 = chance)"
+    font(ch.chart_title.text_frame.paragraphs[0].runs[0], 20, bold=True)
+    va = ch.value_axis
+    va.minimum_scale, va.maximum_scale, va.major_unit = 0.5, 0.8, 0.1
+    va.major_gridlines.format.line.color.rgb = TINT
+    va.tick_labels.font.size, va.tick_labels.font.name = Pt(16), BODY
+    ch.category_axis.tick_labels.font.size, ch.category_axis.tick_labels.font.name = Pt(16), BODY
+    plot = ch.plots[0]
+    plot.gap_width = 60
+    plot.has_data_labels = True
+    dl = plot.data_labels
+    dl.number_format, dl.number_format_is_linked = "0.000", False
+    dl.position = XL_LABEL_POSITION.OUTSIDE_END
+    dl.font.size, dl.font.bold, dl.font.name = Pt(18), True, BODY
+    for i, pt in enumerate(plot.series[0].points):
+        pt.format.fill.solid()
+        pt.format.fill.fore_color.rgb = PURPLE if i == 3 else NAVY
+    rows = [["Method", "Time / response", "USD / response"],
+            ["Token signal (all six)", f"{m['freeMsPerResponse']} ms", "0 (no extra call)"],
+            ["NLI cross-encoder", f"{m['nliTestSPerResponse']} s (CPU, {m['nliTestThreads']} threads)", "0 (local CPU)"],
+            ["LLM judge (" + m["judgeModel"] + ")", f"{m['judgeLatency']} s (one API call)", f"${m['judgeUsdBatch']} (batch)"]]
+    tx = X0 + cw + 400000
+    table(s, rows, tx, Y0 + 300000, X1 - tx, [3.6, 3.2, 2.5], "Cost table", size=18, head_size=19, row_h=950000)
+    box(s, X0, Y0 + 5000000, W, 1300000,
+        f"The judge is {m['judgeMinusSignalTest']} AUROC above the token signal. Cascade: judge on the "
+        f"{m['cascBudgetPctTest']}% least-confident answers gives {m['cascBTwentyFiveTest']}, no better than random routing "
+        + tex2txt(f"({m['cascVsRandomTest']} [{m['cascVsRandomLoTest']}, {m['cascVsRandomHiTest']}])"),
+        "Cascade", size=24, bold=False)
+    notes(s, f"Single test run, {m['nCompTest']} responses scored by all four methods, 10 validation languages. "
+             f"Token signal {m['signalMacroTest']}, word frequency {m['unigramMacroTest']}, NLI {m['nliMacroTest']}, judge "
+             f"{m['judgeMacroTest']}. NLI time measured on {m['nliTestCpu']}; on the laptop it was {m['nliSPerResponse']} s. "
+             f"Judge: ${m['judgeUsdSync']} per response synchronous, ${m['judgeUsdBatch']} in batch; the whole project spent "
+             f"${m['judgeTotalUsd']} on API calls.")
+
+    # ---- 14 hypotheses
+    s = S[13]
+    content(s, "Results - Pre-registered Hypotheses")
+    hr = hypothesis_rows()
+    table(s, [["ID", "Hypothesis (pre-registered)", "Validation", "Test (single run)"]] + [[(r[0], True)] + r[1:] for r in hr],
+          X0, Y0, W, [0.7, 4.3, 4.9, 4.9], "Hypotheses", size=18, head_size=20, row_h=820000)
+    npass = sum(not (r[2].endswith("fails") and r[3].endswith("fails")) for r in hr)
+    box(s, X0, Y0 + 6 * 820000 + 250000, W, 1100000,
+        f"{npass} of {len(hr)} hypotheses pass on validation or test. A negative result, reported as measured.",
+        "Verdict", fill=PURPLE, color=WHITE, line=PURPLE, size=26)
+    notes(s, "Hypotheses were written into the charter before any validation metric was computed. All choices were frozen on "
+             "validation, then the test split was scored exactly once.")
 
 
 def conclusion_slide(s):
+    m = macros()
     content(s, "Conclusion")
+    bullets(s, [
+        ("Free signal fails:", f"token scores reach {m['signalMacroTest']} AUROC on test, no better than a word-frequency table "
+                               f"(Δ {tex2txt(m['signalMinusUnigramTest'])})."),
+        ("NLI buys little:", f"{m['nliMacroTest']} AUROC at {m['nliTestSPerResponse']} s per response."),
+        ("LLM judge wins:", f"{m['judgeMacroTest']} AUROC, {m['judgeMinusSignalTest']} above the token signal, "
+                            f"for ${m['judgeUsdBatch']} per response in batch."),
+        ("Routing does not help:", "sending only low-confidence answers to the judge is no better than random routing."),
+        ("Next:", "a cheaper judge, and a cascade routed on a stronger signal than token scores."),
+    ], h=4700000, size=30, gap=18)
+    box(s, X0, Y0 + 4950000, X1 - X0, 1300000,
+        "If detection quality matters, the judge call is worth its price.", "Takeaway",
+        fill=PURPLE, color=WHITE, line=PURPLE, size=30)
+    notes(s, "Answer to the title question: on this benchmark, yes. No cheaper route we measured recovers a useful share of the "
+             "judge's quality.")
 
 
 if __name__ == "__main__":

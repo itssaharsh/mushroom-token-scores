@@ -652,7 +652,9 @@ def assemble(args, ast, raw, work, bbl, seclabels, floats, placeholders):
     parts['word/numbering.xml'] = numxml.encode('utf8')
 
     # ---- final document.xml
-    final_sect = sectpr(2)
+    # IEEE: equal columns on the last page; Word balances a 2-col section that ends at a continuous break
+    body[-1] = attach_sect(body[-1], sectpr(2))
+    final_sect = sectpr(1)
     declare = ' xmlns:a="http://purl.oclc.org/ooxml/drawingml/main" xmlns:pic="http://purl.oclc.org/ooxml/drawingml/picture"'
     head = head.replace('<w:document ', '<w:document' + declare + ' ', 1)
     parts['word/document.xml'] = (head + '<w:body>' + ''.join(body) + final_sect + '</w:body></w:document>').encode('utf8')
