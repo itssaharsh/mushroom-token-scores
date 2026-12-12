@@ -548,10 +548,10 @@ def assemble(args, ast, raw, work, bbl, seclabels, floats, placeholders):
                 % (sectpr(4, margin=44.65), ''.join(runs)))
     # ---- abstract + keywords (two-column body)
     abs_runs = inl(ast['meta']['abstract']['c'][0]['c'], ctx)
-    body.append(para('Abstract', [dict(text='Abstract', i=True), dict(text='\u2014')] + abs_runs, Ctx(cites, refmap, base_b=False))
+    body.append(para('Abstract', [dict(text='Abstract', i=True), dict(text=': ')] + abs_runs, Ctx(cites, refmap, base_b=False))
                 )
     kw_runs = inl(kw_div['c'][1][0]['c'], ctx)
-    body.append(para('Keywords', [dict(text='Keywords\u2014')] + kw_runs, Ctx(cites, refmap, base_i=False)))
+    body.append(para('Keywords', [dict(text='Keywords: ')] + kw_runs, Ctx(cites, refmap, base_i=False)))
 
     # ---- body flow
     pending_wide = []   # wide floats collected to be emitted as one single-column section

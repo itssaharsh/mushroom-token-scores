@@ -209,7 +209,7 @@ def main() -> int:
     N.add("nLangsDeltaPos", int((d.delta_lo > 0).sum()), runs["signals_run"], "{}")
     N.add("nLangsDeltaNeg", int((d.delta_hi < 0).sum()), runs["signals_run"], "{}")
     def _fmt_delta(lg: str) -> str:
-        return f"{lg} ({d.loc[lg, 'delta_vs_unigram']:+.3f} [{d.loc[lg, 'delta_lo']:+.3f}, {d.loc[lg, 'delta_hi']:+.3f}])"
+        return f"{lg} at {d.loc[lg, 'delta_vs_unigram']:+.3f} [{d.loc[lg, 'delta_lo']:+.3f}, {d.loc[lg, 'delta_hi']:+.3f}]"
 
     pos_langs = ", ".join(_fmt_delta(lg) for lg in d.index if d.loc[lg, "delta_lo"] > 0)
     neg_langs = ", ".join(_fmt_delta(lg) for lg in d.index if d.loc[lg, "delta_hi"] < 0)
